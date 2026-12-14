@@ -3,7 +3,7 @@
  'use strict';
  const api=g.EGEncounters=g.EGEncounters||{};
  const KEY='eg_companion_encounters_v1';
- api.config={enabled:false,chanceStep:0.10,duoChance:0.25,historyLimit:100,recentWindow:8};
+ api.config={enabled:false,chanceStep:0.10,duoChance:0.25,historyLimit:100,recentWindow:8,rarityWeights:{common:85,rare:12,legendary:3}};
  let state={history:[],pending:null,questChance:0};
  try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&typeof saved==='object')state={...state,...saved}}catch(e){}
  state.questChance=Math.max(0,Math.min(1,Number(state.questChance)||0));
@@ -23,7 +23,7 @@
   if(!options.force&&!api.config.enabled)return null;
   if(!options.force&&Math.random()>=state.questChance)return null;
   let pool=api.eligible();if(!pool.length)return null;
-  const wantDuo=Math.random()<api.config.duoChance;
+  // Choose rarity first, then choose a solo/duo encounter within that tier.\n  // If a tier has no unlocked encounters, renormalize among eligible tiers.\n  const rarityWeights=api.config.rarityWeights;\n  const tiers=['common','rare','legendary'].filter(t=>pool.some(e=>(e.rarity||'common')===t));\n  const selectedTier=weightedPick(tiers.map(t=>({tier:t,weight:rarityWeights[t]}))).tier;\n  pool=pool.filter(e=>(e.rarity||'common')===selectedTier);\n  const wantDuo=Math.random()<api.config.duoChance;
   const matching=pool.filter(e=>(e.companions.length===2)===wantDuo);
   if(matching.length)pool=matching;
   const event=weightedPick(pool);
