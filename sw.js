@@ -1,4 +1,4 @@
-const CACHE='enchanted-grove-organized-v7';
+const CACHE='enchanted-grove-organized-v8';
 const ASSETS=[
   "./",
   "./index.html",
@@ -20,6 +20,7 @@ const ASSETS=[
   "./scripts/step297-spatial-artwork-path-reconciliation.js",
   "./scripts/step298-recipe-decor-placement-integration.js",
   "./scripts/step299-decorate-integration-audit.js",
+  "./scripts/step301-crafted-shelf-inventory-status.js",
   "./assets/buildings-and-interiors/ancient-keepers-chamber.png",
   "./assets/buildings-and-interiors/brook-riverside-nook.png",
   "./assets/buildings-and-interiors/cottage-garden-room.png",
