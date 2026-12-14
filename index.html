@@ -835,6 +835,17 @@ function openCreatureExpeditions(){
   // Keep this panel outside the map viewport: map transforms, clipping and
   // overlays must never obscure the expedition controls.
   if(drawer.parentElement!==document.body)document.body.appendChild(drawer);
+  // The expedition drawer sits above the map backdrop, so close it when
+  // clicking anywhere outside its bounds (including the dimmed map).
+  if(!window.egExpeditionOutsideClickInstalled){
+    document.addEventListener('pointerdown',function(event){
+      const panel=document.getElementById('expeditionDockDrawer');
+      if(panel?.classList.contains('open')&&!panel.contains(event.target)){
+        closePanels();
+      }
+    },true);
+    window.egExpeditionOutsideClickInstalled=true;
+  }
   drawer.style.setProperty('position','fixed','important');
   drawer.style.setProperty('top','0','important');
   drawer.style.setProperty('right','0','important');
