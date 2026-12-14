@@ -84,7 +84,18 @@
  if(projection){
   projection.stockIds=[...(hearth?.stock||[])];
   const old=projection.products||[];
-  projection.products=projection.stockIds.map(id=>old.find(item=>item.id===id)).filter(Boolean);
+  projection.products=projection.stockIds.map((id,index)=>{
+   const record=market.find(item=>item.id===id);
+   if(!record)return null;
+   const existing=old.find(item=>item.id===id);
+   return {
+    ...(existing||{}),
+    id,position:index,sourceItem:record,
+    name:record.name,description:record.desc,
+    artwork:record.asset,acornPrice:record.acorns,
+    available:true
+   };
+  }).filter(Boolean);
   projection.products.forEach((item,index)=>{
    item.position=index;
    item.artwork=folder+files[item.id];
