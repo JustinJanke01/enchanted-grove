@@ -1300,9 +1300,9 @@ function renderWorkshop(tab){const el=document.getElementById('workshopContent')
   }
  }else if(tab==='craft'){
   html+='<div class="quest-section-title"><span>Simple recipes</span><span class="quest-count">Crafting</span></div><div class="item-grid">';
-  recipes.forEach(x=>{const made=groveItems.crafted.includes(x.id);html+=`<article class="item-card"><div class="item-art">${x.icon}</div><h3>${x.name}</h3><p>${x.desc}</p><div class="item-cost">🌰 ${x.acorns} · 💎 ${x.essence}</div><button ${made||!canAfford(x)?'disabled':''} onclick="craftItem('${x.id}')">${made?'✓ Crafted':canAfford(x)?'Craft item':'Need more materials'}</button></article>`});
+  recipes.forEach(x=>{const made=groveItems.crafted.includes(x.id);html+=`<article class="item-card"><div class="item-art">${x.icon}</div><h3>${x.name}</h3><p>${x.desc}</p><div class="item-cost">🌰 ${x.acorns}</div><button ${made||!canAfford(x)?'disabled':''} onclick="craftItem('${x.id}')">${made?'✓ Crafted':canAfford(x)?'Craft item':'Need more materials'}</button></article>`});
   html+='</div><div class="quest-section-title"><span>Decorations to craft</span><span class="quest-count">Hearthstead</span></div><div class="item-grid">';
-  decorCatalog.filter(x=>!x.unlockLevel||keeperLevel()>=x.unlockLevel).forEach(x=>{const made=groveItems.crafted.includes(x.id);html+=`<article class="item-card"><div class="item-art">${x.icon}</div><h3>${x.name}</h3><p>${x.desc}</p><div class="item-cost">🌰 ${x.acorns} · 💎 ${x.essence}</div><button ${made||!canAfford(x)?'disabled':''} onclick="craftItem('${x.id}')">${made?'✓ Crafted':canAfford(x)?'Craft decoration':'Need more materials'}</button></article>`});html+='</div>';
+  decorCatalog.filter(x=>!x.unlockLevel||keeperLevel()>=x.unlockLevel).forEach(x=>{const made=groveItems.crafted.includes(x.id);html+=`<article class="item-card"><div class="item-art">${x.icon}</div><h3>${x.name}</h3><p>${x.desc}</p><div class="item-cost">🌰 ${x.acorns}</div><button ${made||!canAfford(x)?'disabled':''} onclick="craftItem('${x.id}')">${made?'✓ Crafted':canAfford(x)?'Craft decoration':'Need more materials'}</button></article>`});html+='</div>';
  }else if(tab==='decorate'){
   html+='<div class="quest-section-title"><span>Ready to place</span><span class="quest-count">'+groveItems.stored.length+'</span></div>';
   if(groveItems.stored.length){html+='<div class="item-grid">';groveItems.stored.forEach(id=>{const x=decorCatalog.find(y=>y.id===id)||hearthsteadMarket.find(y=>y.id===id);if(x){const marketFurniture=hearthsteadMarket.some(y=>y.id===id);html+=`<article class="item-card"><div class="item-art">${x.icon||'🪑'}</div><h3>${x.name}</h3><p>${x.desc}</p><button onclick="${marketFurniture?`openHomeInterior();openSpatialDecorator();`:`placeItem('${id}')`}">${marketFurniture?'Arrange in cottage':'Place in Hearthstead'}</button></article>`}});html+='</div>'}else html+='<div class="empty-note">Your crafted decorations and purchased furnishings will appear here. Visit the Workshop or Marketplace to find your first piece. 🌷</div>';
@@ -3245,7 +3245,6 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
       names.push(c.name||before.teamNames?.[(before.team||[]).indexOf(id)]||id);
     });
     if(acornBonus){keeper.acorns=(Number(keeper.acorns)||0)+acornBonus;}
-    if(essenceBonus){keeper.essence=(Number(keeper.essence)||0)+essenceBonus;}
     if(typeof saveKeeper==='function')saveKeeper();
     if(typeof renderKeeper==='function')renderKeeper();
     if(typeof egSave==='function')egSave();
@@ -3343,7 +3342,6 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
   function materialRows(item){
     const rows=[];
     if(Number(item.acorns)>0)rows.push({label:'Acorns',have:Number(keeper.acorns)||0,need:Number(item.acorns),kind:'currency'});
-    if(Number(item.essence)>0)rows.push({label:'Essence',have:Number(keeper.essence)||0,need:Number(item.essence),kind:'currency'});
     Object.entries(item.materials||{}).forEach(([key,need])=>{
       rows.push({label:resourceLabels[key]||key,have:Number(egWorld.resources[key])||0,need:Number(need)||0,key,kind:'resource'});
     });
@@ -3353,7 +3351,6 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
   function inventoryHtml(){
     const rows=[
       {label:'Acorns',value:Number(keeper.acorns)||0,icon:'🌰'},
-      {label:'Essence',value:Number(keeper.essence)||0,icon:'✨'},
       ...Object.entries(egWorld.resources||{}).map(([key,value])=>({label:resourceLabels[key]||key,value:Number(value)||0,icon:({
         Moonwood:'🪵',MoonpetalSilk:'🌸',Riverglass:'💧',Frostcrystal:'❄️',Sunstone:'☀️',
         Heartstone:'💠',Emberglass:'🔥',Memoryglass:'🏺','Starlight Shards':'🌌',
@@ -4575,14 +4572,12 @@ function egOpenLibraryArea(key){
    if(!item)return oldCraft.apply(this,arguments);
    const rows=[];
    if(item.acorns)rows.push({label:'Acorns',have:Number(keeper.acorns)||0,need:item.acorns,kind:'currency'});
-   if(item.essence)rows.push({label:'Essence',have:Number(keeper.essence)||0,need:item.essence,kind:'currency'});
    Object.entries(item.materials||{}).forEach(([key,need])=>rows.push({label:key,have:Number(egWorld.resources[key])||0,need,kind:'resource',key}));
    const missing=rows.find(x=>x.have<x.need);
    if(missing)return showToast('You need '+missing.need+' '+missing.label+'; you have '+missing.have+'.');
    if(item.category!=='treat'&&groveItems.crafted.includes(id))return showToast('You have already crafted this keepsake or decoration.');
    if(item.category==='decoration')return oldCraft.apply(this,arguments);
    if(item.acorns)keeper.acorns-=item.acorns;
-   if(item.essence)
    Object.entries(item.materials||{}).forEach(([key,n])=>egWorld.resources[key]=(Number(egWorld.resources[key])||0)-n);
    if(item.category==='treat'){
      egWorld.specialTreats=egWorld.specialTreats||{};
@@ -5897,12 +5892,12 @@ function egOpenLibraryArea(key){
  const icons={MoonpetalSilk:'🌸',Moonberry:'🌙',Starberry:'✨',Heartberry:'❤️',Moonwood:'🪵',Riverglass:'💧',Frostcrystal:'❄️',Sunpetal:'☀️'};
  function known(){try{return JSON.parse(localStorage.getItem(knownKey)||'[]')}catch(e){return []}}
  function costs(x){
-  const a=[];if(x.acorns)a.push('🌰 '+x.acorns+' Acorns');if(x.essence)a.push('✨ '+x.essence+' Essence');
+  const a=[];if(x.acorns)a.push('🌰 '+x.acorns+' Acorns');
   Object.entries(x.materials||{}).forEach(([k,v])=>a.push((icons[k]||'📦')+' '+v+' '+(labels[k]||k)));
   return a.join(' · ')||'No materials required';
  }
  function canAfford(x){
-  if((Number(keeper.acorns)||0)<(Number(x.acorns)||0)||(Number(keeper.essence)||0)<(Number(x.essence)||0))return false;
+  if((Number(keeper.acorns)||0)<(Number(x.acorns)||0))return false;
   return Object.entries(x.materials||{}).every(([k,v])=>(Number(egWorld.resources[k])||0)>=Number(v));
  }
  function card(x){
@@ -5918,7 +5913,7 @@ function egOpenLibraryArea(key){
    berries:['🫐','Companion Berries','Prepare special treats that boost multiple attributes when fed to a companion. Your crafted treats are kept in the companion satchel.'],
    other:['📖','Keepsakes & More','Craft regional keepsakes and other special discoveries. Keepsakes are recorded in your permanent collection.']
   };
-  host.innerHTML=`<section class="eg-workshop-inventory"><div class="eg-workshop-inventory-head"><b>🎒 Materials on hand</b><small>Your current satchel</small></div><div class="eg-workshop-inventory-grid"><span class="eg-workshop-material-chip"><i>🌰</i><b>${keeper.acorns||0}</b><small>Acorns</small></span><span class="eg-workshop-material-chip"><i>✨</i><b>${keeper.essence||0}</b><small>Essence</small></span>${Object.entries(egWorld.resources||{}).filter(([k,v])=>Number(v)>0).map(([k,v])=>`<span class="eg-workshop-material-chip"><i>${icons[k]||'📦'}</i><b>${v}</b><small>${labels[k]||k}</small></span>`).join('')}</div></section>
+  host.innerHTML=`<section class="eg-workshop-inventory"><div class="eg-workshop-inventory-head"><b>🎒 Materials on hand</b><small>Your current satchel</small></div><div class="eg-workshop-inventory-grid"><span class="eg-workshop-material-chip"><i>🌰</i><b>${keeper.acorns||0}</b><small>Acorns</small></span>${Object.entries(egWorld.resources||{}).filter(([k,v])=>Number(v)>0).map(([k,v])=>`<span class="eg-workshop-material-chip"><i>${icons[k]||'📦'}</i><b>${v}</b><small>${labels[k]||k}</small></span>`).join('')}</div></section>
   <nav class="eg-workshop-zones">${Object.entries(info).map(([k,v])=>`<button class="eg-workshop-zone ${zone===k?'active':''}" onclick="egWorkshopZone('${k}')"><span>${v[0]}</span>${v[1]}<small>${groups[k].length} learned</small></button>`).join('')}</nav>
   <div class="eg-zone-intro">${info[zone][2]}</div>
   <div class="quest-section-title"><span>${info[zone][1]}</span><span class="quest-count">${groups[zone].length} recipes</span></div>
@@ -6086,7 +6081,7 @@ function egOpenLibraryArea(key){
  w.resources=w.resources||{};
  resourceKeys.forEach(k=>w.resources[k]=99999);
  Object.keys(w.resources).forEach(k=>w.resources[k]=99999);
- keeper.acorns=99999;keeper.essence=99999;
+ keeper.acorns=99999;
  w.__step176TestSuppliesGranted=true;
  try{egSave();saveKeeper();if(typeof renderKeeper==='function')renderKeeper();if(typeof egRender==='function')egRender()}catch(e){}
 })();
