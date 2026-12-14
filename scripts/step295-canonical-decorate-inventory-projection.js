@@ -6,9 +6,10 @@
  const canonical=window.egCanonicalDecorationById||{};
  const master=window.egCanonicalDecorationCatalog||[];
  const legacy=Array.isArray(window.decorCatalog)?window.decorCatalog:[];
- const owned=window.groveItems&&Array.isArray(window.groveItems.crafted)?window.groveItems.crafted:[];
- const stored=window.groveItems&&Array.isArray(window.groveItems.stored)?window.groveItems.stored:[];
- const placed=window.groveItems&&Array.isArray(window.groveItems.placed)?window.groveItems.placed:[];
+ const inventory=typeof groveItems!=='undefined'&&groveItems?groveItems:{};
+ const owned=Array.isArray(inventory.crafted)?inventory.crafted:[];
+ const stored=Array.isArray(inventory.stored)?inventory.stored:[];
+ const placed=Array.isArray(inventory.placed)?inventory.placed:[];
  const spatial=window.spatialDefs||{};
  const firstById=new Map(legacy.filter(x=>x&&x.id).map(x=>[x.id,x]));
  const unique=arr=>[...new Set(arr)];
