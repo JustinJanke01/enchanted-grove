@@ -1,10 +1,66 @@
-/* Popup renderer is intentionally separate from engine and catalog.
-   Not activated: placeholder for upcoming encounter artwork and claim UI. */
+/* Reusable illustrated companion encounter popup. Quest triggers remain disabled. */
 (function(g){
  'use strict';
  const api=g.EGEncounters=g.EGEncounters||{};
+ const names={pip:'Pip',fern:'Fern',clover:'Clover',brook:'Brook',tansy:'Tansy',marigold:'Marigold'};
+ const escape=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  api.getViewModel=function(){
-  const pending=api.pending&&api.pending();if(!pending)return null;
-  return {id:pending.event.id,title:pending.event.title,text:pending.event.text,art:pending.event.art,companions:pending.event.companions,rewards:api.rewardsFor(pending.event)};
+  const p=api.pending&&api.pending();if(!p)return null;
+  return {id:p.event.id,title:p.event.title,text:p.event.text,art:p.event.art,companions:p.event.companions,rewards:api.rewardsFor(p.event)};
  };
+ function mount(){
+  if(document.getElementById('egEncounterOverlay'))return;
+  const css=document.createElement('style');
+  css.textContent=`
+  #egEncounterOverlay{position:fixed;inset:0;z-index:2100;background:#111d19c9;display:none;align-items:center;justify-content:center;padding:18px}
+  #egEncounterOverlay.open{display:flex}
+  .eg-enc-card{width:min(540px,100%);max-height:95vh;overflow:auto;background:#fff8e9;border:3px solid #ba995c;border-radius:22px;box-shadow:0 22px 70px #08181099;padding:20px;text-align:center;color:#334c38}
+  .eg-enc-card h2{font:700 27px Georgia,serif;margin:8px 0}.eg-enc-card p{font:15px/1.6 Georgia,serif;margin:12px 0}
+  .eg-enc-art{width:100%;aspect-ratio:16/10;object-fit:contain;image-rendering:pixelated;background:#e9e6ce;border-radius:14px}
+  .eg-enc-fallback{display:none;min-height:190px;align-items:center;justify-content:center;font-size:64px;background:#e9e6ce;border-radius:14px}
+  .eg-enc-rewards{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:16px 0}
+  .eg-enc-rewards span{padding:8px 12px;background:#e5ecd9;border-radius:20px;font:700 13px Arial}
+  .eg-enc-claim{background:#456b4a;color:white;border:0;border-radius:12px;padding:12px 22px;font:700 15px Arial;cursor:pointer}
+  .eg-enc-claim:disabled{opacity:.55;cursor:wait}
+  .eg-enc-kicker{font:700 11px Arial;letter-spacing:2px;color:#8a724a}
+  .eg-enc-test{font:700 12px Arial;padding:7px 10px;border-radius:10px;border:1px solid #a9bd9c;background:#f5f1e2;color:#36563a;cursor:pointer;margin-left:8px}
+  `;
+  document.head.appendChild(css);
+  const el=document.createElement('div');el.id='egEncounterOverlay';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Companion encounter');
+  el.innerHTML='<div class="eg-enc-card"><div class="eg-enc-kicker">A GROVE ENCOUNTER</div><h2 id="egEncTitle"></h2><img id="egEncArt" class="eg-enc-art" alt="Encounter illustration"><div id="egEncFallback" class="eg-enc-fallback" aria-label="Artwork coming soon">🌿</div><p id="egEncParticipants"></p><p id="egEncStory"></p><div class="eg-enc-rewards" id="egEncRewards"></div><button type="button" class="eg-enc-claim" id="egEncClaim">Claim rewards</button></div>';
+  document.body.appendChild(el);
+  document.getElementById('egEncClaim').addEventListener('click',()=>{
+   const button=document.getElementById('egEncClaim');button.disabled=true;
+   const result=api.claimPending&&api.claimPending();
+   if(result){el.classList.remove('open');if(typeof showToast==='function')showToast('Encounter rewards added to your satchel!');}
+   else {button.disabled=false;if(typeof showToast==='function')showToast('Could not claim encounter rewards. Please try again.');}
+  });
+  const img=document.getElementById('egEncArt');
+  img.addEventListener('error',()=>{img.style.display='none';document.getElementById('egEncFallback').style.display='flex'});
+ }
+ api.showPending=function(){
+  mount();const v=api.getViewModel();if(!v)return false;
+  document.getElementById('egEncTitle').textContent=v.title;
+  document.getElementById('egEncParticipants').textContent=v.companions.map(id=>names[id]||id).join(' & ');
+  document.getElementById('egEncStory').textContent=v.text;
+  document.getElementById('egEncRewards').innerHTML=v.rewards.map(r=>'<span>'+escape(r.kind==='acorns'?'🌰 '+r.amount+' Acorns':'🎁 '+r.amount+' '+r.label)+'</span>').join('');
+  const img=document.getElementById('egEncArt');img.style.display='block';img.removeAttribute('src');
+  document.getElementById('egEncFallback').style.display='none';
+  document.getElementById('egEncFallback').textContent=v.companions.length===2?'🌿✨🌿':'🌿✨';
+  img.alt=v.title;img.src=v.art;
+  document.getElementById('egEncClaim').disabled=false;
+  document.getElementById('egEncounterOverlay').classList.add('open');
+  return true;
+ };
+ api.preview=function(){const result=api.test&&api.test();return result?api.showPending():false};
+ // Development-only button in the quest log. It does not activate automatic quest encounters.
+ function installTestButton(){
+  const questList=document.getElementById('questList');if(!questList||document.getElementById('egEncounterTestButton'))return;
+  const b=document.createElement('button');b.id='egEncounterTestButton';b.type='button';b.className='eg-enc-test';b.textContent='🎲 Test Encounter';
+  b.title='Preview the new encounter system. Claiming gives the displayed bonus rewards.';
+  b.addEventListener('click',()=>{if(!api.preview()&&typeof showToast==='function')showToast('No eligible encounter is available yet.')});
+  questList.parentElement.insertBefore(b,questList);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installTestButton);
+ else installTestButton();
 })(window);
