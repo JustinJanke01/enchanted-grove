@@ -15,13 +15,15 @@
  };
  window.closeHearthsteadMarket=function(){
   drawer()?.classList.remove('open');
-  document.getElementById('backdrop')?.classList.remove('open');
+  const backdrop=document.getElementById('backdrop');
+  if(backdrop){backdrop.classList.remove('open');backdrop.style.background='';}
  };
  window.openHearthsteadMarket=function(){
   if(typeof activeArtisanShop!=='undefined')activeArtisanShop='hearthstead';
   if(typeof closePanels==='function')closePanels();
   drawer()?.classList.add('open');
-  document.getElementById('backdrop')?.classList.add('open');
+  const backdrop=document.getElementById('backdrop');
+  if(backdrop){backdrop.classList.add('open');backdrop.style.background='transparent';}
   window.renderHearthsteadMarketplace();
  };
  // Existing purchase logic remains the single source of truth. Refresh the
