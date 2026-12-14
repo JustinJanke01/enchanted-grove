@@ -3369,6 +3369,19 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
       if(!c)return;
       c.experience=(Number(c.experience)||0)+xp;
       c.bond=Math.min(100,(Number(c.bond)||0)+bond);
+      // Creature Circle uses its own saved affection records. Keep the
+      // expedition bond and the visible friendship bar in sync.
+      const friendshipRecords={
+        pip:[typeof pipBond!=='undefined'?pipBond:null,typeof savePipBond==='function'?savePipBond:null],
+        clover:[typeof cloverFriend!=='undefined'?cloverFriend:null,typeof saveClover==='function'?saveClover:null],
+        brook:[typeof brookFriend!=='undefined'?brookFriend:null,typeof saveBrook==='function'?saveBrook:null],
+        fern:[typeof fernFriend!=='undefined'?fernFriend:null,typeof saveFern==='function'?saveFern:null]
+      };
+      const record=friendshipRecords[id];
+      if(record?.[0]){
+        record[0].affection=Math.min(100,(Number(record[0].affection)||0)+bond);
+        record[1]?.();
+      }
       names.push(c.name||before.teamNames?.[(before.team||[]).indexOf(id)]||id);
     });
     if(acornBonus){keeper.acorns=(Number(keeper.acorns)||0)+acornBonus;}
