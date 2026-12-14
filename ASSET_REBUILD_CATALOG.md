@@ -219,3 +219,39 @@ An asset is accepted only when all checks pass:
 ### Production rule
 
 Create and approve a small representative batch before scaling to all 76 items. Use the same camera, lighting, shadow treatment, and material rendering across batches. A failed asset is revised before integration; it is not compensated for by changing game definitions or placement data.
+
+
+## Seating & lounge — production briefs (19 assets)
+
+The first visual test is **Fern & Fable Settee**. Its approved direction is the shared woodland storybook finish: warm carved wood, tactile upholstery, restrained botanical ornament, soft upper-left lighting, and a compact contact shadow. Preserve this style language while making each item below visually distinct. These briefs guide artwork only; all existing IDs, types, filenames, prices, and gameplay behavior remain unchanged.
+
+| Existing item ID | Display name | Required visual identity |
+|---|---|---|
+| `market-sofa-fern` | Fern & Fable Settee | Reference piece: sage woven two-seat settee, honey-brown carved frame, leaf crest and arm details, cream botanical pillow, dusty-rose cushion, knitted throw. |
+| `market-sofa-cream` | Cream Pudding Settee | Compact rounded two-seat sofa in warm vanilla/ivory bouclé, soft curved arms, walnut feet, one muted butter-yellow and one sage cushion; lighter and softer than the reference settee. |
+| `market-settee-sagegrove` | Sagegrove Settee | Elegant sage-green settee with a gently arched back, slim dark-walnut legs, subtle stitched upholstery, and small botanical carving; no large throw or oversized pillows. |
+| `market-loveseat-fern` | Fernhollow Loveseat | Smaller intimate loveseat in muted fern-green upholstery, low rolled arms, honey-oak frame, paired seat cushions, and a delicate fern motif; clearly shorter/narrower than the standard settees. |
+| `market-chaise-lounge` | Mossrose Reading Chaise | Single-person chaise with an extended lounging seat and raised curved back/arm, moss upholstery, dusty-rose lumbar pillow, carved walnut feet; unmistakably a chaise, not a sofa. |
+| `market-chair-meadow` | Meadow Tea Chair | Light, graceful cottage accent chair with pale sage seat, warm natural wood legs, gently curved back, and a small floral detail; airy and simple. |
+| `market-chair-rose` | Rosehip Fireside Chair | Cozy fireside armchair in muted rose upholstery, rounded arms, darker walnut frame, and a small cream lumbar cushion; warm and inviting. |
+| `market-chair-rosehip` | Rosehip Wingback Chair | Tall wingback silhouette with dusty-rose patterned fabric, high wings, carved wood legs, and restrained rosehip embroidery; clearly distinct from the lower fireside chair. |
+| `market-dining-chairs-fern` | Ferncrest Dining Chairs | A coordinated pair of upright dining chairs, shown together as one asset, with fern-green upholstered seats, open carved honey-oak backs, and slim legs; keep both chairs fully visible and readable. |
+| `market-rocking-chair-oak` | Oakwhisper Rocking Chair | Honey-oak rocking chair with curved runners, spindle back, sage seat cushion, and subtle leaf carving; both rocker rails must be visible. |
+| `market-reading-chair` | Fernscript Reading Chair | Supportive, slightly taller reading chair in deep muted fern upholstery, compact arms, walnut frame, and a small stitched book/leaf motif; no rocking rails. |
+| `market-toadstool-seat` | Toadstool Garden Seat | Whimsical but crafted mushroom-inspired single seat: warm terracotta-red cap-like cushion with pale cream spots, sturdy natural wood stem/base, and a small moss-green accent; keep it furniture-like rather than cartoonish. |
+| `market-ottoman-cloudberry` | Cloudberry Bouclé Ottoman | Low rounded square ottoman in creamy bouclé, softly tufted top, short walnut feet, and a tiny berry-colored piping accent. |
+| `market-pouf-petal` | Petal Pillow Pouf | Soft round floor pouf with petal-seamed dusty-rose and cream fabric panels, low profile, visible woven texture; no legs. |
+| `market-ottoman-embroidered` | Cloverstitch Footstool | Small rectangular upholstered footstool in warm oat fabric, clover embroidery, gently turned wooden feet; distinct from the round pouf and plush ottoman. |
+| `market-reading-bench-bloom` | Bloomtide Reading Bench | Narrow window-side reading bench with a pale floral upholstered cushion, warm wood base, subtle carved flower details, and a low supportive back; preserve its existing bench identity. |
+| `market-bench-willowwood` | Willowwood Garden Bench | Outdoor-style two-person bench in weathered honey-willow wood, slatted seat/back, curved arms, and restrained vine carving; no upholstered cushions. |
+| `market-potting-bench` | Old Garden Potting Bench | Rustic garden workbench with a long sturdy wooden seat/bench form, lower support rails, weathered oak, and a restrained moss-green cushion only if it does not obscure the bench silhouette; do not turn it into a table or potting station. |
+| `market-bed-meadow-canopy` | Meadow Canopy Bed | Full single bed with clearly readable mattress, layered cream/sage floral bedding, and a delicate wooden canopy frame with all posts and canopy details visible; no room scene or cropped canopy. |
+
+### Seating batch consistency checks
+
+- Keep comparable furniture at a consistent apparent scale and camera angle, while allowing tall backs, canopy posts, and chaise extensions to use the available safe area.
+- Show the front and one side of each object; keep seats, cushions, legs, feet, runners, and structural supports readable.
+- Grouped products (the dining-chair pair) remain one transparent PNG with the complete pair, not separate files.
+- Use decorative pillows, throws, and embroidery only where specified above; do not repeat the same accessories on every item.
+- Add a compact, soft warm-gray contact shadow directly beneath the object. Do not retain a white floor patch, broad oval shadow, or opaque background.
+- Generate one asset at a time or in tightly controlled small batches, then inspect each image before accepting it. The generated image is a visual source; final production files still require exact 512×512 RGBA processing and pixel-level transparency/margin checks.
