@@ -139,3 +139,83 @@ The same `hearthsteadMarket` array also contains 11 records whose IDs do not beg
 ## Important classification note
 
 The prior planning list of asset-family quantities was a proposed balanced target, not the current inventory distribution. The table above records the actual source data. We should classify and balance the artwork plan without silently changing any gameplay item definitions or deleting/replacing inventory records.
+
+
+## Hearthstead visual style guide
+
+This guide defines the shared art direction for the 76 Hearthstead Market rebuild assets. It is an artwork standard only; it does not change game data, UI, shop behavior, or room placement.
+
+### World identity
+
+- **Mood:** cozy woodland cottage, gently whimsical, welcoming, lived-in, and handcrafted.
+- **Finish:** polished storybook game art with believable materials and tactile detail. Avoid flat emoji-like symbols, vector clip-art, photorealism, or overly glossy toy surfaces.
+- **Detail level:** readable at small marketplace-card size. Use a clear primary silhouette and a few distinctive details rather than dense surface decoration.
+- **Cohesion:** every object should feel made for the same cottage world, even when its material, color, or price tier differs.
+
+### Palette and materials
+
+Use a warm, nature-led palette as the shared foundation:
+- **Base neutrals:** warm ivory, oat, cream, linen, honey wood, walnut, and soft stone.
+- **Greens:** sage, moss, fern, olive, and muted evergreen.
+- **Floral accents:** dusty rose, faded berry, butter yellow, soft lavender, and muted meadow blue.
+- **Metal accents:** aged brass, antique bronze, and softly patinated iron.
+- **Glass and ceramic:** subdued translucent greens and blues, warm white glaze, and hand-painted botanical details.
+
+Do not force every item to use every color. Each design should have one dominant material/color family, one supporting tone, and restrained accents. Avoid neon saturation and large areas of pure black or stark white.
+
+### Camera, silhouette, and composition
+
+- **View:** consistent elevated three-quarter isometric view. Show the top surface and two sides where the object naturally allows it; do not switch to flat front-on or top-down views.
+- **Orientation:** use a consistent diagonal presentation across comparable objects. Keep the front-facing/usable side visually clear.
+- **Whole object:** include the complete object, including feet, finials, handles, hanging elements, and plant tips. No cropping.
+- **Silhouette:** recognizable at thumbnail scale, with clean separation between adjacent parts.
+- **Grounding:** a soft, compact contact shadow directly beneath the object; no floor plane, room scene, backdrop, border, or decorative frame.
+- **Perspective:** keep proportions plausible and consistent across the collection. Avoid dramatic wide-angle distortion.
+
+### Lighting and rendering
+
+- Use soft, warm upper-left key lighting with gentle fill so shaded sides remain readable.
+- Use smooth but restrained shading, crisp material edges, and subtle ambient occlusion in joints and contact areas.
+- Wood should show restrained grain; upholstery should read as woven, tufted, or knitted where appropriate; metal should have muted highlights; glass should remain translucent without glowing excessively.
+- Emissive objects may have a small, controlled glow close to the source, but the silhouette and transparent background must remain clean.
+- Shadows must stay inside the artwork bounds and must not become a large gray oval or opaque ground patch.
+
+### Canvas and file requirements
+
+- **Canvas:** individual 512 × 512 PNG.
+- **Color:** RGBA with genuinely transparent background outside the object and its compact contact shadow.
+- **Safe area:** keep all visible artwork within a maximum 410 × 410 pixel bounding region, leaving at least 51 pixels of clear margin on every edge.
+- **Placement:** center the object optically, not mechanically; tall objects may sit slightly lower while maintaining the same safe margins.
+- **No text:** no labels, lettering, watermarks, logos, UI, or item names in the artwork.
+- **One asset per file:** do not deliver collages, contact sheets, multi-object grids, or spritesheets as final item art.
+- **Filename compatibility:** final files must use the existing artwork filenames listed in the inventory until an explicit integration step approves any path change.
+
+### Family-specific art direction
+
+| Family | Shape and material cues |
+|---|---|
+| Seating & lounge | Soft but structured upholstery, visible legs/base, distinctive cushions or throws; keep the full seat silhouette clear. |
+| Rugs | Low, floor-hugging three-quarter view; readable woven edge, pile, braid, or motif; no perspective that makes the rug look like a wall hanging. |
+| Tables & work surfaces | Clear tabletop and leg/support structure; restrained tabletop props only when they are part of the named design. |
+| Lighting | Clearly identify the fixture type; warm restrained light source; preserve the full shade, stem, base, chain, or hanging hardware. |
+| Storage & display | Readable doors, shelves, drawers, glass panels, and feet; keep contents sparse enough that the furniture remains the subject. |
+| Wall & architectural features | Show the complete standalone object from the shared three-quarter angle; architectural elements must remain legible without a room wall/background. |
+| Plants & garden | Natural leaf clusters and believable pots/containers; keep every leaf and branch inside the safe area. |
+| Decorative accessories | Strong recognizable silhouette and handcrafted detail; keep small companion elements attached to or intentionally grouped with the named item. |
+
+### Quality-control gate
+
+An asset is accepted only when all checks pass:
+1. Correct existing item and filename mapping.
+2. 512 × 512 dimensions and PNG format.
+3. RGBA transparency; no opaque canvas, fringe, or background remnants.
+4. All artwork, including shadow, inside the 410 × 410 safe region.
+5. Complete, uncropped silhouette with at least 51 px clear margin.
+6. Shared three-quarter isometric perspective and consistent scale language.
+7. Material, palette, and lighting fit the Hearthstead world.
+8. Recognizable at marketplace thumbnail size.
+9. No unintended extra objects, text, watermark, border, or room backdrop.
+
+### Production rule
+
+Create and approve a small representative batch before scaling to all 76 items. Use the same camera, lighting, shadow treatment, and material rendering across batches. A failed asset is revised before integration; it is not compensated for by changing game definitions or placement data.
