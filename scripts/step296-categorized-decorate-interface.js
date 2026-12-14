@@ -86,6 +86,8 @@
    if(typeof openHomeInterior==='function')openHomeInterior();
    if(typeof openSpatialDecorator==='function')openSpatialDecorator();
    else if(typeof showToast==='function')showToast('The room decorator is not available right now.');
+  }else if(item.placed&&typeof storeItem==='function'){
+   storeItem(id);
   }else if(item.stored&&typeof placeItem==='function'){
    placeItem(id);
   }else if(typeof showToast==='function'){
@@ -104,8 +106,8 @@
    html+='<div class="eg-decor-grid">';
    shown.forEach(x=>{
     const image=x.asset?assetUrl(x.asset):'';
-    const action=x.spatial?'Arrange in cottage':x.stored?'Place in Hearthstead':'In your collection';
-    const disabled=!x.spatial&&!x.stored;
+    const action=x.spatial?'Arrange in cottage':x.stored?'Place in Hearthstead':x.placed?'Store decoration':'In your collection';
+    const disabled=!x.spatial&&!x.stored&&!x.placed;
     html+='<article class="eg-decor-card"><div class="eg-decor-art">'+(image?'<img loading="lazy" src="'+esc(image)+'" alt="'+esc(x.name)+'">':'<span>'+esc(x.icon)+'</span>')+'</div><div class="eg-decor-copy"><h4>'+esc(x.name)+'</h4><p>'+esc(x.description||'A treasured piece for your growing collection.')+'</p></div><div class="eg-decor-meta"><span>'+esc(x.source)+'</span><span>'+esc(x.category)+'</span>'+(x.region?'<span>'+esc(x.region)+'</span>':'')+'</div><div class="eg-decor-actions"><button class="'+(disabled?'secondary':'')+'" '+(disabled?'disabled':'')+' onclick="egDecorateAct(\''+esc(x.id)+'\')">'+action+'</button></div></article>';
    });
    html+='</div>';
