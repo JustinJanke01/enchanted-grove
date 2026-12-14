@@ -28,3 +28,61 @@
  window.egRenderMarketplaceV1=wrapped;
  console.info('[Enchanted Grove] Regional shop rendering is separated from Hearthstead Marketplace.');
 })();
+
+/* Hearthstead Level 1 artwork activation.
+   Keep the original marketplace records and saved ownership intact.
+   Only the eleven approved, assigned files are exposed in Hearthstead;
+   the unassigned floor-lamp concept stays in the artwork folder. */
+(function(){
+ 'use strict';
+ const folder='decorations/hearthstead-market/level-1-hearthside-basics/';
+ const files={
+  'market-sofa-fern':'furniture-sofa.png',
+  'market-chair-meadow':'furniture-chair.png',
+  'market-chair-rose':'furniture-chair-rose-distinct.png',
+  'market-table-walnut':'furniture-side-table.png',
+  'market-pendant-acorn':'furniture-pendant.png',
+  'market-bookcase-fern':'furniture-bookcase.png',
+  'market-sofa-cream':'furniture-sofa-cream-distinct.png',
+  'market-table-oak':'furniture-side-table-oak-distinct.png',
+  'market-floorlamp-willow':'furniture-floor-lamp.png',
+  'market-dining-table-rosewood':'furniture-dining-table-rosewood.png',
+  'market-pendant-leafglass':'furniture-pendant-leafglass.png'
+ };
+ const ids=Object.keys(files);
+ const market=typeof hearthsteadMarket!=='undefined'?hearthsteadMarket:[];
+ const decor=typeof decorCatalog!=='undefined'?decorCatalog:[];
+ const spatial=typeof spatialDefs!=='undefined'?spatialDefs:(window.spatialDefs||{});
+ ids.forEach(id=>{
+  const asset=folder+files[id];
+  const record=market.find(item=>item.id===id);
+  if(record)record.asset=asset;
+  const decoration=decor.find(item=>item.id===id);
+  if(decoration)decoration.asset=asset;
+  if(spatial[id])spatial[id].asset=asset;
+  const canonical=window.egCanonicalDecorationById?.[id];
+  if(canonical?.artwork)canonical.artwork.asset=asset;
+  const inventory=window.egDecorateInventoryById?.[id];
+  if(inventory)inventory.artwork=asset;
+ });
+ const hearth=typeof artisanShops!=='undefined'?artisanShops.find(shop=>shop.id==='hearthstead'):null;
+ if(hearth)hearth.stock=ids.filter(id=>market.some(item=>item.id===id));
+ const projection=window.egMarketplaceCatalogByShop?.hearthstead;
+ if(projection){
+  projection.stockIds=[...(hearth?.stock||[])];
+  const old=projection.products||[];
+  projection.products=projection.stockIds.map(id=>old.find(item=>item.id===id)).filter(Boolean);
+  projection.products.forEach((item,index)=>{
+   item.position=index;
+   item.artwork=folder+files[item.id];
+   if(item.canonicalItem?.artwork)item.canonicalItem.artwork.asset=item.artwork;
+  });
+ }
+ window.egHearthsteadLevel1Activation={
+  folder:'assets/'+folder,
+  activeIds:[...(hearth?.stock||[])],
+  excludedConcept:'unassigned-floor-lamp-concept.png',
+  oldArtworkRetained:true
+ };
+ console.info('[Enchanted Grove] Hearthstead Level 1 artwork connected.',window.egHearthsteadLevel1Activation);
+})();
