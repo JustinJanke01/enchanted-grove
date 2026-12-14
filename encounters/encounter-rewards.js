@@ -10,7 +10,32 @@
   tansy:{kind:'resource',key:'Frostcrystal',amount:3,label:'Frostcrystal'},
   marigold:{kind:'resource',key:'Sunpetal',amount:3,label:'Sunpetal'}
  };
- api.rewardsFor=function(event){return (event.companions||[]).map(id=>Object.assign({companion:id},api.rewardMap[id]||{})).filter(x=>x.kind)};
+ api.rewardsFor=function(event){
+  const rarity=event?.rarity||'common';
+  if(rarity==='legendary'){
+   return [
+    {kind:'acorns',amount:500,label:'Acorns'},
+    {kind:'resource',key:'Moonwood',amount:10,label:'Moonwood'},
+    {kind:'resource',key:'MoonpetalSilk',amount:10,label:'Moonpetal Silk'},
+    {kind:'resource',key:'Riverglass',amount:10,label:'Riverglass'},
+    {kind:'resource',key:'Frostcrystal',amount:10,label:'Frostcrystal'},
+    {kind:'resource',key:'Sunpetal',amount:10,label:'Sunpetal'}
+   ];
+  }
+  if(rarity==='rare'){
+   const rewards=[{kind:'acorns',amount:100,label:'Acorns'}];
+   const keys=new Set();
+   (event.companions||[]).forEach(id=>{
+    const r=api.rewardMap[id];
+    if(r?.kind==='resource'&&!keys.has(r.key)){
+      keys.add(r.key);
+      rewards.push({kind:'resource',key:r.key,amount:5,label:r.label});
+    }
+   });
+   return rewards;
+  }
+  return (event.companions||[]).map(id=>Object.assign({companion:id},api.rewardMap[id]||{})).filter(x=>x.kind);
+ };
  // Idempotent per encounter instance: engine tracks claimed instance IDs.
  api.claim=function(instance){
   if(!instance||instance.claimed)return false;
