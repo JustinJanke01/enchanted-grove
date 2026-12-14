@@ -853,6 +853,17 @@ function renderCreatureJournal(){
 
 
 function openCreatures(){closePanels();document.getElementById('creatureDrawer').classList.add('open');document.getElementById('backdrop').classList.add('open');renderPipBond();renderPipHabitat();renderCloverFriend();renderBrookFriend();renderFernFriend();renderCreatureJournal()}
+function closeCreatureExpeditions(){
+  const panel=document.getElementById('expeditionDockDrawer');
+  if(panel){
+    panel.classList.remove('open');
+    panel.style.setProperty('display','none','important');
+    panel.style.setProperty('visibility','hidden','important');
+  }
+  const scrim=document.getElementById('egExpeditionScrim');
+  if(scrim)scrim.style.setProperty('display','none','important');
+  document.getElementById('backdrop')?.classList.remove('open');
+}
 function openCreatureExpeditions(){
   closePanels();
   const drawer=document.getElementById('expeditionDockDrawer');
@@ -866,11 +877,23 @@ function openCreatureExpeditions(){
     document.addEventListener('pointerdown',function(event){
       const panel=document.getElementById('expeditionDockDrawer');
       if(panel?.classList.contains('open')&&!panel.contains(event.target)){
-        closePanels();
+        closeCreatureExpeditions();
       }
     },true);
     window.egExpeditionOutsideClickInstalled=true;
   }
+  // A dedicated full-screen scrim avoids the viewport's clipped backdrop.
+  let scrim=document.getElementById('egExpeditionScrim');
+  if(!scrim){
+    scrim=document.createElement('div');
+    scrim.id='egExpeditionScrim';
+    scrim.style.cssText='position:fixed!important;inset:0!important;background:rgba(21,41,28,.4)!important;z-index:2147483646!important;display:none;';
+    scrim.addEventListener('click',()=>closeCreatureExpeditions());
+    document.body.appendChild(scrim);
+  }
+  scrim.style.setProperty('display','block','important');
+  drawer.style.removeProperty('transform');
+  drawer.style.setProperty('visibility','visible','important');
   drawer.style.setProperty('position','fixed','important');
   drawer.style.setProperty('top','0','important');
   drawer.style.setProperty('right','0','important');
@@ -8689,6 +8712,17 @@ function closeMoonlitCarnival(){
 }
 </script>
 
+<script id="eg-expedition-direct-close">
+(function(){
+  const panel=document.getElementById('expeditionDockDrawer');
+  panel?.querySelector('.drawer-head .close')?.addEventListener('click',function(event){
+    event.preventDefault();event.stopImmediatePropagation();closeCreatureExpeditions();
+  },true);
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&panel?.classList.contains('open'))closeCreatureExpeditions()},true);
+  const previous=window.closePanels;
+  window.closePanels=function(){closeCreatureExpeditions();return previous?.apply(this,arguments)};
+})();
+</script>
 <!-- Companion encounters: preview only; automatic quest triggers remain disabled. -->
 <script src="encounters/encounter-catalog.js"></script>
 <script src="encounters/encounter-rewards.js"></script>
