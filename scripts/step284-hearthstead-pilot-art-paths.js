@@ -1,4 +1,5 @@
 /* Fix Hearthstead pilot artwork paths after the asset folder reorganization.
+   The catalog is a top-level lexical const, not a window property.
    Catalog IDs and purchase/ownership logic remain unchanged. */
 (function(){
   const paths={
@@ -9,9 +10,9 @@
     'market-vanity-flower':'furniture-vanity-flower.png',
     'market-pouf-petal':'furniture-pouf-petal.png'
   };
-  if(!Array.isArray(window.hearthsteadMarket)) return;
+  if(typeof hearthsteadMarket==='undefined' || !Array.isArray(hearthsteadMarket)) return;
   Object.entries(paths).forEach(([id,file])=>{
-    const item=window.hearthsteadMarket.find(x=>x.id===id);
+    const item=hearthsteadMarket.find(x=>x.id===id);
     if(item) item.asset='decorations/hearthstead-marketplace/'+file;
   });
   window.egHearthsteadPilotArtPathsFixed={count:Object.keys(paths).length,folder:'assets/decorations/hearthstead-marketplace/'};
