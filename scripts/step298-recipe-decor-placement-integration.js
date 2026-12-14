@@ -51,7 +51,8 @@
   const prior=defs[id]||{};
   const type=typeFor(recipe.kind||catalogItem.kind||prior.type);
   const fallback=sizeFor(type);
-  const asset=resolvedAsset(recipe.asset||catalogItem.asset||prior.asset);
+  const preferredAsset=[prior.asset,recipe.asset,catalogItem.asset].find(value=>typeof value==='string'&&value.includes('/'))||recipe.asset||catalogItem.asset||prior.asset;
+  const asset=resolvedAsset(preferredAsset);
   defs[id]={...prior,id,name:recipe.name||catalogItem.name||prior.name||id,
    asset:asset||null,type,
    w:Number(prior.w)>0?prior.w:Number(recipe.w)>0?recipe.w:fallback[0],
