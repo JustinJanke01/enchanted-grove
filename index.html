@@ -4128,7 +4128,7 @@ function egOpenLibraryArea(key){
       if(tab==='market'&&typeof activeArtisanShop!=='undefined'&&activeArtisanShop==='woods'){
         const content=document.getElementById('workshopContent');
         const welcome=content?.querySelector('.market-welcome');
-        if(welcome&&!welcome.querySelector('.eg-woods-shop-welcome')){
+        if(welcome&&!content.querySelector('.eg-woods-shop-welcome')){
           const banner=document.createElement('div');
           banner.className='eg-woods-shop-welcome';
           const img=document.createElement('img');
