@@ -3,7 +3,7 @@
  'use strict';
  const api=g.EGEncounters=g.EGEncounters||{};
  const KEY='eg_companion_encounters_v1';
- api.config={enabled:false,chanceStep:0.10,duoChance:0.25,historyLimit:100,recentWindow:8,rarityWeights:{common:85,rare:12,legendary:3}};
+ api.config={enabled:true,encounterChance:0.20,chanceStep:0.10,duoChance:0.25,historyLimit:100,recentWindow:8,rarityWeights:{common:75,rare:20,legendary:5}};
  let state={history:[],pending:null,questChance:0};
  try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&typeof saved==='object')state={...state,...saved}}catch(e){}
  state.questChance=Math.max(0,Math.min(1,Number(state.questChance)||0));
@@ -21,7 +21,7 @@
   options=options||{};
   if(state.pending)return api.pending();
   if(!options.force&&!api.config.enabled)return null;
-  if(!options.force&&Math.random()>=state.questChance)return null;
+  if(!options.force&&Math.random()>=api.config.encounterChance)return null;
   let pool=api.eligible();if(!pool.length)return null;
   // Choose rarity first, then choose a solo/duo encounter within that tier.\n  // If a tier has no unlocked encounters, renormalize among eligible tiers.\n  const rarityWeights=api.config.rarityWeights;\n  const tiers=['common','rare','legendary'].filter(t=>pool.some(e=>(e.rarity||'common')===t));\n  const selectedTier=weightedPick(tiers.map(t=>({tier:t,weight:rarityWeights[t]}))).tier;\n  pool=pool.filter(e=>(e.rarity||'common')===selectedTier);\n  const wantDuo=Math.random()<api.config.duoChance;
   const matching=pool.filter(e=>(e.companions.length===2)===wantDuo);
@@ -39,7 +39,7 @@
   state.pending=null;persist();return instance;
  };
  api.history=function(){return state.history.slice()};
- api.currentChance=function(){return Math.round(state.questChance*100)};
+ api.currentChance=function(){return Math.round(api.config.encounterChance*100)};
  api.onQuestCompleted=function(){
   if(!api.config.enabled||state.pending)return api.pending();
   state.questChance=Math.min(1,Math.round((state.questChance+api.config.chanceStep)*100)/100);
