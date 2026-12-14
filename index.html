@@ -5564,7 +5564,7 @@ function egOpenLibraryArea(key){
     if(typeof showToast==='function')showToast(item.name+' recipe learned! ✨');
     return true;
   };
-  function resourceCount(k){return Math.max(0,Number(window.egWorld?.resources?.[k])||0)}
+  function resourceCount(k){return Math.max(0,Number(egWorld?.resources?.[k])||0)}
   function materialCost(x){return Object.entries(x.materials).map(([key,need])=>({key,need,have:resourceCount(key),meta:resourceInfo[key]}))}
   function canCraft(x){return materialCost(x).every(m=>m.have>=m.need)}
   window.egCraftCrossRegionRecipe=function(id){
