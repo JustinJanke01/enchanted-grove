@@ -34,7 +34,15 @@ input.addEventListener('input',()=>{
  applyRotation(document.getElementById('spatialObjects'));
  applyRotation(document.getElementById('roomSpatialObjects'));
 });
-input.addEventListener('change',()=>{if(typeof saveSpatialSilently==='function')saveSpatialSilently();});
+input.addEventListener('change',()=>{
+ // The editor may rebuild its sprite DOM when the range pointer is released.
+ // Reapply the saved rotation to the newly rendered nodes immediately.
+ if(typeof saveSpatialSilently==='function')saveSpatialSilently();
+ if(typeof renderSpatial==='function')renderSpatial();
+ if(typeof renderHomeSpatial==='function')renderHomeSpatial();
+ applyRotation(document.getElementById('spatialObjects'));
+ applyRotation(document.getElementById('roomSpatialObjects'));
+});
 const originalRender=window.renderSpatial;
 if(typeof originalRender==='function')window.renderSpatial=function(){
  const result=originalRender.apply(this,arguments);
