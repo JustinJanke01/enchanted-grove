@@ -66,6 +66,20 @@
  const market=typeof hearthsteadMarket!=='undefined'?hearthsteadMarket:[];
  const decor=typeof decorCatalog!=='undefined'?decorCatalog:[];
  const spatial=typeof spatialDefs!=='undefined'?spatialDefs:(window.spatialDefs||{});
+ // Twelfth starter piece: distinct artwork and ID so the existing Willowwick
+ // floor lamp keeps its saved ownership and placement identity.
+ const extra={
+  id:'market-floorlamp-hearthglow',
+  name:'Hearthglow Floor Lamp',
+  desc:'A simple, welcoming standing lamp for a cozy cottage corner.',
+  asset:folder+'unassigned-floor-lamp-concept.png',
+  type:'floorlamp',w:1.4,h:3.7,acorns:35,icon:'🪔'
+ };
+ if(!market.some(item=>item.id===extra.id))market.push({...extra});
+ if(!spatial[extra.id])spatial[extra.id]={
+  name:extra.name,asset:extra.asset,type:extra.type,w:extra.w,h:extra.h,x:50,y:66
+ };
+
  ids.forEach(id=>{
   const asset=folder+files[id];
   const record=market.find(item=>item.id===id);
@@ -79,7 +93,7 @@
   if(inventory)inventory.artwork=asset;
  });
  const hearth=typeof artisanShops!=='undefined'?artisanShops.find(shop=>shop.id==='hearthstead'):null;
- if(hearth)hearth.stock=ids.filter(id=>market.some(item=>item.id===id));
+ if(hearth)hearth.stock=[...ids,extra.id].filter(id=>market.some(item=>item.id===id));
  const projection=window.egMarketplaceCatalogByShop?.hearthstead;
  if(projection){
   projection.stockIds=[...(hearth?.stock||[])];
@@ -98,15 +112,15 @@
   }).filter(Boolean);
   projection.products.forEach((item,index)=>{
    item.position=index;
-   item.artwork=folder+files[item.id];
-   item.acornPrice=starterPrices[item.id];
+   item.artwork=item.id===extra.id?extra.asset:folder+files[item.id];
+   item.acornPrice=item.id===extra.id?extra.acorns:starterPrices[item.id];
    if(item.canonicalItem?.artwork)item.canonicalItem.artwork.asset=item.artwork;
   });
  }
  window.egHearthsteadLevel1Activation={
   folder:'assets/'+folder,
   activeIds:[...(hearth?.stock||[])],
-  excludedConcept:'unassigned-floor-lamp-concept.png',
+  addedTwelfthItem:extra.id,
   oldArtworkRetained:true
  };
  console.info('[Enchanted Grove] Hearthstead Level 1 artwork connected.',window.egHearthsteadLevel1Activation);
