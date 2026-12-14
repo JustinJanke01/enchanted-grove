@@ -11,86 +11,104 @@
 
 ## Hearthstead Market inventory
 
+## Rebuild family classification
+
+All 76 Hearthstead items are assigned to one of eight visual families. These are **artwork-production categories only**; they do not change in-game item types or functionality.
+
+| Visual family | Items | Included existing types |
+|---|---:|---|
+| Seating & lounge | 19 | sofa, chair, ottoman, bench, bed |
+| Rugs | 6 | rug |
+| Tables & work surfaces | 13 | table, desk, vanity |
+| Lighting | 8 | lamp, ceiling, floorlamp |
+| Storage & display | 7 | bookcase, wardrobe, cabinet |
+| Wall & architectural features | 5 | wall, fireplace |
+| Plants & garden | 9 | plant, garden |
+| Decorative accessories | 9 | accent |
+
+The existing inventory is not evenly distributed: seating and lounge pieces are the largest family, while rugs and architectural features are smaller. We will preserve all 76 designs and use coordinated art direction, not remove or rewrite items just to force equal counts. New visual concepts may be introduced only if they are explicitly approved as additions; this rebuild does not silently alter the catalog.
+
+
 **76 existing Hearthstead Market items.** Current item-type distribution: sofa: 5; chair: 7; rug: 6; table: 11; lamp: 5; ceiling: 2; bookcase: 5; wall: 4; ottoman: 3; floorlamp: 1; plant: 7; bed: 1; wardrobe: 1; bench: 3; vanity: 1; accent: 9; fireplace: 1; desk: 1; cabinet: 1; garden: 2.
 
-| Existing item ID | Display name | Current type | Current artwork reference | Acorn price |
-|---|---|---|---|---:|
-| `market-sofa-fern` | Fern & Fable Settee | sofa | `furniture-sofa.png` | 95 |
-| `market-chair-meadow` | Meadow Tea Chair | chair | `furniture-chair.png` | 55 |
-| `market-chair-rose` | Rosehip Fireside Chair | chair | `furniture-chair-rose-distinct.png` | 65 |
-| `market-rug-wildflower` | Wildflower Patchwork Rug | rug | `furniture-rug.png` | 70 |
-| `market-table-walnut` | Walnut Tea Table | table | `furniture-side-table.png` | 45 |
-| `market-lamp-honey` | Honeyglow Table Lamp | lamp | `furniture-table-lamp.png` | 40 |
-| `market-pendant-acorn` | Little Acorn Pendant | ceiling | `furniture-pendant.png` | 60 |
-| `market-bookcase-fern` | Fernbound Bookcase | bookcase | `furniture-bookcase.png` | 85 |
-| `market-mirror-heirloom` | Heirloom Oval Mirror | wall | `furniture-mirror.png` | 75 |
-| `market-sofa-cream` | Cream Pudding Settee | sofa | `furniture-sofa-cream-distinct.png` | 105 |
-| `market-rug-moss` | Mossgarden Round Rug | rug | `furniture-rug-moss-distinct.png` | 80 |
-| `market-table-oak` | Oakwood Side Table | table | `furniture-side-table-oak-distinct.png` | 50 |
-| `market-settee-sagegrove` | Sagegrove Settee | sofa | `furniture-settee-moss.png` | 125 |
-| `market-chair-rosehip` | Rosehip Wingback Chair | chair | `furniture-wingback-rose.png` | 95 |
-| `market-ottoman-cloudberry` | Cloudberry Bouclé Ottoman | ottoman | `furniture-ottoman-cream.png` | 65 |
-| `market-rug-daisychain` | Daisychain Braided Rug | rug | `furniture-rug-botanical.png` | 90 |
-| `market-table-walnut-coffee` | Walnut Hearth Coffee Table | table | `furniture-coffee-table-walnut.png` | 110 |
-| `market-table-lavender` | Lavender Garden Table | table | `furniture-table-lavender.png` | 80 |
-| `market-bookcase-glasshouse` | Glasshouse Bookcase | bookcase | `furniture-bookcase-glass.png` | 145 |
-| `market-console-sage` | Sagebrush Console | table | `furniture-console-sage.png` | 135 |
-| `market-floorlamp-willow` | Willowwick Floor Lamp | floorlamp | `furniture-floor-lamp.png` | 105 |
-| `market-lamp-botanical` | Botanical Porcelain Lamp | lamp | `furniture-lamp-botanical.png` | 75 |
-| `market-mirror-arched` | Laurel Arch Mirror | wall | `furniture-mirror-arched.png` | 115 |
-| `market-plant-fern` | Grandmother Fern | plant | `furniture-fern-planter.png` | 60 |
-| `market-dining-table-rosewood` | Rosewood Supper Table | table | `furniture-dining-table-rosewood.png` | 155 |
-| `market-dining-chairs-fern` | Ferncrest Dining Chairs | chair | `furniture-dining-chairs-fern.png` | 120 |
-| `market-bed-meadow-canopy` | Meadow Canopy Bed | bed | `furniture-bed-meadow-canopy.png` | 220 |
-| `market-nightstand-sage` | Sageleaf Nightstand | table | `furniture-nightstand-sage.png` | 95 |
-| `market-wardrobe-oak` | Old Oak Wardrobe | wardrobe | `furniture-wardrobe-oak.png` | 185 |
-| `market-reading-bench-bloom` | Bloomtide Reading Bench | bench | `furniture-reading-bench-bloom.png` | 135 |
-| `market-bookcase-reading-nook` | Storykeeper Shelf | bookcase | `furniture-bookcase-reading-nook.png` | 150 |
-| `market-tea-table-round` | Two-Cup Tea Table | table | `furniture-tea-table-round.png` | 105 |
-| `market-vanity-flower` | Flowergarden Vanity | vanity | `furniture-vanity-flower.png` | 175 |
-| `market-pouf-petal` | Petal Pillow Pouf | ottoman | `furniture-pouf-petal.png` | 75 |
-| `market-blanket-ladder-willow` | Willow Blanket Ladder | accent | `furniture-blanket-ladder-willow.png` | 85 |
-| `market-sideboard-heirloom` | Heirloom Dining Sideboard | table | `furniture-sideboard-heirloom.png` | 195 |
-| `market-fireplace-stone` | Stoneflower Fireplace | fireplace | `furniture-fireplace-stone.png` | 210 |
-| `market-fireplace-screen-gold` | Goldenleaf Firescreen | accent | `furniture-fireplace-screen-gold.png` | 95 |
-| `market-window-stained-glass` | Lilyglass Window | wall | `furniture-window-stained-glass.png` | 130 |
-| `market-curtains-sage` | Sage Embroidered Curtains | accent | `furniture-curtains-sage.png` | 90 |
-| `market-pendant-leafglass` | Leafglass Pendant | ceiling | `furniture-pendant-leafglass.png` | 125 |
-| `market-sconce-brass` | Willowlight Wall Sconce | lamp | `furniture-sconce-brass.png` | 85 |
-| `market-lantern-bronze` | Hearthglow Lantern | lamp | `furniture-lantern-bronze.png` | 65 |
-| `market-pitcher-wildflowers` | Wildflower Pitcher | accent | `furniture-pitcher-wildflowers.png` | 55 |
-| `market-tree-potted-olive` | Olivegrove Tree | plant | `furniture-tree-potted-olive.png` | 105 |
-| `market-bench-willowwood` | Willowwood Garden Bench | bench | `furniture-bench-willowwood.png` | 140 |
-| `market-bistro-set-fern` | Fernwhistle Bistro Set | table | `furniture-bistro-set-fern.png` | 175 |
-| `market-planter-hydrangea` | Hydrangea Windowbox | plant | `furniture-planter-hydrangea.png` | 75 |
-| `market-loveseat-fern` | Fernhollow Loveseat | sofa | `furniture-loveseat-fern.png` | 165 |
-| `market-rocking-chair-oak` | Oakwhisper Rocking Chair | chair | `furniture-rocking-chair-oak.png` | 115 |
-| `market-rug-jute` | Meadowweave Jute Rug | rug | `furniture-rug-jute.png` | 95 |
-| `market-desk-writing` | Quill & Clover Writing Desk | table | `furniture-writing-desk.png` | 185 |
-| `market-ottoman-embroidered` | Cloverstitch Footstool | ottoman | `furniture-ottoman-embroidered.png` | 85 |
-| `market-pantry-hutch` | Honeypot Pantry Hutch | bookcase | `furniture-pantry-hutch.png` | 195 |
-| `market-coat-stand` | Wandering Willow Coat Stand | accent | `furniture-coat-stand.png` | 105 |
-| `market-botanical-prints` | Pressed Meadow Pair | wall | `furniture-botanical-prints.png` | 90 |
-| `market-clock-brass` | Goldenhour Mantel Clock | accent | `furniture-clock-brass.png` | 125 |
-| `market-blanket-basket` | Hearthside Blanket Basket | accent | `furniture-blanket-basket.png` | 95 |
-| `market-herb-pots` | Kitchen Garden Herb Pots | plant | `furniture-herb-pots.png` | 70 |
-| `market-birdhouse` | Mossy Hollow Birdhouse | plant | `furniture-birdhouse.png` | 110 |
-| `market-writing-desk` | Thistle & Quill Writing Desk | desk | `furniture-writing-desk.png` | 175 |
-| `market-reading-chair` | Fernscript Reading Chair | chair | `furniture-reading-chair.png` | 110 |
-| `market-book-organizer` | Storybook Letter Rack | accent | `furniture-book-organizer.png` | 95 |
-| `market-music-cabinet` | Wrenwood Music Cabinet | cabinet | `furniture-music-cabinet.png` | 190 |
-| `market-braided-rug` | Honeyweave Braided Rug | rug | `furniture-braided-rug.png` | 90 |
-| `market-floral-runner-rug` | Meadowlace Runner Rug | rug | `furniture-floral-runner-rug.png` | 85 |
-| `market-candle-stand` | Goldenbranch Candle Stand | lamp | `furniture-candle-stand.png` | 80 |
-| `market-toadstool-seat` | Toadstool Garden Seat | chair | `furniture-toadstool-seat.png` | 75 |
-| `market-macrame-planter` | Hanging Fern Macramé | plant | `furniture-macrame-planter.png` | 65 |
-| `market-herb-urn` | Herbalist Stone Urn | plant | `furniture-herb-urn.png` | 105 |
-| `market-potting-bench` | Old Garden Potting Bench | bench | `furniture-potting-bench.png` | 165 |
-| `market-rose-garden-arbor` | Rosebloom Garden Arbor | garden | `eg209-blossom-arch.png` | 185 |
-| `market-grandfather-clock` | Goldenhour Grandfather Clock | accent | `furniture-grandfather-clock.png` | 225 |
-| `market-chaise-lounge` | Mossrose Reading Chaise | sofa | `furniture-chaise-lounge.png` | 205 |
-| `market-corner-curio` | Oakleaf Corner Curio | bookcase | `furniture-corner-curio.png` | 195 |
-| `market-garden-fountain` | Rosewater Garden Fountain | garden | `furniture-garden-fountain.png` | 235 |
+| Existing item ID | Display name | Current type | Rebuild family | Current artwork reference | Acorn price |
+|---|---|---|---|---|---:|
+| `market-sofa-fern` | Fern & Fable Settee | sofa | Seating & lounge | `furniture-sofa.png` | 95 |
+| `market-chair-meadow` | Meadow Tea Chair | chair | Seating & lounge | `furniture-chair.png` | 55 |
+| `market-chair-rose` | Rosehip Fireside Chair | chair | Seating & lounge | `furniture-chair-rose-distinct.png` | 65 |
+| `market-rug-wildflower` | Wildflower Patchwork Rug | rug | Rugs | `furniture-rug.png` | 70 |
+| `market-table-walnut` | Walnut Tea Table | table | Tables & work surfaces | `furniture-side-table.png` | 45 |
+| `market-lamp-honey` | Honeyglow Table Lamp | lamp | Lighting | `furniture-table-lamp.png` | 40 |
+| `market-pendant-acorn` | Little Acorn Pendant | ceiling | Lighting | `furniture-pendant.png` | 60 |
+| `market-bookcase-fern` | Fernbound Bookcase | bookcase | Storage & display | `furniture-bookcase.png` | 85 |
+| `market-mirror-heirloom` | Heirloom Oval Mirror | wall | Wall & architectural features | `furniture-mirror.png` | 75 |
+| `market-sofa-cream` | Cream Pudding Settee | sofa | Seating & lounge | `furniture-sofa-cream-distinct.png` | 105 |
+| `market-rug-moss` | Mossgarden Round Rug | rug | Rugs | `furniture-rug-moss-distinct.png` | 80 |
+| `market-table-oak` | Oakwood Side Table | table | Tables & work surfaces | `furniture-side-table-oak-distinct.png` | 50 |
+| `market-settee-sagegrove` | Sagegrove Settee | sofa | Seating & lounge | `furniture-settee-moss.png` | 125 |
+| `market-chair-rosehip` | Rosehip Wingback Chair | chair | Seating & lounge | `furniture-wingback-rose.png` | 95 |
+| `market-ottoman-cloudberry` | Cloudberry Bouclé Ottoman | ottoman | Seating & lounge | `furniture-ottoman-cream.png` | 65 |
+| `market-rug-daisychain` | Daisychain Braided Rug | rug | Rugs | `furniture-rug-botanical.png` | 90 |
+| `market-table-walnut-coffee` | Walnut Hearth Coffee Table | table | Tables & work surfaces | `furniture-coffee-table-walnut.png` | 110 |
+| `market-table-lavender` | Lavender Garden Table | table | Tables & work surfaces | `furniture-table-lavender.png` | 80 |
+| `market-bookcase-glasshouse` | Glasshouse Bookcase | bookcase | Storage & display | `furniture-bookcase-glass.png` | 145 |
+| `market-console-sage` | Sagebrush Console | table | Tables & work surfaces | `furniture-console-sage.png` | 135 |
+| `market-floorlamp-willow` | Willowwick Floor Lamp | floorlamp | Lighting | `furniture-floor-lamp.png` | 105 |
+| `market-lamp-botanical` | Botanical Porcelain Lamp | lamp | Lighting | `furniture-lamp-botanical.png` | 75 |
+| `market-mirror-arched` | Laurel Arch Mirror | wall | Wall & architectural features | `furniture-mirror-arched.png` | 115 |
+| `market-plant-fern` | Grandmother Fern | plant | Plants & garden | `furniture-fern-planter.png` | 60 |
+| `market-dining-table-rosewood` | Rosewood Supper Table | table | Tables & work surfaces | `furniture-dining-table-rosewood.png` | 155 |
+| `market-dining-chairs-fern` | Ferncrest Dining Chairs | chair | Seating & lounge | `furniture-dining-chairs-fern.png` | 120 |
+| `market-bed-meadow-canopy` | Meadow Canopy Bed | bed | Seating & lounge | `furniture-bed-meadow-canopy.png` | 220 |
+| `market-nightstand-sage` | Sageleaf Nightstand | table | Tables & work surfaces | `furniture-nightstand-sage.png` | 95 |
+| `market-wardrobe-oak` | Old Oak Wardrobe | wardrobe | Storage & display | `furniture-wardrobe-oak.png` | 185 |
+| `market-reading-bench-bloom` | Bloomtide Reading Bench | bench | Seating & lounge | `furniture-reading-bench-bloom.png` | 135 |
+| `market-bookcase-reading-nook` | Storykeeper Shelf | bookcase | Storage & display | `furniture-bookcase-reading-nook.png` | 150 |
+| `market-tea-table-round` | Two-Cup Tea Table | table | Tables & work surfaces | `furniture-tea-table-round.png` | 105 |
+| `market-vanity-flower` | Flowergarden Vanity | vanity | Tables & work surfaces | `furniture-vanity-flower.png` | 175 |
+| `market-pouf-petal` | Petal Pillow Pouf | ottoman | Seating & lounge | `furniture-pouf-petal.png` | 75 |
+| `market-blanket-ladder-willow` | Willow Blanket Ladder | accent | Decorative accessories | `furniture-blanket-ladder-willow.png` | 85 |
+| `market-sideboard-heirloom` | Heirloom Dining Sideboard | table | Tables & work surfaces | `furniture-sideboard-heirloom.png` | 195 |
+| `market-fireplace-stone` | Stoneflower Fireplace | fireplace | Wall & architectural features | `furniture-fireplace-stone.png` | 210 |
+| `market-fireplace-screen-gold` | Goldenleaf Firescreen | accent | Decorative accessories | `furniture-fireplace-screen-gold.png` | 95 |
+| `market-window-stained-glass` | Lilyglass Window | wall | Wall & architectural features | `furniture-window-stained-glass.png` | 130 |
+| `market-curtains-sage` | Sage Embroidered Curtains | accent | Decorative accessories | `furniture-curtains-sage.png` | 90 |
+| `market-pendant-leafglass` | Leafglass Pendant | ceiling | Lighting | `furniture-pendant-leafglass.png` | 125 |
+| `market-sconce-brass` | Willowlight Wall Sconce | lamp | Lighting | `furniture-sconce-brass.png` | 85 |
+| `market-lantern-bronze` | Hearthglow Lantern | lamp | Lighting | `furniture-lantern-bronze.png` | 65 |
+| `market-pitcher-wildflowers` | Wildflower Pitcher | accent | Decorative accessories | `furniture-pitcher-wildflowers.png` | 55 |
+| `market-tree-potted-olive` | Olivegrove Tree | plant | Plants & garden | `furniture-tree-potted-olive.png` | 105 |
+| `market-bench-willowwood` | Willowwood Garden Bench | bench | Seating & lounge | `furniture-bench-willowwood.png` | 140 |
+| `market-bistro-set-fern` | Fernwhistle Bistro Set | table | Tables & work surfaces | `furniture-bistro-set-fern.png` | 175 |
+| `market-planter-hydrangea` | Hydrangea Windowbox | plant | Plants & garden | `furniture-planter-hydrangea.png` | 75 |
+| `market-loveseat-fern` | Fernhollow Loveseat | sofa | Seating & lounge | `furniture-loveseat-fern.png` | 165 |
+| `market-rocking-chair-oak` | Oakwhisper Rocking Chair | chair | Seating & lounge | `furniture-rocking-chair-oak.png` | 115 |
+| `market-rug-jute` | Meadowweave Jute Rug | rug | Rugs | `furniture-rug-jute.png` | 95 |
+| `market-desk-writing` | Quill & Clover Writing Desk | table | Tables & work surfaces | `furniture-writing-desk.png` | 185 |
+| `market-ottoman-embroidered` | Cloverstitch Footstool | ottoman | Seating & lounge | `furniture-ottoman-embroidered.png` | 85 |
+| `market-pantry-hutch` | Honeypot Pantry Hutch | bookcase | Storage & display | `furniture-pantry-hutch.png` | 195 |
+| `market-coat-stand` | Wandering Willow Coat Stand | accent | Decorative accessories | `furniture-coat-stand.png` | 105 |
+| `market-botanical-prints` | Pressed Meadow Pair | wall | Wall & architectural features | `furniture-botanical-prints.png` | 90 |
+| `market-clock-brass` | Goldenhour Mantel Clock | accent | Decorative accessories | `furniture-clock-brass.png` | 125 |
+| `market-blanket-basket` | Hearthside Blanket Basket | accent | Decorative accessories | `furniture-blanket-basket.png` | 95 |
+| `market-herb-pots` | Kitchen Garden Herb Pots | plant | Plants & garden | `furniture-herb-pots.png` | 70 |
+| `market-birdhouse` | Mossy Hollow Birdhouse | plant | Plants & garden | `furniture-birdhouse.png` | 110 |
+| `market-writing-desk` | Thistle & Quill Writing Desk | desk | Tables & work surfaces | `furniture-writing-desk.png` | 175 |
+| `market-reading-chair` | Fernscript Reading Chair | chair | Seating & lounge | `furniture-reading-chair.png` | 110 |
+| `market-book-organizer` | Storybook Letter Rack | accent | Decorative accessories | `furniture-book-organizer.png` | 95 |
+| `market-music-cabinet` | Wrenwood Music Cabinet | cabinet | Storage & display | `furniture-music-cabinet.png` | 190 |
+| `market-braided-rug` | Honeyweave Braided Rug | rug | Rugs | `furniture-braided-rug.png` | 90 |
+| `market-floral-runner-rug` | Meadowlace Runner Rug | rug | Rugs | `furniture-floral-runner-rug.png` | 85 |
+| `market-candle-stand` | Goldenbranch Candle Stand | lamp | Lighting | `furniture-candle-stand.png` | 80 |
+| `market-toadstool-seat` | Toadstool Garden Seat | chair | Seating & lounge | `furniture-toadstool-seat.png` | 75 |
+| `market-macrame-planter` | Hanging Fern Macramé | plant | Plants & garden | `furniture-macrame-planter.png` | 65 |
+| `market-herb-urn` | Herbalist Stone Urn | plant | Plants & garden | `furniture-herb-urn.png` | 105 |
+| `market-potting-bench` | Old Garden Potting Bench | bench | Seating & lounge | `furniture-potting-bench.png` | 165 |
+| `market-rose-garden-arbor` | Rosebloom Garden Arbor | garden | Plants & garden | `eg209-blossom-arch.png` | 185 |
+| `market-grandfather-clock` | Goldenhour Grandfather Clock | accent | Decorative accessories | `furniture-grandfather-clock.png` | 225 |
+| `market-chaise-lounge` | Mossrose Reading Chaise | sofa | Seating & lounge | `furniture-chaise-lounge.png` | 205 |
+| `market-corner-curio` | Oakleaf Corner Curio | bookcase | Storage & display | `furniture-corner-curio.png` | 195 |
+| `market-garden-fountain` | Rosewater Garden Fountain | garden | Plants & garden | `furniture-garden-fountain.png` | 235 |
 
 ## Additional records in the same source array
 
@@ -112,7 +130,7 @@ The same `hearthsteadMarket` array also contains 11 records whose IDs do not beg
 
 ## Rebuild workflow
 
-1. Confirm this 76-item inventory and classify it into the agreed visual families.
+1. Inventory and eight-family classification are now documented.
 2. Build the Hearthstead visual style sheet and object-specific briefs.
 3. Generate coordinated asset batches, beginning with seating.
 4. Quality-check transparency, dimensions, margins, silhouette, isometric angle, and consistency.
