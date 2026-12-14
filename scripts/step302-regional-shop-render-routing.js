@@ -49,6 +49,19 @@
   'market-dining-table-rosewood':'furniture-dining-table-rosewood.png',
   'market-pendant-leafglass':'furniture-pendant-leafglass.png'
  };
+ const starterPrices={
+  'market-table-walnut':15,
+  'market-pendant-acorn':20,
+  'market-table-oak':20,
+  'market-chair-meadow':25,
+  'market-chair-rose':30,
+  'market-floorlamp-willow':30,
+  'market-pendant-leafglass':35,
+  'market-bookcase-fern':40,
+  'market-sofa-cream':45,
+  'market-sofa-fern':50,
+  'market-dining-table-rosewood':60
+ };
  const ids=Object.keys(files);
  const market=typeof hearthsteadMarket!=='undefined'?hearthsteadMarket:[];
  const decor=typeof decorCatalog!=='undefined'?decorCatalog:[];
@@ -56,7 +69,7 @@
  ids.forEach(id=>{
   const asset=folder+files[id];
   const record=market.find(item=>item.id===id);
-  if(record)record.asset=asset;
+  if(record){record.asset=asset;record.acorns=starterPrices[id];}
   const decoration=decor.find(item=>item.id===id);
   if(decoration)decoration.asset=asset;
   if(spatial[id])spatial[id].asset=asset;
@@ -75,6 +88,7 @@
   projection.products.forEach((item,index)=>{
    item.position=index;
    item.artwork=folder+files[item.id];
+   item.acornPrice=starterPrices[item.id];
    if(item.canonicalItem?.artwork)item.canonicalItem.artwork.asset=item.artwork;
   });
  }
