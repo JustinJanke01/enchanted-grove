@@ -1,4 +1,4 @@
-const CACHE='enchanted-grove-organized-v2';
+const CACHE='enchanted-grove-organized-v3';
 const ASSETS=[
   "./",
   "./index.html",
