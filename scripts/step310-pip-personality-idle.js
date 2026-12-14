@@ -8,7 +8,7 @@
  style.textContent=`
  /* Target Pip's pixel artwork in either cottage renderer. */
  .spatial-object[data-type="companion"]:has(img[src*="pixel-pip.png"]) img{
-   animation:egPipCuriousIdle 9s ease-in-out infinite!important;
+   animation:egPipCuriousIdle 12s linear infinite!important;
    transform-origin:50% 90%!important;
    image-rendering:pixelated!important;
  }
@@ -21,24 +21,30 @@
    text-shadow:0 0 6px #fff1b3,0 0 13px #f9cb68;
    pointer-events:none;
    opacity:0;
-   animation:egPipHappySparkle 9s ease-in-out infinite;
+   animation:egPipHappySparkle 12s linear infinite;
  }
+ /* The image moves only 6px from its original position. Facing changes happen
+    during pauses, not mid-step. CSS scale flips the sprite without altering saved
+    placement coordinates or the editor's drag positioning. */
  @keyframes egPipCuriousIdle{
-   0%,8%,17%,25%,47%,76%,100%{translate:0 0;rotate:0deg;scale:1}
-   12%{translate:0 -2px;rotate:-4deg;scale:1.02}
-   21%{translate:0 -2px;rotate:4deg;scale:1.02}
-   34%{translate:0 -3px;rotate:-8deg;scale:1.04}
-   41%{translate:0 0;rotate:5deg;scale:1}
-   53%{translate:0 -12px;rotate:-5deg;scale:1.04}
-   58%{translate:0 0;rotate:0deg;scale:0.96}
-   64%{translate:0 -9px;rotate:6deg;scale:1.04}
-   70%{translate:0 0;rotate:0deg;scale:1}
-   84%{translate:0 -2px;rotate:-3deg;scale:1.02}
-   91%{translate:0 0;rotate:0deg;scale:1}
+   0%,5%{translate:0 0;rotate:0deg;scale:1 1}
+   9%{translate:2px -2px;rotate:-2deg;scale:1 1}
+   13%{translate:4px 0;rotate:0deg;scale:1 1}
+   17%,26%{translate:6px 0;rotate:0deg;scale:1 1}
+   29%,36%{translate:6px 0;rotate:0deg;scale:-1 1}
+   40%{translate:4px -2px;rotate:2deg;scale:-1 1}
+   44%{translate:2px 0;rotate:0deg;scale:-1 1}
+   48%,59%{translate:0 0;rotate:0deg;scale:-1 1}
+   62%,68%{translate:0 0;rotate:0deg;scale:1 1}
+   72%{translate:0 -7px;rotate:-6deg;scale:1.04 1.04}
+   76%{translate:0 0;rotate:3deg;scale:0.97 0.97}
+   80%{translate:0 -5px;rotate:5deg;scale:1.03 1.03}
+   84%{translate:0 0;rotate:0deg;scale:1 1}
+   90%,100%{translate:0 0;rotate:0deg;scale:1 1}
  }
  @keyframes egPipHappySparkle{
-   0%,48%,55%,60%,67%,100%{opacity:0;translate:0 4px;scale:.5}
-   52%,63%{opacity:1;translate:0 -4px;scale:1.15}
+   0%,70%,74%,78%,83%,100%{opacity:0;translate:0 4px;scale:.5}
+   72%,80%{opacity:1;translate:0 -4px;scale:1.15}
  }
  @media(prefers-reduced-motion:reduce){
    .spatial-object[data-type="companion"]:has(img[src*="pixel-pip.png"]) img,
