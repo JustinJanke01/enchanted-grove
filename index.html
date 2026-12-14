@@ -587,7 +587,7 @@ button{font:inherit;cursor:pointer;border:0}
  <div class="creature-note">More companions will join as you restore the regions. Each will bring a distinct personality, bond, and useful talent. You never need to complete extra chores to keep a creature happy.</div>
  </aside>
  <aside class="creature-drawer" id="expeditionDockDrawer" style="z-index:100!important;pointer-events:auto!important"><div class="drawer-head"><div><div class="eyebrow">HEARTHSTEAD RIVER DOCK</div><h2>Creature Expeditions</h2></div><button class="close" onclick="closePanels()">✕</button></div><p class="intro">Send your companions exploring from the River Dock. Their progress advances as you complete household quests.</p> <section class="expedition-hub" id="companionExpeditionHub"><h3>🧭 Companion Expeditions</h3><p>Send two friends on a gentle outing to an unlocked region. Their journey advances naturally as you complete your usual household quests—no extra chores or timers.</p><div id="expeditionSetup"><div class="expedition-form"><label>First companion<select id="expeditionFriendA"><option value="pip">Pip</option></select></label><label>Second companion<select id="expeditionFriendB"><option value="clover">Clover</option></select></label><label style="grid-column:1/-1">Where shall they wander?<select id="expeditionRegion"><option value="whispering">Whispering Woods</option><option value="moonpetal">Moonpetal Meadow</option><option value="crystalbrook">Crystalbrook</option></select></label></div><button class="expedition-btn" onclick="startCompanionExpedition()">🌿 Send them exploring</button></div><div id="expeditionActive" hidden></div><div id="expeditionHistory" class="expedition-status">Your friends are home for now. Choose a pair for a little adventure.</div>
- <div class="expedition-collection"><h4>🎒 Keepsakes from the Kingdom</h4><p>Little treasures your companions have discovered on their journeys. Each region has a special keepsake to find.</p><div id="expeditionKeepsakeGrid" class="keepsake-grid"></div><div class="discovery-log" id="expeditionDiscoveryLog"></div></div></section></aside>
+ <div class="expedition-collection" hidden><h4>🎒 Keepsakes from the Kingdom</h4><p>Little treasures your companions have discovered on their journeys. Each region has a special keepsake to find.</p><div id="expeditionKeepsakeGrid" class="keepsake-grid"></div><div class="discovery-log" id="expeditionDiscoveryLog"></div></div></section></aside>
  <aside class="creature-drawer" id="progressDrawer" style="z-index:14"><div class="drawer-head"><div><div class="eyebrow">YOUR GROWING LEGEND</div><h2>Keeper’s Journal</h2></div><button class="close" onclick="closePanels()">✕</button></div><p class="intro">Every completed quest adds to your experience and helps Hearthstead flourish. Progress is saved on this device.</p><div class="creature-section"><h3 id="profileLevel">Level 1 · New Keeper</h3><div class="affection-line"><span>Experience</span><b id="xpLabel">0 / 100 XP</b></div><div class="affection-track"><div class="affection-fill" id="xpFill" style="width:0%;background:linear-gradient(90deg,#7b9a5a,#d6ad64)"></div></div><p id="levelNextText">100 XP to your next level.</p></div><div class="creature-section"><h3>Satchel</h3><p id="satchelSummary">🌰 120 acorns · 🌸 0 bond tokens</p><p>Acorns are everyday currency. Bond tokens celebrate friendships and special milestones.</p></div><div class="creature-section"><h3>Milestones</h3><p id="milestoneSummary">Your first steps in Hearthstead are just beginning.</p></div></aside>
 
  <aside class="creature-drawer" id="marketplaceDrawer" style="z-index:16" aria-label="Hearthstead Marketplace"><div class="drawer-head"><div><div class="eyebrow">HEARTHSTEAD VILLAGE</div><h2>Marketplace</h2></div><button class="close" onclick="closeHearthsteadMarket()">✕</button></div><p class="intro">Browse the village shops and find something lovely for your cottage.</p><div id="marketplaceContent"></div></aside>
@@ -1585,7 +1585,7 @@ function showExpeditionCompletionPopup(result){
  overlay.querySelector('#egExpeditionCompleteKeepsake').textContent=result.keepsake?'✨ New keepsake: '+result.keepsake.name:'';
  overlay.style.display='flex';
 }
-function returnCompanionExpedition(){const e=companionExpedition.active;if(!e||e.progress<3)return;const r=expeditionRegions.find(x=>x.id===e.regionId);const report=r.notes[companionExpedition.completed%r.notes.length];const resourceKey=({whispering:'Moonwood',moonpetal:'MoonpetalSilk',crystalbrook:'Riverglass'})[e.regionId];keeper.acorns+=100;if(resourceKey){egWorld.resources=egWorld.resources||{};egWorld.resources[resourceKey]=(Number(egWorld.resources[resourceKey])||0)+4;egSave()}saveKeeper();renderKeeper();companionExpedition.completed++;const keepsake=expeditionKeepsakes.find(k=>k.regionId===e.regionId);companionExpedition.keepsakes=companionExpedition.keepsakes||[];companionExpedition.discoveryLog=companionExpedition.discoveryLog||[];let discoveryText=`${e.teamNames.join(' & ')} returned from ${e.regionName}: “${report}”`;const foundNewKeepsake=!!(keepsake&&!companionExpedition.keepsakes.some(x=>x.id===keepsake.id));if(foundNewKeepsake){companionExpedition.keepsakes.push({id:keepsake.id,name:keepsake.name,icon:keepsake.icon,detail:keepsake.detail,regionName:keepsake.regionName});discoveryText+=` They also discovered the ${keepsake.name}! ${keepsake.story}`;}else if(keepsake){discoveryText+=` They brought back another little story from the region.`;}companionExpedition.discoveryLog.push({title:`${e.teamNames.join(' & ')} · ${e.regionName}`,text:discoveryText,date:new Date().toISOString()});companionExpedition.lastReport=`${discoveryText} They brought home 100 acorns and 4 ${regionalResourceLabel(resourceKey)}.`;companionExpedition.active=null;saveCompanionExpedition();renderCompanionExpedition();renderExpeditionKeepsakes();showExpeditionCompletionPopup({team:e.teamNames,region:e.regionName,report,resource:resourceKey,keepsake:foundNewKeepsake?keepsake:null})}
+function returnCompanionExpedition(){const e=companionExpedition.active;if(!e||e.progress<3)return;const r=expeditionRegions.find(x=>x.id===e.regionId);const report=r.notes[companionExpedition.completed%r.notes.length];const resourceKey=({whispering:'Moonwood',moonpetal:'MoonpetalSilk',crystalbrook:'Riverglass'})[e.regionId];keeper.acorns+=100;if(resourceKey){egWorld.resources=egWorld.resources||{};egWorld.resources[resourceKey]=(Number(egWorld.resources[resourceKey])||0)+4;egSave()}saveKeeper();renderKeeper();companionExpedition.completed++;const keepsake=expeditionKeepsakes.find(k=>k.regionId===e.regionId);companionExpedition.keepsakes=companionExpedition.keepsakes||[];companionExpedition.discoveryLog=companionExpedition.discoveryLog||[];let discoveryText=`${e.teamNames.join(' & ')} returned from ${e.regionName}: “${report}”`;const foundNewKeepsake=false;if(foundNewKeepsake){companionExpedition.keepsakes.push({id:keepsake.id,name:keepsake.name,icon:keepsake.icon,detail:keepsake.detail,regionName:keepsake.regionName});discoveryText+=` They also discovered the ${keepsake.name}! ${keepsake.story}`;}else if(keepsake){discoveryText+=` They brought back another little story from the region.`;}companionExpedition.discoveryLog.push({title:`${e.teamNames.join(' & ')} · ${e.regionName}`,text:discoveryText,date:new Date().toISOString()});companionExpedition.lastReport=`${discoveryText} They brought home 100 acorns and 4 ${regionalResourceLabel(resourceKey)}.`;companionExpedition.active=null;saveCompanionExpedition();renderCompanionExpedition();renderExpeditionKeepsakes();showExpeditionCompletionPopup({team:e.teamNames,region:e.regionName,report,resource:resourceKey,keepsake:foundNewKeepsake?keepsake:null})}
 const groveMoments=[
  {id:'pip-clover',friends:['pip','clover'],title:'A flower for the lookout',teaser:'Clover brings a tiny blossom to Pip’s favorite lookout spot.',text:'Pip has been showing Clover the best places to watch the village paths. Clover tucks a little pink flower beside his lookout, and Pip promises to keep an eye out for the butterflies that visit her meadow. “A lookout is even better when there is someone to share it with,” he says.',place:'Village lookout'},
  {id:'pip-fern',friends:['pip','fern'],title:'The little moss map',teaser:'Fern and Pip compare the paths they have been quietly keeping safe.',text:'Fern opens her botanical journal while Pip unrolls a map covered in tiny paw marks. Together they mark the places where seedlings have returned. Fern adds a small moss-green star beside each one. Pip says it is the finest map he has ever seen.',place:'Old oak bench'},
@@ -5917,6 +5917,80 @@ function egOpenLibraryArea(key){
 </script>
 \n<script src="scripts/step285-regional-workshop-art-paths.js"></script>
 <script src="scripts/step286-world-map-hearthstead-navigation.js"></script>
+<script id="eg-expedition-tier-balance-and-stats">
+(function(){
+  // Standard expeditions use half the Advanced resource reward and half
+  // their previously configured attribute thresholds (rounded up).
+  const defs=window.egRegionalExpeditionDefs||[];
+  defs.filter(x=>x.tier==='standard').forEach(def=>{
+    def.req.forEach(q=>{q.min=Math.ceil(q.min/2);q.label=q.label.replace(/\\d+\\+$/,q.min+'+');});
+    def.reward=2;
+  });
+  const setup=document.getElementById('expeditionSetup');
+  const preview=document.getElementById('egExpeditionRequirements');
+  const first=document.getElementById('expeditionFriendA');
+  const second=document.getElementById('expeditionFriendB');
+  const region=document.getElementById('expeditionRegion');
+  const tier=document.getElementById('expeditionChallenge');
+  const statsBox=document.createElement('div');
+  statsBox.id='egExpeditionTeamStats';
+  if(preview)preview.insertAdjacentElement('afterend',statsBox);
+  else setup?.appendChild(statsBox);
+  const labels={strength:'Strength',agility:'Agility',intelligence:'Intelligence',endurance:'Endurance',magic:'Magic'};
+  function renderStats(){
+    if(companionExpedition.active){statsBox.innerHTML='';return}
+    const def=defs.find(x=>x.regionId===region?.value&&x.tier===(tier?.value||'beginner'));
+    if(!def)return;
+    const ids=[first?.value,second?.value];
+    const req=def.req||[];
+    const rows=ids.map((id,index)=>{
+      const creature=egWorld.creatures?.[id],name=availableExpeditionFriends().find(x=>x.id===id)?.name||id||'Choose a companion';
+      const stats=creature?.stats||{};
+      const cells=req.length?req.map(q=>{
+        const value=Number(stats[q.stat])||0,met=value>=q.min;
+        return '<div class="eg-team-stat '+(met?'met':'unmet')+'"><span>'+(met?'✓':'✕')+' '+labels[q.stat]+'</span><b>'+value+' / '+q.min+'</b></div>';
+      }).join(''):'<small>No attribute minimums for First Steps.</small>';
+      return '<div class="eg-team-member"><strong>'+(index===0?'First':'Second')+' companion · '+name+'</strong>'+cells+'</div>';
+    });
+    const distinct=ids[0]&&ids[1]&&ids[0]!==ids[1];
+    const eligible=req.length===0?distinct:distinct&&(req.length===2&&(
+      ((Number(egWorld.creatures?.[ids[0]]?.stats?.[req[0].stat])||0)>=req[0].min&&(Number(egWorld.creatures?.[ids[1]]?.stats?.[req[1].stat])||0)>=req[1].min)||
+      ((Number(egWorld.creatures?.[ids[1]]?.stats?.[req[0].stat])||0)>=req[0].min&&(Number(egWorld.creatures?.[ids[0]]?.stats?.[req[1].stat])||0)>=req[1].min)
+    ));
+    statsBox.innerHTML='<h4>🐾 Your team’s expedition attributes</h4><p>Each requirement must be met by a different companion.</p>'+rows.join('')+'<p class="eg-team-verdict '+(eligible?'met':'unmet')+'">'+(eligible?'✓ This team meets the requirements.':'○ This team does not yet meet every requirement.')+'</p>';
+  }
+  [first,second,region,tier].forEach(el=>el?.addEventListener('change',renderStats));
+  const originalRender=window.renderCompanionExpedition;
+  window.renderCompanionExpedition=function(){const result=originalRender.apply(this,arguments);renderStats();return result};
+  // Normalize only the regional material payout; keep Sticks, XP, friendship
+  // and existing Acorn rewards untouched.
+  const originalReturn=window.returnCompanionExpedition;
+  window.returnCompanionExpedition=function(){
+    const active=companionExpedition.active;
+    if(!active)return originalReturn.apply(this,arguments);
+    const resource=active.resource||defs.find(x=>x.regionId===active.regionId)?.resource;
+    const before=Number(egWorld.resources?.[resource])||0;
+    const result=originalReturn.apply(this,arguments);
+    if(!companionExpedition.active&&resource){
+      const expected=active.tier==='standard'?2:active.tier==='advanced'?4:1;
+      egWorld.resources=egWorld.resources||{};
+      egWorld.resources[resource]=before+expected;
+      egSave();
+      const label=resource.replace(/([a-z])([A-Z])/g,'$1 $2');
+      companionExpedition.lastReport=(companionExpedition.lastReport||'').replace(/They brought home 100 acorns and 4 [^.]+\\./,'They brought home their expedition rewards.');
+      saveCompanionExpedition();
+      const popup=document.getElementById('egExpeditionCompleteRewards');
+      if(popup){Array.from(popup.children).forEach(el=>{if(el.textContent.includes(label)||el.textContent.includes(resource))el.textContent='🎒 +'+expected+' '+label;});}
+      if(typeof renderWorkshop==='function'&&document.getElementById('workshopDrawer')?.classList.contains('open'))renderWorkshop('craft');
+    }
+    return result;
+  };
+  const style=document.createElement('style');
+  style.textContent='#egExpeditionTeamStats{margin:12px 0;padding:12px;border:1px solid #d7c7a6;border-radius:13px;background:#faf6ec}#egExpeditionTeamStats h4{margin:0 0 4px;font:700 15px Georgia;color:#425b3e}#egExpeditionTeamStats p{font:11px/1.4 Arial;color:#746b58;margin:4px 0 9px}.eg-team-member{margin-top:8px;padding:9px;border-radius:9px;background:#fffdf7;border:1px solid #e8dfcc}.eg-team-member strong{display:block;font:700 12px Arial;margin-bottom:7px;color:#465b43}.eg-team-stat{display:flex;justify-content:space-between;gap:8px;font:12px Arial;padding:4px 0}.eg-team-stat.met,.eg-team-verdict.met{color:#387046!important}.eg-team-stat.unmet,.eg-team-verdict.unmet{color:#9c5644!important}.eg-team-verdict{font-weight:bold!important;margin-top:11px!important}';
+  document.head.appendChild(style);
+  renderStats();
+})();
+</script>
 </body>
 <script id="step140-regional-shop-experience-polish">
 /* Step 140 — unify regional shop presentation and show collection progress. */
