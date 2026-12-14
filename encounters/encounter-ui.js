@@ -12,7 +12,7 @@
   if(document.getElementById('egEncounterOverlay'))return;
   const css=document.createElement('style');
   css.textContent=`
-  #egEncounterOverlay{position:fixed;inset:0;z-index:2100;background:#111d19c9;display:none;align-items:center;justify-content:center;padding:18px}
+  #egEncounterOverlay{position:fixed;inset:0;z-index:2147483647!important;isolation:isolate;background:#111d19c9;display:none;align-items:center;justify-content:center;padding:18px}
   #egEncounterOverlay.open{display:flex}
   .eg-enc-card{width:min(540px,100%);max-height:95vh;overflow:auto;background:#fff8e9;border:3px solid #ba995c;border-radius:22px;box-shadow:0 22px 70px #08181099;padding:20px;text-align:center;color:#334c38}
   .eg-enc-card h2{font:700 27px Georgia,serif;margin:8px 0}.eg-enc-card p{font:15px/1.6 Georgia,serif;margin:12px 0}
@@ -28,7 +28,7 @@
   document.head.appendChild(css);
   const el=document.createElement('div');el.id='egEncounterOverlay';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Companion encounter');
   el.innerHTML='<div class="eg-enc-card"><div class="eg-enc-kicker">A GROVE ENCOUNTER</div><h2 id="egEncTitle"></h2><img id="egEncArt" class="eg-enc-art" alt="Encounter illustration"><div id="egEncFallback" class="eg-enc-fallback" aria-label="Artwork coming soon">🌿</div><p id="egEncParticipants"></p><p id="egEncStory"></p><div class="eg-enc-rewards" id="egEncRewards"></div><button type="button" class="eg-enc-claim" id="egEncClaim">Claim rewards</button></div>';
-  document.body.appendChild(el);
+  document.documentElement.appendChild(el); // Outside the app's stacking contexts and dimmed quest drawer.
   document.getElementById('egEncClaim').addEventListener('click',()=>{
    const button=document.getElementById('egEncClaim');button.disabled=true;
    const result=api.claimPending&&api.claimPending();
