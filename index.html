@@ -8736,6 +8736,82 @@ function closeMoonlitCarnival(){
   window.closePanels=function(){closeCreatureExpeditions();return previous?.apply(this,arguments)};
 })();
 </script>
+<style id="eg-circle-stats-style">
+#creatureDrawer .eg-circle-stats{margin:12px 0 4px;padding:12px;border:1px solid #ded4bc;border-radius:12px;background:#faf6ec}
+#creatureDrawer .eg-circle-stats h4{margin:0 0 9px;color:#465e43;font:700 14px Georgia}
+#creatureDrawer .eg-circle-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#creatureDrawer .eg-circle-stat{display:flex;justify-content:space-between;gap:8px;padding:7px 9px;background:#fffdf7;border-radius:8px;font:12px Arial;color:#514f43}
+#creatureDrawer .eg-circle-stat b{color:#416745}
+#creatureDrawer .eg-circle-berry{margin-top:11px;display:grid;gap:7px}
+#creatureDrawer .eg-circle-berry select{width:100%;padding:9px;border:1px solid #d4c6a7;border-radius:8px;background:#fffdf8;color:#474b3d}
+#creatureDrawer .eg-circle-berry button{padding:9px;border:0;border-radius:8px;background:#5c7953;color:white;font-weight:bold;cursor:pointer}
+#creatureDrawer .eg-circle-berry button:disabled{opacity:.5;cursor:default}
+#creatureDrawer .eg-circle-berry small{color:#766c56}
+</style>
+<script id="eg-circle-stats-berry-feeding">
+(function(){
+  const labels={strength:'Strength',agility:'Agility',intelligence:'Intelligence',endurance:'Endurance',magic:'Magic'};
+  const berries=[
+    {id:'brambleberry',name:'Brambleberry',emoji:'🫐',stat:'strength',resource:'Brambleberry'},
+    {id:'swiftberry',name:'Swiftberry',emoji:'🍓',stat:'agility',resource:'Swiftberry'},
+    {id:'moonberry',name:'Moonberry',emoji:'🌙',stat:'intelligence',resource:'Moonberry'},
+    {id:'heartberry',name:'Heartberry',emoji:'❤️',stat:'endurance',resource:'Heartberry'},
+    {id:'starberry',name:'Starberry',emoji:'✨',stat:'magic',resource:'Starberry'}
+  ];
+  const sections={pip:'#creatureDrawer .creature-section:has(#pipAffectionFill)',clover:'#cloverBondPanel',brook:'#brookBondPanel',fern:'#fernBondPanel',tansy:'#tansyBondPanel',marigold:'#marigoldBondPanel'};
+  function isUnlocked(id){
+    if(id==='pip')return true;
+    const c=egWorld.creatures?.[id];
+    if(id==='clover')return !!(typeof cloverFriend!=='undefined'&&cloverFriend.welcomed);
+    if(id==='brook')return !!(typeof brookFriend!=='undefined'&&brookFriend.welcomed);
+    if(id==='fern')return !!(typeof fernFriend!=='undefined'&&fernFriend.welcomed);
+    return !!c?.welcomed;
+  }
+  function render(){
+    const drawer=document.getElementById('creatureDrawer');
+    if(!drawer)return;
+    Object.entries(sections).forEach(([id,selector])=>{
+      const target=document.querySelector(selector);
+      if(!target)return;
+      let panel=target.querySelector('.eg-circle-stats');
+      if(!isUnlocked(id)){panel?.remove();return}
+      if(!panel){panel=document.createElement('div');panel.className='eg-circle-stats';target.appendChild(panel)}
+      const c=egWorld.creatures?.[id],stats=c?.stats||{},statXP=c?.statXP||{};
+      const previous=panel.querySelector('select')?.value;
+      const available=berries.filter(b=>(Number(egWorld.resources?.[b.resource])||0)>0);
+      const opts=available.map(b=>'<option value="'+b.id+'">'+b.emoji+' '+b.name+' ('+(Number(egWorld.resources[b.resource])||0)+') · '+labels[b.stat]+'</option>').join('');
+      panel.innerHTML='<h4>🌟 Companion attributes</h4><div class="eg-circle-stat-grid">'+Object.entries(labels).map(([key,label])=>'<div class="eg-circle-stat"><span>'+label+'</span><b>'+(Number(stats[key])||0)+'</b></div>').join('')+'</div>'+
+        '<div class="eg-circle-berry"><strong>🫐 Feed a berry</strong>'+(available.length?'<select aria-label="Choose a berry for '+id+'">'+opts+'</select><small class="eg-berry-xp-note"></small><button type="button">Feed berry</button>':'<small>No berries available. Harvest berries in the Hearthstead garden.</small>')+'</div>';
+      const select=panel.querySelector('select');
+      if(select&&available.some(b=>b.id===previous))select.value=previous;
+      function updateNote(){const b=berries.find(x=>x.id===select?.value);const note=panel.querySelector('.eg-berry-xp-note');if(note&&b)note.textContent=labels[b.stat]+' '+(Number(stats[b.stat])||0)+' · '+(Number(statXP[b.stat])||0)+'/25 stat XP. Each berry gives +10 XP.'}
+      select?.addEventListener('change',updateNote);updateNote();
+      panel.querySelector('button')?.addEventListener('click',()=>{
+        const berry=berries.find(x=>x.id===select.value);
+        if(!berry)return;
+        // Use the existing berry-feeding implementation so inventory, XP,
+        // stat gains and the saved world remain consistent everywhere.
+        const original=document.getElementById('egSanctuaryBerry-'+id);
+        const temporary=document.createElement('select');
+        temporary.id='egSanctuaryBerry-'+id;
+        temporary.style.display='none';
+        const option=document.createElement('option');option.value=berry.id;temporary.appendChild(option);temporary.value=berry.id;
+        if(original)original.id='egSanctuaryBerry-paused-'+id;
+        drawer.appendChild(temporary);
+        try{window.egFeedSanctuaryBerry?.(id)}
+        finally{temporary.remove();if(original)original.id='egSanctuaryBerry-'+id}
+        render();
+      });
+    });
+  }
+  window.egRenderCircleStats=render;
+  const drawer=document.getElementById('creatureDrawer');
+  if(drawer)new MutationObserver(()=>{if(drawer.classList.contains('open'))render()}).observe(drawer,{attributes:true,attributeFilter:['class']});
+  const previousOpen=window.openCreatures;
+  if(typeof previousOpen==='function')window.openCreatures=function(){const result=previousOpen.apply(this,arguments);render();return result};
+  render();
+})();
+</script>
 <!-- Companion encounters: preview only; automatic quest triggers remain disabled. -->
 <script src="encounters/encounter-catalog.js"></script>
 <script src="encounters/encounter-rewards.js"></script>
