@@ -12,13 +12,13 @@
  const getLiveItems=()=>{
   const inventory=typeof groveItems!=='undefined'&&groveItems?groveItems:{};
   const canonical=window.egCanonicalDecorationById||{};
-  const legacy=Array.isArray(window.decorCatalog)?window.decorCatalog:[];
-  const market=Array.isArray(window.hearthsteadMarket)?window.hearthsteadMarket:[];
+  const legacy=typeof decorCatalog!=='undefined'&&Array.isArray(decorCatalog)?decorCatalog:[];
+  const market=typeof hearthsteadMarket!=='undefined'&&Array.isArray(hearthsteadMarket)?hearthsteadMarket:[];
   const ids=[...new Set([...(inventory.crafted||[]),...(inventory.stored||[]),...(inventory.placed||[])])];
   return ids.map(id=>{
    const c=canonical[id]||null;
    const d=legacy.find(x=>x.id===id)||market.find(x=>x.id===id)||null;
-   const spatial=window.spatialDefs?.[id]||null;
+   const spatial=(typeof spatialDefs!=='undefined'?spatialDefs:window.spatialDefs||{})[id]||null;
    const sources=c?.sources||[];
    const recipe=!!c?.recipe||sources.some(x=>/recipe/.test(x));
    const region=c?.classification?.region||d?.region||null;
@@ -29,7 +29,7 @@
    const kind=c?.classification?.kind||d?.kind||d?.type||spatial?.type||'other';
    const name=c?.name||d?.name||d?.title||id;
    const art=c?.artwork?.asset||d?.asset||spatial?.asset||null;
-   return {id,name,description:c?.description||d?.desc||d?.description||'',icon:c?.icon||d?.icon||'✧',asset:art,category:categoryFor(kind),source,region,kind,spatial:!!spatial,stored:(inventory.stored||[]).includes(id),placed:(inventory.placed||[]).includes(id),crafted:(inventory.crafted||[]).includes(id)};
+   return {id,name,description:c?.description||d?.desc||d?.description||'',icon:c?.icon||d?.icon||'✧',asset:art,category:categoryFor(kind),source,region,kind,spatial:!!spatial,stored:(inventory.stored||[]).includes(id),placed:(inventory.placed||[]).includes(id),crafted:(inventory.crafted||[]).includes(id)&&!isMarket};
   });
  };
  function categoryFor(value){
