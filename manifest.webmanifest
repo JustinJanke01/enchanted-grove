@@ -1,0 +1,9 @@
+{
+  "name": "The Enchanted Grove",
+  "short_name": "Enchanted Grove",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#213d2d",
+  "theme_color": "#213d2d",
+  "icons": []
+}
