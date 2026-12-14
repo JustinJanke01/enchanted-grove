@@ -1,4 +1,4 @@
-const CACHE='enchanted-grove-organized-v4';
+const CACHE='enchanted-grove-organized-v5';
 const ASSETS=[
   "./",
   "./index.html",
@@ -17,7 +17,8 @@ const ASSETS=[
   "./scripts/step280-hearthstead-marketplace-reset.js",
   "./scripts/step283-remove-legacy-hearthstead-furniture.js",
   "./scripts/step295-canonical-decorate-inventory-projection.js",
-  "./scripts/step297-spatial-artwork-path-reconciliation.js",
+  "./scripts/step297-spatial-artwork-path-reconciliation.js,
+  "./scripts/step298-recipe-decor-placement-integration.js"",
   "./assets/buildings-and-interiors/ancient-keepers-chamber.png",
   "./assets/buildings-and-interiors/brook-riverside-nook.png",
   "./assets/buildings-and-interiors/cottage-garden-room.png",
