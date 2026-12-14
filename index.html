@@ -3311,7 +3311,7 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
     const saved=JSON.parse(localStorage.getItem(knownKey)||'null');
     known=Array.isArray(saved)?saved:legacyItems.map(x=>x.id);
   }catch(e){known=legacyItems.map(x=>x.id)}
-  known=Array.from(new Set(known.filter(id=>legacyItems.some(x=>x.id===id))));
+  known=Array.from(new Set(known.filter(id=>typeof id==='string'&&id.length>0)));
   try{localStorage.setItem(knownKey,JSON.stringify(known))}catch(e){}
   window.egRecipeDiscoveryStartRegion=discoveryRegion;
   window.egRecipeDiscoveryStartLevel=discoveryLevel;
@@ -4520,7 +4520,7 @@ function egOpenLibraryArea(key){
  // crafted legacy objects and furniture ownership remain intact in groveItems.
  let saved=[];try{saved=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
  const current=Array.isArray(saved)?saved:[];
- const migrated=current.filter(id=>!oldIds.has(id)&&catalog.some(x=>x.id===id));
+ const migrated=[...new Set(current.filter(id=>typeof id==='string'&&!oldIds.has(id)))];
  try{localStorage.setItem(KEY,JSON.stringify(migrated))}catch(e){}
  window.egMoonpetalAllowedRecipeIds=catalog.map(x=>x.id);
  const priorLearn=window.egLearnRecipe;
@@ -4628,7 +4628,7 @@ function egOpenLibraryArea(key){
  const oldRender=window.renderGreatLibrary;
  window.renderLibraryRecipeCollection=function(){
   const host=document.getElementById('libraryRecipes');if(!host)return;
-  const defs=window.egMoonpetalRecipeCatalog||[];
+  const defs=[...(window.egMoonpetalRecipeCatalog||[]),...(window.egCrossRegionRecipeCatalog||[])];
   const ids=Array.isArray(window.egSharedRecipeIds)?window.egSharedRecipeIds:defs.map(x=>x.id);
   let known=[];try{known=JSON.parse(localStorage.getItem('enchantedGroveKnownRecipesV1')||'[]')}catch(e){}
   known=Array.isArray(known)?known:[];
