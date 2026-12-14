@@ -8817,3 +8817,20 @@ function closeMoonlitCarnival(){
 <script src="encounters/encounter-rewards.js"></script>
 <script src="encounters/encounter-engine.js"></script>
 <script src="encounters/encounter-ui.js"></script>
+<script id="eg-quest-log-encounter-trigger">
+(function(){
+  // countPipQuest is invoked only after successful daily, bonus, weekly and
+  // monthly quest claims; preserve its existing creature-growth effects.
+  const prior=window.countPipQuest;
+  if(typeof prior!=='function')return;
+  window.countPipQuest=function(){
+    const result=prior.apply(this,arguments);
+    const encounters=window.EGEncounters;
+    if(encounters?.config?.enabled){
+      const event=encounters.onQuestCompleted();
+      if(event)encounters.showPending?.();
+    }
+    return result;
+  };
+})();
+</script>
