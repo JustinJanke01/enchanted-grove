@@ -554,6 +554,7 @@ button{font:inherit;cursor:pointer;border:0}
   <button class="hotspot pip creature-circle-hotspot" onclick="openCreatures()" aria-label="Open Creature Circle"><span>🐾</span>Creature Circle</button>
   <button class="hotspot square" onclick="openGroveGathering()"><span>🌳</span>Village Square</button>
   <button class="hotspot library" onclick="openGreatLibrary()"><span>📚</span>Library</button>
+  <button class="hotspot carnival-entry" onclick="openMoonlitCarnival()"><span>🎪</span>Carnival</button>
   <button class="hotspot market" onclick="openHearthsteadMarket()"><span>🧺</span>Marketplace</button>
   <button class="hotspot dock" onclick="openKeepsakeGallery()"><span>🛶</span>River Dock</button>
  </div>
@@ -8455,3 +8456,40 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
 
 
 <script src="scripts/step310-pip-personality-idle.js"></script>
+
+<!-- Step 311: Moonlit Carnival is a full-screen destination, not a drawer or popup. -->
+<style id="step311-carnival-style">
+.hotspot.carnival-entry{left:77%;top:12%}
+#moonlitCarnivalScreen{position:fixed;inset:0;z-index:1150;display:none;flex-direction:column;overflow:hidden;background:#19233b;color:#fff4d9}
+#moonlitCarnivalScreen.open{display:flex}
+#moonlitCarnivalScreen .carnival-topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px;background:#302944;border-bottom:2px solid #c9a56b;z-index:2;flex-shrink:0}
+#moonlitCarnivalScreen .carnival-topbar small{font-size:10px;letter-spacing:2px;color:#f7d6a4}
+#moonlitCarnivalScreen .carnival-topbar h2{font:700 clamp(19px,3vw,29px) Georgia;margin:2px 0;color:#ffe9b5}
+#moonlitCarnivalScreen .carnival-back{border:1px solid #c9a56b;border-radius:14px;background:#f6e8ca;color:#3c3650;padding:10px 14px;font-weight:700;cursor:pointer}
+#moonlitCarnivalScreen .carnival-view{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;background:#182338}
+#moonlitCarnivalScreen .carnival-view img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:auto}
+#moonlitCarnivalScreen .carnival-footer{flex-shrink:0;text-align:center;background:#302944;color:#f6e7cb;padding:10px 15px;font:14px Georgia}
+@media(max-width:600px){#moonlitCarnivalScreen .carnival-topbar{padding:9px 12px}#moonlitCarnivalScreen .carnival-back{padding:8px 10px}}
+</style>
+<section id="moonlitCarnivalScreen" aria-label="Moonlit Carnival" aria-hidden="true">
+ <header class="carnival-topbar">
+  <div><small>THE ENCHANTED GROVE · A NEW DESTINATION</small><h2>🎪 Moonlit Carnival</h2></div>
+  <button class="carnival-back" type="button" onclick="closeMoonlitCarnival()">← Hearthstead</button>
+ </header>
+ <div class="carnival-view">
+  <img src="assets/world-and-regions/moonlit-carnival/moonlit-carnival.png.png" alt="Moonlit woodland carnival with glowing Ferris wheel, colorful tents and lantern-lit paths">
+ </div>
+ <footer class="carnival-footer">The lanterns are lit and the carnival awaits. More wonders are coming soon.</footer>
+</section>
+<script id="step311-carnival-navigation">
+function openMoonlitCarnival(){
+ const scene=document.getElementById('moonlitCarnivalScreen');
+ if(!scene)return;
+ scene.classList.add('open');scene.setAttribute('aria-hidden','false');
+}
+function closeMoonlitCarnival(){
+ const scene=document.getElementById('moonlitCarnivalScreen');
+ if(!scene)return;
+ scene.classList.remove('open');scene.setAttribute('aria-hidden','true');
+}
+</script>
