@@ -556,7 +556,7 @@ button{font:inherit;cursor:pointer;border:0}
   <button class="hotspot library" onclick="openGreatLibrary()"><span>📚</span>Library</button>
   <button class="hotspot carnival-entry" onclick="openMoonlitCarnival()"><span>🎪</span>Carnival</button>
   <button class="hotspot market" onclick="openHearthsteadMarket()"><span>🧺</span>Marketplace</button>
-  <button class="hotspot dock" onclick="openKeepsakeGallery()"><span>🛶</span>River Dock</button>
+  <button class="hotspot dock" onclick="showToast('The River Dock is resting for now.')"><span>🛶</span>River Dock</button>
  </div>
 
  <div class="map-tools"><button onclick="zoomBy(1.18)" aria-label="Zoom in">+</button><button onclick="zoomBy(.84)" aria-label="Zoom out">−</button><button onclick="resetView()" aria-label="Reset map">⌂</button></div>
@@ -948,7 +948,7 @@ function countPipQuest(){/* Paused: random post-quest appearances will be redesi
 function completeDailyQuest(id){const i=questState.active.findIndex(q=>q.id===id);if(i<0)return;const [q]=questState.active.splice(i,1);questState.completed.daily.push(q);saveQuestState();grantQuestRewards(q);advanceCompanionExpedition();renderQuests();showToast('Quest complete! +'+q.xp+' XP · '+q.rewardName+' Pip is proud of you!');countPipQuest()}
 function addQuestProgress(id,period){const list=period==='weekly'?weeklyQuests:monthlyQuests;const q=list.find(x=>x.id===id);if(!q)return;const current=questState.progress[id]??q.progress??0;questState.progress[id]=Math.min(q.goal,current+1);saveQuestState();renderQuests();if(questState.progress[id]>=q.goal)showToast('Project milestone reached! Your reward is ready.')}
 function selectWeeklyProject(id){if(!weeklyQuests.some(q=>q.id===id)||questState.weeklySelected.includes(id))return;questState.weeklySelected.push(id);saveQuestState();renderQuests();showToast('Added to your weekly plan. Choose what fits your week. 🌿')}
-function completeLongQuest(id,period){const list=period==='weekly'?weeklyQuests:monthlyQuests;const i=list.findIndex(x=>x.id===id);if(i<0)return;const q=list[i];if((questState.progress[id]??q.progress??0)<q.goal)return;questState.completed[period].push({...q});if(period==='weekly'){questState.weeklySelected=questState.weeklySelected.filter(x=>x!==id);if(!groveItems.pipWardrobe)groveItems.pipWardrobe=[];if(q.cosmetic&&!groveItems.pipWardrobe.includes(q.cosmetic))groveItems.pipWardrobe.push(q.cosmetic);saveItems()}else{if(!groveItems.homeExpansion)groveItems.homeExpansion={};const expansion=q.expansion||'kitchen';groveItems.homeExpansion[expansion]=true;if(expansion==='kitchen'&&!groveItems.roomSlotsByRoom)groveItems.roomSlotsByRoom={};saveItems();renderHomeRoomTabs()}list.splice(i,1);saveQuestState();grantQuestRewards(q);advanceCompanionExpedition();renderQuests();showToast(period==='weekly'?'Weekly project complete! Pip earned a new look: '+q.rewardName:'Monthly restoration complete! Your cottage has grown: '+q.rewardName);countPipQuest();if(period==='monthly'&&q.expansion==='kitchen'){showToast('The Cottage Kitchen is now permanently unlocked in your home! 🏡')}}
+function completeLongQuest(id,period){const list=period==='weekly'?weeklyQuests:monthlyQuests;const i=list.findIndex(x=>x.id===id);if(i<0)return;const q=list[i];if((questState.progress[id]??q.progress??0)<q.goal)return;questState.completed[period].push({...q});if(period==='weekly'){questState.weeklySelected=questState.weeklySelected.filter(x=>x!==id)}else{if(!groveItems.homeExpansion)groveItems.homeExpansion={};const expansion=q.expansion||'kitchen';groveItems.homeExpansion[expansion]=true;if(expansion==='kitchen'&&!groveItems.roomSlotsByRoom)groveItems.roomSlotsByRoom={};saveItems();renderHomeRoomTabs()}list.splice(i,1);saveQuestState();grantQuestRewards(q);advanceCompanionExpedition();renderQuests();showToast(period==='weekly'?'Weekly project complete! +'+q.xp+' XP · '+q.rewardName:'Monthly restoration complete! Your cottage has grown: '+q.rewardName);countPipQuest();if(period==='monthly'&&q.expansion==='kitchen'){showToast('The Cottage Kitchen is now permanently unlocked in your home! 🏡')}}
 // Restoration is cumulative and permanent. Quest completion adds points to Hearthstead.
 const restorationDefaults={hearthstead:8,woods:0,meadow:0,brook:0,peaks:0,gardens:0,caverns:0,emberwood:0,kingdom:0,shadowlands:0,ruins:0,ward:8};
 let restoration={...restorationDefaults};
@@ -1621,6 +1621,21 @@ function taskListFor(period){return period==='daily'?questPool:period==='bonus'?
 function persistTaskLibrary(){try{localStorage.setItem(TASK_CUSTOM_KEY,JSON.stringify({daily:questPool,bonus:bonusQuestPool,weekly:weeklyQuests,monthly:monthlyQuests}))}catch(e){showToast('Could not save task changes in this browser.')}}
 function restoreTaskLibrary(){try{const d=JSON.parse(localStorage.getItem(TASK_CUSTOM_KEY)||'null');if(!d)return;for(const [key,target] of [['daily',questPool],['bonus',bonusQuestPool],['weekly',weeklyQuests],['monthly',monthlyQuests]]){if(Array.isArray(d[key])&&d[key].length){target.splice(0,target.length,...d[key])}}}catch(e){}}
 restoreTaskLibrary();
+// Temporary reward policy: daily/weekly quests award Acorns + XP only.
+// Normalize persisted custom templates and existing active quests too.
+function egNormalizeQuestCurrencyRewards(q,period){
+ if(!q)return;
+ const old=String(q.rewardName||'');
+ const amount=old.match(/(\\d+)\\s*acorns?/i);
+ const acorns=amount?Number(amount[1]):period==='weekly'?Math.max(100,Math.round((Number(q.xp)||100)*1.5)):20;
+ q.rewardName=acorns+' acorns';q.rewardIcon='🌰';
+ if(period==='weekly')delete q.cosmetic;
+}
+questPool.forEach(q=>egNormalizeQuestCurrencyRewards(q,'daily'));
+weeklyQuests.forEach(q=>egNormalizeQuestCurrencyRewards(q,'weekly'));
+questState.active.forEach(q=>egNormalizeQuestCurrencyRewards(q,'daily'));
+if(questState.weeklySelected)questState.weeklySelected.forEach(id=>{const q=weeklyQuests.find(x=>x.id===id);if(q)egNormalizeQuestCurrencyRewards(q,'weekly')});
+
 function taskEditButton(period,id){return `<button type="button" class="task-edit-btn" onclick="editHouseholdTask('${period}','${String(id).replace(/'/g,"\\'")}')">✎ Edit</button>`}
 function findTask(period,id){return taskListFor(period).find(q=>q.id===id)}
 function editHouseholdTask(period,id){const q=findTask(period,id);if(!q)return;const oldTitle=q.title;const title=prompt('Task name:',q.title);if(title===null)return;const desc=prompt('Task description:',q.desc||'');if(desc===null)return;if(!title.trim()){showToast('A task needs a name.');return}q.title=title.trim();q.desc=desc.trim();
@@ -1654,7 +1669,7 @@ function rollKingdomEncounter(){const roll=Math.random()*100;let edge=0;for(cons
 function showKingdomEvent(ev){document.getElementById('kingdomEventArt').textContent=ev.art;document.getElementById('kingdomEventTitle').textContent=ev.title;document.getElementById('kingdomEventText').textContent=ev.text;document.getElementById('kingdomEventReward').textContent=ev.reward;document.getElementById('kingdomEventModal').classList.add('open')}
 function closeKingdomEvent(){document.getElementById('kingdomEventModal').classList.remove('open')}
 const _countPipQuestStep56=countPipQuest;
-countPipQuest=function(){_countPipQuestStep56();rollKingdomEncounter()};
+countPipQuest=function(){/* Quest-triggered memory encounters paused for redesign. */};
 const _showLibraryRoomStep56=showLibraryRoom;
 showLibraryRoom=function(key){if(key==='encounters'){const tabs={encounters:['Kingdom Encounters','Small surprises and memories gathered along the way']};const title=document.getElementById('libraryRoomTitle'),sub=document.getElementById('libraryRoomSubtitle');if(title)title.textContent=tabs.encounters[0];if(sub)sub.textContent=tabs.encounters[1];document.querySelectorAll('[data-library-tab]').forEach(b=>b.classList.toggle('active',b.dataset.libraryTab==='encounters'));document.querySelectorAll('.library-reading-room .library-section').forEach(p=>p.hidden=p.id!=='libraryPanelEncounters');renderKingdomEncounters();return}_showLibraryRoomStep56(key)};
 function renderKingdomEncounters(){const root=document.getElementById('libraryEncounters');if(!root)return;root.innerHTML=kingdomEncounters.length?kingdomEncounters.slice().reverse().map(e=>`<article class="library-entry"><b>✨ ${e.title}</b>${e.text}<small>${e.reward} · ${new Date(e.date).toLocaleDateString()}</small></article>`).join(''):'<div class="library-empty">Your unexpected discoveries, companion visits, and little moments of magic will be remembered here. Complete quests and see what the Grove has in store.</div>'}
