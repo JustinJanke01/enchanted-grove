@@ -1,0 +1,2 @@
+/* Step 265: rebuilt six contaminated winter/woodland furniture sprites as independent transparent assets. */
+window.egStep265ArtworkRepair={version:265,assets:['glacierfall-fountain.png','moonfrost-keepsake-cabinet.png','frostroot-lantern.png','frostflower-canopy-bed.png','sunroot-conservatory-bench.png','icicle-hollow-bookcase.png'],note:'Replaced sprite-sheet-derived images with individually isolated transparent artwork. Furniture IDs and placement data unchanged.'};
