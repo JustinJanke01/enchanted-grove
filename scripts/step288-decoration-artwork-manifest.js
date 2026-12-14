@@ -198,7 +198,7 @@
  };
  const catalog=window.egDecorationMasterCatalog||[];
  const checked=catalog.filter(item=>item.asset).map(item=>{
-  const raw=String(item.asset).replace(/^assets\\//,'').replace(/^\\//,'');
+  let raw=String(item.asset);if(raw.startsWith('assets/'))raw=raw.slice(7);if(raw.startsWith('/'))raw=raw.slice(1);
   const exact=files.find(file=>file.path===raw);
   const filename=raw.split('/').pop(),candidates=byName[filename]||[];
   const expectedFolder=folderForId(item.id);
