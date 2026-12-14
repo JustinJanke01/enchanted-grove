@@ -840,7 +840,7 @@ const questPool=[
  {id:'daily-bathroom',icon:'🫧',title:'Freshen the Bathroom',desc:'Give a bathroom sink, counter, or toilet a quick reset.',friend:'Fern',portrait:'🐿️',rewardIcon:'🌰',rewardName:'20 acorns',xp:20},
  {id:'daily-creature',icon:'🐾',title:'Creature Corner',desc:'Refresh the litter box or tidy a pet area.',friend:'Pip',portrait:'🦔',rewardIcon:'🌱',rewardName:'Wildflower Seeds',xp:20}
 ];
-function dailyQuestSet(){return questPool.map(q=>({...q,id:q.id}))}
+function dailyQuestSet(){return questPool.map(q=>{const copy={...q,id:q.id};if(typeof egNormalizeQuestCurrencyRewards==='function')egNormalizeQuestCurrencyRewards(copy,'daily');return copy})}
 const weeklyQuests=[
  {id:'w-bathroom',icon:'🛁',title:'Bathroom Refresh',desc:'Clean the toilet, sink, mirror, and tub or shower in one bathroom.',friend:'Brook',portrait:'🦦',rewardIcon:'🧢',rewardName:'Pip’s River Scout Bandana',xp:100,goal:1,cosmetic:'river-bandana'},
  {id:'w-floors',icon:'🧹',title:'The Floorkeeper’s Round',desc:'Vacuum and mop the main living areas and hallways.',friend:'Pip',portrait:'🦔',rewardIcon:'🧣',rewardName:'Pip’s Mossknit Scarf',xp:110,goal:1,cosmetic:'moss-scarf'},
@@ -945,7 +945,7 @@ function showPipVisit(){
 function closePipVisit(){document.getElementById('pipVisit').classList.remove('open')}
 function countPipQuest(){/* Paused: random post-quest appearances will be redesigned. */}
 
-function completeDailyQuest(id){const i=questState.active.findIndex(q=>q.id===id);if(i<0)return;const [q]=questState.active.splice(i,1);questState.completed.daily.push(q);saveQuestState();grantQuestRewards(q);advanceCompanionExpedition();renderQuests();showToast('Quest complete! +'+q.xp+' XP · '+q.rewardName+' Pip is proud of you!');countPipQuest()}
+function completeDailyQuest(id){const i=questState.active.findIndex(q=>q.id===id);if(i<0)return;const [q]=questState.active.splice(i,1);egNormalizeQuestCurrencyRewards(q,'daily');questState.completed.daily.push(q);saveQuestState();grantQuestRewards(q);advanceCompanionExpedition();renderQuests();showToast('Quest complete! +'+q.xp+' XP · '+q.rewardName+' Pip is proud of you!');countPipQuest()}
 function addQuestProgress(id,period){const list=period==='weekly'?weeklyQuests:monthlyQuests;const q=list.find(x=>x.id===id);if(!q)return;const current=questState.progress[id]??q.progress??0;questState.progress[id]=Math.min(q.goal,current+1);saveQuestState();renderQuests();if(questState.progress[id]>=q.goal)showToast('Project milestone reached! Your reward is ready.')}
 function selectWeeklyProject(id){if(!weeklyQuests.some(q=>q.id===id)||questState.weeklySelected.includes(id))return;questState.weeklySelected.push(id);saveQuestState();renderQuests();showToast('Added to your weekly plan. Choose what fits your week. 🌿')}
 function completeLongQuest(id,period){const list=period==='weekly'?weeklyQuests:monthlyQuests;const i=list.findIndex(x=>x.id===id);if(i<0)return;const q=list[i];if((questState.progress[id]??q.progress??0)<q.goal)return;questState.completed[period].push({...q});if(period==='weekly'){questState.weeklySelected=questState.weeklySelected.filter(x=>x!==id)}else{if(!groveItems.homeExpansion)groveItems.homeExpansion={};const expansion=q.expansion||'kitchen';groveItems.homeExpansion[expansion]=true;if(expansion==='kitchen'&&!groveItems.roomSlotsByRoom)groveItems.roomSlotsByRoom={};saveItems();renderHomeRoomTabs()}list.splice(i,1);saveQuestState();grantQuestRewards(q);advanceCompanionExpedition();renderQuests();showToast(period==='weekly'?'Weekly project complete! +'+q.xp+' XP · '+q.rewardName:'Monthly restoration complete! Your cottage has grown: '+q.rewardName);countPipQuest();if(period==='monthly'&&q.expansion==='kitchen'){showToast('The Cottage Kitchen is now permanently unlocked in your home! 🏡')}}
@@ -1003,7 +1003,7 @@ function keeperLevel(){let level=1;while(keeper.xp>=keeperXpForLevel(level+1))le
 function levelTitle(level){if(level>=20)return 'Guardian of the Grove';if(level>=15)return 'Warden of the Wilds';if(level>=10)return 'Heartwood Champion';if(level>=6)return 'Hearthstead Steward';if(level>=3)return 'Grove Apprentice';return 'New Keeper'}
 function renderKeeper(){const level=keeperLevel(),base=keeperXpForLevel(level),needed=keeperXpNeeded(level),within=keeper.xp-base,progress=Math.max(0,Math.min(100,within/needed*100));const label=`Level ${level} · ${levelTitle(level)}`;document.getElementById('levelLabel').textContent=label;const topFill=document.getElementById('topXpFill');if(topFill)topFill.style.width=progress+'%';document.getElementById('acornCount').textContent='🌰 '+keeper.acorns;document.getElementById('bondTokenCount').textContent='🌸 '+keeper.bondTokens;const pl=document.getElementById('profileLevel');if(pl)pl.textContent=label;const xp=document.getElementById('xpLabel');if(xp)xp.textContent=within+' / '+needed+' XP';const fill=document.getElementById('xpFill');if(fill)fill.style.width=progress+'%';const next=document.getElementById('levelNextText');if(next)next.textContent=(needed-within)+' XP to your next level ('+needed+' XP required at this level).';const sat=document.getElementById('satchelSummary');if(sat)sat.textContent=`🌰 ${keeper.acorns} acorns · 🌸 ${keeper.bondTokens} bond tokens`;const ms=document.getElementById('milestoneSummary');if(ms)ms.textContent=`${keeper.xp} total experience earned · ${Math.max(0,level-1)} level milestones reached.`}
 function openProgress(){closePanels();document.getElementById('progressDrawer').classList.add('open');document.getElementById('backdrop').classList.add('open');renderKeeper()}
-function grantQuestRewards(q){const old=keeperLevel();keeper.xp+=Number(q.xp)||0;const reward=String(q.rewardName||'');const acorn=reward.match(/(\d+)\s*acorns?/i);if(acorn)keeper.acorns+=Number(acorn[1]);if(/badge|trophy|ornament/i.test(reward))keeper.bondTokens+=1;saveKeeper();renderKeeper();const now=keeperLevel();if(now>old){showToast(`✨ Level up! You are now Level ${now}: ${levelTitle(now)}!`);const newly=regions.filter(r=>r.unlockLevel===now);if(newly.length)setTimeout(()=>showToast(`🗺️ New region unlocked: ${newly.map(r=>r.name).join(', ')}!`),900)}}
+function grantQuestRewards(q){const old=keeperLevel();keeper.xp+=Number(q.xp)||0;const reward=String(q.rewardName||'');const acorn=reward.match(/(\d+)\s*acorns?/i);if(acorn)keeper.acorns+=Number(acorn[1]);saveKeeper();renderKeeper();const now=keeperLevel();if(now>old){showToast(`✨ Level up! You are now Level ${now}: ${levelTitle(now)}!`);const newly=regions.filter(r=>r.unlockLevel===now);if(newly.length)setTimeout(()=>showToast(`🗺️ New region unlocked: ${newly.map(r=>r.name).join(', ')}!`),900)}}
 
 
 // Hearthstead crafting, decoration placement, and collection (Step 8)
@@ -1629,11 +1629,13 @@ function egNormalizeQuestCurrencyRewards(q,period){
  const amount=old.match(/(\d+)\s*acorns?/i);
  const acorns=amount?Number(amount[1]):period==='weekly'?Math.max(100,Math.round((Number(q.xp)||100)*1.5)):20;
  q.rewardName=acorns+' acorns';q.rewardIcon='🌰';
+ if(period==='daily'){delete q.cosmetic;delete q.expansion;delete q.gemstoneReward;delete q.postExpansionGemstone;}
  if(period==='weekly')delete q.cosmetic;
 }
 questPool.forEach(q=>egNormalizeQuestCurrencyRewards(q,'daily'));
 weeklyQuests.forEach(q=>egNormalizeQuestCurrencyRewards(q,'weekly'));
 questState.active.forEach(q=>egNormalizeQuestCurrencyRewards(q,'daily'));
+questState.completed.daily.forEach(q=>egNormalizeQuestCurrencyRewards(q,'daily'));
 if(questState.weeklySelected)questState.weeklySelected.forEach(id=>{const q=weeklyQuests.find(x=>x.id===id);if(q)egNormalizeQuestCurrencyRewards(q,'weekly')});
 
 function taskEditButton(period,id){return `<button type="button" class="task-edit-btn" onclick="editHouseholdTask('${period}','${String(id).replace(/'/g,"\\'")}')">✎ Edit</button>`}
