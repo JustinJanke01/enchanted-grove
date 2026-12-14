@@ -3,9 +3,10 @@
  'use strict';
  const api=g.EGEncounters=g.EGEncounters||{};
  const KEY='eg_companion_encounters_v1';
- api.config={enabled:false,questChance:0.25,duoChance:0.25,historyLimit:100,recentWindow:8};
- let state={history:[],pending:null};
+ api.config={enabled:false,chanceStep:0.10,duoChance:0.25,historyLimit:100,recentWindow:8};
+ let state={history:[],pending:null,questChance:0};
  try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&typeof saved==='object')state={...state,...saved}}catch(e){}
+ state.questChance=Math.max(0,Math.min(1,Number(state.questChance)||0));
  const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
  const known=id=>id==='pip'||!!(typeof egWorld!=='undefined'&&egWorld.creatures&&egWorld.creatures[id]&&egWorld.creatures[id].welcomed)||
    (typeof egCreatureKnown==='function'&&!!egCreatureKnown(id));
@@ -18,15 +19,16 @@
  };
  api.roll=function(options){
   options=options||{};
-  if(state.pending)return state.pending;
+  if(state.pending)return api.pending();
   if(!options.force&&!api.config.enabled)return null;
-  if(!options.force&&Math.random()>=api.config.questChance)return null;
+  if(!options.force&&Math.random()>=state.questChance)return null;
   let pool=api.eligible();if(!pool.length)return null;
   const wantDuo=Math.random()<api.config.duoChance;
   const matching=pool.filter(e=>(e.companions.length===2)===wantDuo);
   if(matching.length)pool=matching;
   const event=weightedPick(pool);
   state.pending={instanceId:'enc-'+Date.now()+'-'+Math.floor(Math.random()*1000000),eventId:event.id,createdAt:Date.now(),claimed:false};
+  state.questChance=0; // Reset immediately when an encounter triggers, not when rewards are claimed.
   persist();return api.pending();
  };
  api.pending=function(){if(!state.pending)return null;const event=(api.catalog||[]).find(x=>x.id===state.pending.eventId);return event?{...state.pending,event}:null};
@@ -37,7 +39,13 @@
   state.pending=null;persist();return instance;
  };
  api.history=function(){return state.history.slice()};
- api.onQuestCompleted=function(){return api.roll()};
+ api.currentChance=function(){return Math.round(state.questChance*100)};
+ api.onQuestCompleted=function(){
+  if(!api.config.enabled||state.pending)return api.pending();
+  state.questChance=Math.min(1,Math.round((state.questChance+api.config.chanceStep)*100)/100);
+  persist();
+  return api.roll();
+ };
  // Manual testing only; no user-facing button yet.
  api.test=function(){return api.roll({force:true})};
 })(window);
