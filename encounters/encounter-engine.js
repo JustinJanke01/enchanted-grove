@@ -1,0 +1,43 @@
+/* Companion Encounter infrastructure. Not wired to quest completion until activated. */
+(function(g){
+ 'use strict';
+ const api=g.EGEncounters=g.EGEncounters||{};
+ const KEY='eg_companion_encounters_v1';
+ api.config={enabled:false,questChance:0.25,duoChance:0.25,historyLimit:100,recentWindow:8};
+ let state={history:[],pending:null};
+ try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&typeof saved==='object')state={...state,...saved}}catch(e){}
+ const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
+ const known=id=>id==='pip'||!!(typeof egWorld!=='undefined'&&egWorld.creatures&&egWorld.creatures[id]&&egWorld.creatures[id].welcomed)||
+   (typeof egCreatureKnown==='function'&&!!egCreatureKnown(id));
+ const weightedPick=items=>{const sum=items.reduce((n,x)=>n+Math.max(0,Number(x.weight)||1),0);let roll=Math.random()*sum;return items.find(x=>(roll-=Math.max(0,Number(x.weight)||1))<0)||items[items.length-1]};
+ api.eligible=function(){
+  const recent=state.history.slice(-api.config.recentWindow).map(x=>x.eventId);
+  const all=(api.catalog||[]).filter(e=>e&&e.id&&e.art&&Array.isArray(e.companions)&&e.companions.length>=1&&e.companions.length<=2&&e.companions.every(known));
+  const fresh=all.filter(e=>!recent.includes(e.id));
+  return fresh.length?fresh:all;
+ };
+ api.roll=function(options){
+  options=options||{};
+  if(state.pending)return state.pending;
+  if(!options.force&&!api.config.enabled)return null;
+  if(!options.force&&Math.random()>=api.config.questChance)return null;
+  let pool=api.eligible();if(!pool.length)return null;
+  const wantDuo=Math.random()<api.config.duoChance;
+  const matching=pool.filter(e=>(e.companions.length===2)===wantDuo);
+  if(matching.length)pool=matching;
+  const event=weightedPick(pool);
+  state.pending={instanceId:'enc-'+Date.now()+'-'+Math.floor(Math.random()*1000000),eventId:event.id,createdAt:Date.now(),claimed:false};
+  persist();return api.pending();
+ };
+ api.pending=function(){if(!state.pending)return null;const event=(api.catalog||[]).find(x=>x.id===state.pending.eventId);return event?{...state.pending,event}:null};
+ api.claimPending=function(){
+  const instance=api.pending();if(!instance||!api.claim(instance))return null;
+  state.history.push({instanceId:instance.instanceId,eventId:instance.eventId,companions:instance.event.companions,createdAt:instance.createdAt,claimedAt:Date.now()});
+  state.history=state.history.slice(-api.config.historyLimit);
+  state.pending=null;persist();return instance;
+ };
+ api.history=function(){return state.history.slice()};
+ api.onQuestCompleted=function(){return api.roll()};
+ // Manual testing only; no user-facing button yet.
+ api.test=function(){return api.roll({force:true})};
+})(window);
