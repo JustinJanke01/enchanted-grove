@@ -1,0 +1,13 @@
+{
+  "step": 267,
+  "reconstructed_assets": [
+    "furniture-writing-desk.png",
+    "furniture-dining-table-rosewood.png",
+    "furniture-chaise-lounge.png",
+    "furniture-rocking-chair-oak.png",
+    "furniture-pendant.png",
+    "furniture-sconce-brass.png"
+  ],
+  "method": "individual cell crops from new furniture render; edge-connected cyan background removal; centered 512x512 RGBA PNG",
+  "note": "Second reconstruction batch; six additional core Hearthstead assets replaced."
+}

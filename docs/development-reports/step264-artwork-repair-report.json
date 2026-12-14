@@ -1,0 +1,2813 @@
+{
+  "transparent_png_assets_repaired": 234,
+  "items": [
+    {
+      "file": "ancient-ward-fireplace.png",
+      "removed_edge_or_speck_pixels": 1,
+      "source": [
+        503,
+        457
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "aurora-cascade-screen.png",
+      "removed_edge_or_speck_pixels": 2597,
+      "source": [
+        497,
+        472
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "blend-woods-meadow-1.png",
+      "removed_edge_or_speck_pixels": 3,
+      "source": [
+        410,
+        480
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "blend-woods-meadow-2.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        374,
+        493
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "blend-woods-meadow-3.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        346,
+        475
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "blend-woods-meadow-4.png",
+      "removed_edge_or_speck_pixels": 11,
+      "source": [
+        484,
+        425
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "blend-woods-meadow-5.png",
+      "removed_edge_or_speck_pixels": 14,
+      "source": [
+        468,
+        488
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "blend-woods-meadow-6.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        376,
+        448
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "bloomkeeper-wardrobe.png",
+      "removed_edge_or_speck_pixels": 80,
+      "source": [
+        512,
+        482
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "brook-bluebird-birdhouse.png",
+      "removed_edge_or_speck_pixels": 2,
+      "source": [
+        395,
+        398
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "brook-crystal-tier-fountain.png",
+      "removed_edge_or_speck_pixels": 34,
+      "source": [
+        397,
+        398
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "brook-currentweave-rug.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        398,
+        398
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "brook-rippleglass-lantern.png",
+      "removed_edge_or_speck_pixels": 3,
+      "source": [
+        398,
+        395
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "brook-rippleglass-table.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        398,
+        381
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "brook-riverkeeper-desk.png",
+      "removed_edge_or_speck_pixels": 1,
+      "source": [
+        398,
+        398
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "brook-riverstone-pouf.png",
+      "removed_edge_or_speck_pixels": 2,
+      "source": [
+        398,
+        397
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "brook-shellkeeper-chair.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        374,
+        398
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "brook-shelllight-sconces.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        385,
+        379
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "brook-tideveil-canopy-bed.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        398,
+        398
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "brook-tideweave-basket.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        397,
+        398
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "brook-waterfall-storycase.png",
+      "removed_edge_or_speck_pixels": 43,
+      "source": [
+        391,
+        398
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "brookstone-book-nook.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        432,
+        484
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "buttercup-glasshouse-table.png",
+      "removed_edge_or_speck_pixels": 7028,
+      "source": [
+        502,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "celestial-rootglass-mirror.png",
+      "removed_edge_or_speck_pixels": 41,
+      "source": [
+        560,
+        560
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "craft-furniture-bookcase.png",
+      "removed_edge_or_speck_pixels": 128,
+      "source": [
+        627,
+        627
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "craft-furniture-lantern.png",
+      "removed_edge_or_speck_pixels": 218,
+      "source": [
+        595,
+        595
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "craft-furniture-tea-table.png",
+      "removed_edge_or_speck_pixels": 587,
+      "source": [
+        635,
+        635
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "craft-furniture-window-bench.png",
+      "removed_edge_or_speck_pixels": 189,
+      "source": [
+        666,
+        666
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "curio-acorn-locket.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        364,
+        496
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "curio-acorn-melody.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        700,
+        465
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "curio-fernstone.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        700,
+        490
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "curio-firefly-jar.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        364,
+        496
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "curio-garden-key.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        740,
+        490
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "curio-golden-star.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        364,
+        496
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "curio-leaf-compass.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        364,
+        496
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "curio-moth-lantern.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        740,
+        475
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "curio-mushroom-box.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        364,
+        496
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "curio-pressed-flowers.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        364,
+        496
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "curio-river-vial.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        364,
+        496
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "curio-woodland-fox.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        364,
+        496
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "dewpetal-vanity.png",
+      "removed_edge_or_speck_pixels": 1,
+      "source": [
+        500,
+        500
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "eg209-blossom-arch.png",
+      "removed_edge_or_speck_pixels": 21,
+      "source": [
+        612,
+        581
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "eg209-moonflower-lantern.png",
+      "removed_edge_or_speck_pixels": 434,
+      "source": [
+        538,
+        618
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "eg209-mossbell-fountain.png",
+      "removed_edge_or_speck_pixels": 23,
+      "source": [
+        552,
+        585
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "eg209-petalwind-chimes.png",
+      "removed_edge_or_speck_pixels": 1886,
+      "source": [
+        466,
+        623
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "eg210-blossom-arch.png",
+      "removed_edge_or_speck_pixels": 21,
+      "source": [
+        612,
+        581
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "eg210-moonflower-lantern.png",
+      "removed_edge_or_speck_pixels": 434,
+      "source": [
+        538,
+        618
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "eg210-moonpetal-fountain.png",
+      "removed_edge_or_speck_pixels": 23,
+      "source": [
+        552,
+        585
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "eg210-petalwind-chimes.png",
+      "removed_edge_or_speck_pixels": 1886,
+      "source": [
+        466,
+        623
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "evergold-conservatory.png",
+      "removed_edge_or_speck_pixels": 17,
+      "source": [
+        500,
+        471
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "evergreen-snowglobe-table.png",
+      "removed_edge_or_speck_pixels": 129,
+      "source": [
+        405,
+        491
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "evermore-starfall-fountain.png",
+      "removed_edge_or_speck_pixels": 27,
+      "source": [
+        560,
+        560
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "everwinter-orchard-bench.png",
+      "removed_edge_or_speck_pixels": 454,
+      "source": [
+        480,
+        481
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "fernwater-fountain.png",
+      "removed_edge_or_speck_pixels": 36,
+      "source": [
+        445,
+        470
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "five-realms-tapestry.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        512,
+        486
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "fivefold-aurora-canopy-bed.png",
+      "removed_edge_or_speck_pixels": 22,
+      "source": [
+        560,
+        560
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "frostcurrent-floor-lamp.png",
+      "removed_edge_or_speck_pixels": 1447,
+      "source": [
+        432,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "frostfall-lantern.png",
+      "removed_edge_or_speck_pixels": 23,
+      "source": [
+        410,
+        410
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "frostfall-tea-table.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        410,
+        410
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "frostfall-wind-chime.png",
+      "removed_edge_or_speck_pixels": 5,
+      "source": [
+        382,
+        578
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "frostfall-wingback-chair.png",
+      "removed_edge_or_speck_pixels": 49,
+      "source": [
+        400,
+        410
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "frostflower-canopy-bed.png",
+      "removed_edge_or_speck_pixels": 753,
+      "source": [
+        502,
+        494
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "frostroot-lantern.png",
+      "removed_edge_or_speck_pixels": 1737,
+      "source": [
+        455,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "frostsun-conservatory-bed.png",
+      "removed_edge_or_speck_pixels": 240,
+      "source": [
+        475,
+        473
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-bed-canopy.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        398,
+        397
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-bed-meadow-canopy.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-bench-willowwood.png",
+      "removed_edge_or_speck_pixels": 33,
+      "source": [
+        338,
+        289
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-birdhouse.png",
+      "removed_edge_or_speck_pixels": 5,
+      "source": [
+        410,
+        410
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-bistro-set-fern.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        257,
+        209
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-blanket-basket.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-blanket-ladder-willow.png",
+      "removed_edge_or_speck_pixels": 5,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-book-organizer.png",
+      "removed_edge_or_speck_pixels": 16,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-bookcase-glass.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        195,
+        242
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-bookcase-reading-nook.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-bookcase.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-botanical-prints.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-braided-rug.png",
+      "removed_edge_or_speck_pixels": 7,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-candle-stand.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-chair-rose-distinct.png",
+      "removed_edge_or_speck_pixels": 25,
+      "source": [
+        388,
+        388
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-chair.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        388,
+        388
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-chaise-lounge.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        386,
+        377
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-clock-brass.png",
+      "removed_edge_or_speck_pixels": 3,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-coat-stand.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-coffee-table-walnut.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        276,
+        216
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-corner-curio.png",
+      "removed_edge_or_speck_pixels": 2,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-curtains-sage.png",
+      "removed_edge_or_speck_pixels": 2,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-dining-chairs-fern.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-dining-table-rosewood.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        313,
+        221
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-fern-planter.png",
+      "removed_edge_or_speck_pixels": 12,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-fireplace-screen-gold.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-fireplace-stone.png",
+      "removed_edge_or_speck_pixels": 3,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-floor-lamp.png",
+      "removed_edge_or_speck_pixels": 7,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-floral-runner-rug.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-fountain-stone.png",
+      "removed_edge_or_speck_pixels": 18,
+      "source": [
+        410,
+        392
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-garden-fountain.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        706,
+        525
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-grandfather-clock.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-herb-pots.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-herb-urn.png",
+      "removed_edge_or_speck_pixels": 1,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-lamp-botanical.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-lantern-bronze.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-loveseat-fern.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        388,
+        388
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-macrame-planter.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-mirror-arched.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-mirror.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-music-cabinet.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-nightstand-sage.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-ottoman-cream.png",
+      "removed_edge_or_speck_pixels": 23,
+      "source": [
+        388,
+        379
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-ottoman-embroidered.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        388,
+        383
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-pantry-hutch.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        235,
+        248
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-pendant-leafglass.png",
+      "removed_edge_or_speck_pixels": 1,
+      "source": [
+        186,
+        323
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-pendant.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        442,
+        461
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-pitcher-wildflowers.png",
+      "removed_edge_or_speck_pixels": 1,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-planter-hydrangea.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-potting-bench.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-pouf-petal.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-reading-bench-bloom.png",
+      "removed_edge_or_speck_pixels": 3,
+      "source": [
+        383,
+        375
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-reading-chair.png",
+      "removed_edge_or_speck_pixels": 41,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-rocking-chair-oak.png",
+      "removed_edge_or_speck_pixels": 1,
+      "source": [
+        388,
+        388
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-rug-botanical.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-rug-jute.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-rug-moss-distinct.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-rug.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-sconce-brass.png",
+      "removed_edge_or_speck_pixels": 2,
+      "source": [
+        395,
+        410
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-settee-moss.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        384,
+        388
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-side-table.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-sideboard-heirloom.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        206,
+        243
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-sofa-cream-distinct.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        385,
+        388
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-sofa.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        378,
+        384
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-table-lamp.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-table-lavender.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-tea-table-round.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-toadstool-seat.png",
+      "removed_edge_or_speck_pixels": 35,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-tree-potted-olive.png",
+      "removed_edge_or_speck_pixels": 2,
+      "source": [
+        290,
+        335
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-vanity-flower.png",
+      "removed_edge_or_speck_pixels": 16,
+      "source": [
+        222,
+        246
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-window-stained-glass.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        249,
+        338
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-wingback-rose.png",
+      "removed_edge_or_speck_pixels": 14,
+      "source": [
+        388,
+        388
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "furniture-writing-desk.png",
+      "removed_edge_or_speck_pixels": 14,
+      "source": [
+        244,
+        225
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "glacierfall-fountain.png",
+      "removed_edge_or_speck_pixels": 2644,
+      "source": [
+        446,
+        501
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "glacierlace-chaise.png",
+      "removed_edge_or_speck_pixels": 2385,
+      "source": [
+        504,
+        475
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "golden-acorn-planter.png",
+      "removed_edge_or_speck_pixels": 11177,
+      "source": [
+        436,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "golden-current-lantern.png",
+      "removed_edge_or_speck_pixels": 539,
+      "source": [
+        429,
+        478
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "golden-meadow-pergola.png",
+      "removed_edge_or_speck_pixels": 2073,
+      "source": [
+        486,
+        501
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "golden-snowfall-lantern.png",
+      "removed_edge_or_speck_pixels": 378,
+      "source": [
+        378,
+        479
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "heart-of-the-grove-bookcase.png",
+      "removed_edge_or_speck_pixels": 4,
+      "source": [
+        560,
+        560
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "hearthpine-blanket-ladder.png",
+      "removed_edge_or_speck_pixels": 1089,
+      "source": [
+        490,
+        504
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "honeyblossom-vanity.png",
+      "removed_edge_or_speck_pixels": 4,
+      "source": [
+        490,
+        507
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "icebrook-tea-table.png",
+      "removed_edge_or_speck_pixels": 7131,
+      "source": [
+        512,
+        482
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "icicle-hollow-bookcase.png",
+      "removed_edge_or_speck_pixels": 197,
+      "source": [
+        421,
+        500
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "lakesong-display-cabinet.png",
+      "removed_edge_or_speck_pixels": 75,
+      "source": [
+        512,
+        503
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "marigold-tea-hutch.png",
+      "removed_edge_or_speck_pixels": 4882,
+      "source": [
+        502,
+        506
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "meadow-blossom-blanket-basket.png",
+      "removed_edge_or_speck_pixels": 4,
+      "source": [
+        418,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "meadow-blossom-fountain.png",
+      "removed_edge_or_speck_pixels": 5,
+      "source": [
+        448,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "meadow-butterfly-perch.png",
+      "removed_edge_or_speck_pixels": 10,
+      "source": [
+        454,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "meadow-dreambloom-canopy-bed.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        512,
+        390
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "meadow-lavender-reading-chair.png",
+      "removed_edge_or_speck_pixels": 2,
+      "source": [
+        473,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "meadow-moonflower-lantern.png",
+      "removed_edge_or_speck_pixels": 7,
+      "source": [
+        394,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "meadow-moonpetal-rug.png",
+      "removed_edge_or_speck_pixels": 2,
+      "source": [
+        440,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "meadow-petalwind-sconces.png",
+      "removed_edge_or_speck_pixels": 2,
+      "source": [
+        512,
+        498
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "meadow-sakura-side-table.png",
+      "removed_edge_or_speck_pixels": 11,
+      "source": [
+        385,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "meadow-starlight-vanity.png",
+      "removed_edge_or_speck_pixels": 240,
+      "source": [
+        471,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "meadow-willow-birdhouse.png",
+      "removed_edge_or_speck_pixels": 1,
+      "source": [
+        439,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "meadow-wisteria-storycase.png",
+      "removed_edge_or_speck_pixels": 238,
+      "source": [
+        431,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "moonfrost-keepsake-cabinet.png",
+      "removed_edge_or_speck_pixels": 5193,
+      "source": [
+        512,
+        504
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "moonstream-tea-table.png",
+      "removed_edge_or_speck_pixels": 785,
+      "source": [
+        503,
+        511
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "mossfall-cascade-lamp.png",
+      "removed_edge_or_speck_pixels": 118,
+      "source": [
+        315,
+        482
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "orchard-lantern-tree.png",
+      "removed_edge_or_speck_pixels": 50,
+      "source": [
+        412,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "orchardglass-dining-table.png",
+      "removed_edge_or_speck_pixels": 2,
+      "source": [
+        511,
+        387
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "pearlbloom-pendant.png",
+      "removed_edge_or_speck_pixels": 38,
+      "source": [
+        512,
+        414
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "pebblebark-hearth-screen.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        489,
+        439
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "petaldrift-hearth-rug.png",
+      "removed_edge_or_speck_pixels": 8904,
+      "source": [
+        508,
+        318
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "pinecone-winter-chest.png",
+      "removed_edge_or_speck_pixels": 6251,
+      "source": [
+        464,
+        495
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "pixel-brook.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "pixel-clover.png",
+      "removed_edge_or_speck_pixels": 1,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "pixel-fern.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "pixel-marigold.png",
+      "removed_edge_or_speck_pixels": 96,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "pixel-pip.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "pixel-tansy.png",
+      "removed_edge_or_speck_pixels": 173,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "prismatic-worldtree-lantern.png",
+      "removed_edge_or_speck_pixels": 138,
+      "source": [
+        560,
+        560
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "prismheart-grand-piano.png",
+      "removed_edge_or_speck_pixels": 6,
+      "source": [
+        441,
+        454
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "regional-brook-lavender-sconce.png",
+      "removed_edge_or_speck_pixels": 37,
+      "source": [
+        624,
+        825
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "regional-fernwarden-chair.png",
+      "removed_edge_or_speck_pixels": 11,
+      "source": [
+        591,
+        887
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "regional-meadow-blossom-pendant.png",
+      "removed_edge_or_speck_pixels": 14,
+      "source": [
+        590,
+        850
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "regional-petalveil-daybed.png",
+      "removed_edge_or_speck_pixels": 18,
+      "source": [
+        591,
+        887
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "regional-riverheart-fountain.png",
+      "removed_edge_or_speck_pixels": 92,
+      "source": [
+        592,
+        887
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "regional-woods-fernweave-rug.png",
+      "removed_edge_or_speck_pixels": 75,
+      "source": [
+        610,
+        800
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "ripplepetal-fountain.png",
+      "removed_edge_or_speck_pixels": 6452,
+      "source": [
+        512,
+        498
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "riverbloom-planter-wall.png",
+      "removed_edge_or_speck_pixels": 252,
+      "source": [
+        420,
+        505
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "riverroot-side-table.png",
+      "removed_edge_or_speck_pixels": 1,
+      "source": [
+        376,
+        461
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "riversnow-reading-nook.png",
+      "removed_edge_or_speck_pixels": 2834,
+      "source": [
+        492,
+        478
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "snowglass-display-case.png",
+      "removed_edge_or_speck_pixels": 4135,
+      "source": [
+        499,
+        479
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "snowmoss-fireside-chair.png",
+      "removed_edge_or_speck_pixels": 733,
+      "source": [
+        481,
+        507
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "snowpetal-dressing-screen.png",
+      "removed_edge_or_speck_pixels": 2238,
+      "source": [
+        480,
+        489
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "solstice-crystal-chandelier.png",
+      "removed_edge_or_speck_pixels": 136,
+      "source": [
+        461,
+        487
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "suncrest-glasshouse-storycase.png",
+      "removed_edge_or_speck_pixels": 467,
+      "source": [
+        352,
+        352
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "suncrest-golden-bloom-rug.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        352,
+        352
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "suncrest-goldpetal-lantern.png",
+      "removed_edge_or_speck_pixels": 477,
+      "source": [
+        352,
+        352
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "suncrest-greenhouse-daybed.png",
+      "removed_edge_or_speck_pixels": 6,
+      "source": [
+        352,
+        352
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "suncrest-harvest-blanket-basket.png",
+      "removed_edge_or_speck_pixels": 2224,
+      "source": [
+        352,
+        352
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "suncrest-orchard-birdhouse.png",
+      "removed_edge_or_speck_pixels": 1985,
+      "source": [
+        352,
+        352
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "suncrest-potting-bench.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        352,
+        352
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "suncrest-sunburst-wall-lantern.png",
+      "removed_edge_or_speck_pixels": 23,
+      "source": [
+        352,
+        352
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "suncrest-sunflower-ottoman.png",
+      "removed_edge_or_speck_pixels": 504,
+      "source": [
+        352,
+        352
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "suncrest-sunflower-reading-chair.png",
+      "removed_edge_or_speck_pixels": 1175,
+      "source": [
+        352,
+        352
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "suncrest-sunmosaic-garden-table.png",
+      "removed_edge_or_speck_pixels": 3,
+      "source": [
+        352,
+        352
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "suncrest-sunwater-cascade-fountain.png",
+      "removed_edge_or_speck_pixels": 134,
+      "source": [
+        352,
+        352
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "suncrystal-display-armoire.png",
+      "removed_edge_or_speck_pixels": 266,
+      "source": [
+        398,
+        503
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "sunlit-ripple-mirror.png",
+      "removed_edge_or_speck_pixels": 1284,
+      "source": [
+        488,
+        471
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "sunmoss-garden-arch.png",
+      "removed_edge_or_speck_pixels": 45,
+      "source": [
+        498,
+        477
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "sunpetal-conservatory-chair.png",
+      "removed_edge_or_speck_pixels": 54,
+      "source": [
+        502,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "sunrise-petal-chandelier.png",
+      "removed_edge_or_speck_pixels": 40,
+      "source": [
+        502,
+        505
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "sunroot-conservatory-bench.png",
+      "removed_edge_or_speck_pixels": 2399,
+      "source": [
+        489,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "sunstream-conservatory-fountain.png",
+      "removed_edge_or_speck_pixels": 188,
+      "source": [
+        484,
+        505
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "tansy-portrait.png",
+      "removed_edge_or_speck_pixels": 0,
+      "source": [
+        1254,
+        1254
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "watergarden-daybed.png",
+      "removed_edge_or_speck_pixels": 82,
+      "source": [
+        512,
+        408
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "waterlily-reading-chair.png",
+      "removed_edge_or_speck_pixels": 1212,
+      "source": [
+        436,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "wildwood-potting-table.png",
+      "removed_edge_or_speck_pixels": 40,
+      "source": [
+        478,
+        494
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "willowcurrent-rocking-chair.png",
+      "removed_edge_or_speck_pixels": 10,
+      "source": [
+        452,
+        490
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "winter-solstice-garden-arch.png",
+      "removed_edge_or_speck_pixels": 546,
+      "source": [
+        481,
+        493
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "winterbell-chandelier.png",
+      "removed_edge_or_speck_pixels": 1292,
+      "source": [
+        469,
+        487
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "woods-acorn-lantern.png",
+      "removed_edge_or_speck_pixels": 56,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "woods-bramble-basket.png",
+      "removed_edge_or_speck_pixels": 38,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "woods-elderbark-writing-desk.png",
+      "removed_edge_or_speck_pixels": 35,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "woods-fernwhisper-sconce.png",
+      "removed_edge_or_speck_pixels": 66,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "woods-foxglove-reading-chair.png",
+      "removed_edge_or_speck_pixels": 81,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "woods-hollow-birdhouse.png",
+      "removed_edge_or_speck_pixels": 72,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "woods-moonmoss-rug.png",
+      "removed_edge_or_speck_pixels": 10,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "woods-moonveil-canopy-bed.png",
+      "removed_edge_or_speck_pixels": 50,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "woods-mossfall-fountain.png",
+      "removed_edge_or_speck_pixels": 103,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "woods-oldroot-storycase.png",
+      "removed_edge_or_speck_pixels": 61,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "woods-toadstool-seat.png",
+      "removed_edge_or_speck_pixels": 30,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "woods-toadstool-side-table.png",
+      "removed_edge_or_speck_pixels": 57,
+      "source": [
+        512,
+        512
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "worldroot-crystal-throne.png",
+      "removed_edge_or_speck_pixels": 42,
+      "source": [
+        560,
+        560
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "worldsong-chandelier.png",
+      "removed_edge_or_speck_pixels": 44,
+      "source": [
+        473,
+        480
+      ],
+      "final": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "worldtree-sanctuary-seat.png",
+      "removed_edge_or_speck_pixels": 89,
+      "source": [
+        499,
+        471
+      ],
+      "final": [
+        512,
+        512
+      ]
+    }
+  ]
+}

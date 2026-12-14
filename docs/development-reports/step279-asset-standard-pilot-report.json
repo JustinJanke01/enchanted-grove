@@ -1,0 +1,139 @@
+{
+  "step": 279,
+  "standard": {
+    "canvas": [
+      512,
+      512
+    ],
+    "format": "PNG",
+    "mode": "RGBA",
+    "background": "transparent",
+    "max_visual_dimension": 410,
+    "minimum_margin": 51,
+    "marketplace_stage_height_px": 156,
+    "object_fit": "contain",
+    "object_position": "center"
+  },
+  "pilot_assets": [
+    {
+      "file": "furniture-wardrobe-oak.png",
+      "dimensions": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "alpha_bbox": [
+        68,
+        51,
+        443,
+        461
+      ],
+      "visual_width": 375,
+      "visual_height": 410
+    },
+    {
+      "file": "furniture-reading-bench-bloom.png",
+      "dimensions": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "alpha_bbox": [
+        51,
+        95,
+        461,
+        416
+      ],
+      "visual_width": 410,
+      "visual_height": 321
+    },
+    {
+      "file": "furniture-bookcase-reading-nook.png",
+      "dimensions": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "alpha_bbox": [
+        81,
+        51,
+        430,
+        461
+      ],
+      "visual_width": 349,
+      "visual_height": 410
+    },
+    {
+      "file": "furniture-tea-table-round.png",
+      "dimensions": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "alpha_bbox": [
+        51,
+        79,
+        461,
+        432
+      ],
+      "visual_width": 410,
+      "visual_height": 353
+    },
+    {
+      "file": "furniture-vanity-flower.png",
+      "dimensions": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "alpha_bbox": [
+        56,
+        51,
+        455,
+        461
+      ],
+      "visual_width": 399,
+      "visual_height": 410
+    },
+    {
+      "file": "furniture-pouf-petal.png",
+      "dimensions": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "alpha_bbox": [
+        51,
+        110,
+        461,
+        446
+      ],
+      "visual_width": 410,
+      "visual_height": 336
+    }
+  ]
+}

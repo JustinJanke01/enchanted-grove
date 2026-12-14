@@ -1,0 +1,277 @@
+{
+  "step": 277,
+  "assets_rebuilt": [
+    {
+      "asset": "furniture-garden-arch.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 29315,
+      "transparent_pixels": 232829,
+      "bbox": [
+        145,
+        133,
+        367,
+        379
+      ]
+    },
+    {
+      "asset": "furniture-loveseat-fern.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 41501,
+      "transparent_pixels": 220643,
+      "bbox": [
+        112,
+        142,
+        400,
+        369
+      ]
+    },
+    {
+      "asset": "furniture-ottoman-embroidered.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 31296,
+      "transparent_pixels": 230848,
+      "bbox": [
+        134,
+        156,
+        378,
+        355
+      ]
+    },
+    {
+      "asset": "furniture-pantry-hutch.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 41642,
+      "transparent_pixels": 220502,
+      "bbox": [
+        145,
+        132,
+        367,
+        379
+      ]
+    },
+    {
+      "asset": "furniture-pendant-leafglass.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 18633,
+      "transparent_pixels": 243511,
+      "bbox": [
+        171,
+        137,
+        341,
+        375
+      ]
+    },
+    {
+      "asset": "furniture-planter-hydrangea.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 33555,
+      "transparent_pixels": 228589,
+      "bbox": [
+        142,
+        138,
+        369,
+        373
+      ]
+    },
+    {
+      "asset": "furniture-rug-moss-distinct.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 48232,
+      "transparent_pixels": 213912,
+      "bbox": [
+        114,
+        148,
+        397,
+        364
+      ]
+    },
+    {
+      "asset": "furniture-side-table.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 29586,
+      "transparent_pixels": 232558,
+      "bbox": [
+        159,
+        131,
+        353,
+        381
+      ]
+    },
+    {
+      "asset": "furniture-sideboard-heirloom.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 50345,
+      "transparent_pixels": 211799,
+      "bbox": [
+        110,
+        131,
+        402,
+        381
+      ]
+    },
+    {
+      "asset": "furniture-sofa-cream-distinct.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 46119,
+      "transparent_pixels": 216025,
+      "bbox": [
+        97,
+        132,
+        414,
+        380
+      ]
+    },
+    {
+      "asset": "furniture-table-lamp.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 20300,
+      "transparent_pixels": 241844,
+      "bbox": [
+        167,
+        131,
+        344,
+        381
+      ]
+    },
+    {
+      "asset": "furniture-table-lavender.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 32607,
+      "transparent_pixels": 229537,
+      "bbox": [
+        127,
+        131,
+        384,
+        381
+      ]
+    },
+    {
+      "asset": "furniture-toadstool-seat.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 29498,
+      "transparent_pixels": 232646,
+      "bbox": [
+        154,
+        131,
+        357,
+        381
+      ]
+    },
+    {
+      "asset": "furniture-tree-potted-olive.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 28159,
+      "transparent_pixels": 233985,
+      "bbox": [
+        142,
+        131,
+        369,
+        381
+      ]
+    },
+    {
+      "asset": "furniture-window-stained-glass.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 39199,
+      "transparent_pixels": 222945,
+      "bbox": [
+        146,
+        131,
+        365,
+        381
+      ]
+    },
+    {
+      "asset": "furniture-settee-moss.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 46912,
+      "transparent_pixels": 215232,
+      "bbox": [
+        105,
+        148,
+        406,
+        363
+      ]
+    },
+    {
+      "asset": "furniture-wingback-rose.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 33400,
+      "transparent_pixels": 228744,
+      "bbox": [
+        153,
+        143,
+        358,
+        368
+      ]
+    },
+    {
+      "asset": "furniture-tea-table-round.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 33063,
+      "transparent_pixels": 229081,
+      "bbox": [
+        130,
+        147,
+        382,
+        364
+      ]
+    }
+  ],
+  "method": "18 individual isometric cells; connected checkerboard matte removal; centered 512x512 RGBA PNG",
+  "live_game_visual_tested": false
+}

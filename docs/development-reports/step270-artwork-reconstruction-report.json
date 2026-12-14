@@ -1,0 +1,15 @@
+{
+  "step": 270,
+  "batch": 5,
+  "assets_rebuilt": [
+    "furniture-wardrobe-oak.png",
+    "furniture-mirror-arched.png",
+    "furniture-garden-fountain.png",
+    "furniture-vanity-flower.png",
+    "furniture-bed-canopy.png",
+    "sunmoss-garden-arch.png"
+  ],
+  "method": "separate cell extraction, cyan matte removal, connected-component speckle cleanup, centered 512x512 RGBA output",
+  "all_assets_rgba_transparent": true,
+  "live_game_visual_tested": false
+}

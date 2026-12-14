@@ -1,0 +1,13 @@
+{
+  "step": 266,
+  "reconstructed_assets": [
+    "furniture-chair.png",
+    "furniture-sofa.png",
+    "furniture-rug.png",
+    "furniture-floor-lamp.png",
+    "furniture-coffee-table-walnut.png",
+    "furniture-bookcase-glass.png"
+  ],
+  "method": "newly rendered furniture, per-cell crop, edge-connected chroma-key removal, transparent 512x512 canvas",
+  "note": "Six core Hearthstead assets replaced; remaining collection requires further reconstruction batches."
+}

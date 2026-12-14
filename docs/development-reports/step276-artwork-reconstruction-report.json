@@ -1,0 +1,366 @@
+{
+  "step": 276,
+  "batch": 10,
+  "assets_rebuilt": [
+    {
+      "asset": "furniture-bed-canopy.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 41608,
+      "transparent_pixels": 220536,
+      "bbox": [
+        147,
+        134,
+        365,
+        378
+      ]
+    },
+    {
+      "asset": "furniture-bed-meadow-canopy.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 35818,
+      "transparent_pixels": 226326,
+      "bbox": [
+        154,
+        143,
+        358,
+        369
+      ]
+    },
+    {
+      "asset": "furniture-bench-willowwood.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 33736,
+      "transparent_pixels": 228408,
+      "bbox": [
+        137,
+        159,
+        375,
+        352
+      ]
+    },
+    {
+      "asset": "furniture-birdhouse.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 19836,
+      "transparent_pixels": 242308,
+      "bbox": [
+        186,
+        135,
+        326,
+        377
+      ]
+    },
+    {
+      "asset": "furniture-bistro-set-fern.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 35256,
+      "transparent_pixels": 226888,
+      "bbox": [
+        134,
+        156,
+        377,
+        356
+      ]
+    },
+    {
+      "asset": "furniture-blanket-basket.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 27907,
+      "transparent_pixels": 234237,
+      "bbox": [
+        161,
+        165,
+        350,
+        346
+      ]
+    },
+    {
+      "asset": "furniture-blanket-ladder-willow.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 31142,
+      "transparent_pixels": 231002,
+      "bbox": [
+        162,
+        133,
+        350,
+        378
+      ]
+    },
+    {
+      "asset": "furniture-book-organizer.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 34717,
+      "transparent_pixels": 227427,
+      "bbox": [
+        151,
+        147,
+        360,
+        364
+      ]
+    },
+    {
+      "asset": "furniture-bookcase-glass.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 41395,
+      "transparent_pixels": 220749,
+      "bbox": [
+        155,
+        131,
+        356,
+        381
+      ]
+    },
+    {
+      "asset": "furniture-bookcase-reading-nook.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 38615,
+      "transparent_pixels": 223529,
+      "bbox": [
+        153,
+        135,
+        359,
+        377
+      ]
+    },
+    {
+      "asset": "furniture-bookcase.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 36589,
+      "transparent_pixels": 225555,
+      "bbox": [
+        161,
+        134,
+        350,
+        378
+      ]
+    },
+    {
+      "asset": "furniture-botanical-prints.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 32387,
+      "transparent_pixels": 229757,
+      "bbox": [
+        139,
+        169,
+        373,
+        343
+      ]
+    },
+    {
+      "asset": "furniture-braided-rug.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 37010,
+      "transparent_pixels": 225134,
+      "bbox": [
+        132,
+        142,
+        379,
+        369
+      ]
+    },
+    {
+      "asset": "furniture-candle-stand.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 12532,
+      "transparent_pixels": 249612,
+      "bbox": [
+        194,
+        132,
+        318,
+        380
+      ]
+    },
+    {
+      "asset": "furniture-chair.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 34159,
+      "transparent_pixels": 227985,
+      "bbox": [
+        134,
+        139,
+        377,
+        372
+      ]
+    },
+    {
+      "asset": "furniture-chaise-lounge.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 33383,
+      "transparent_pixels": 228761,
+      "bbox": [
+        131,
+        160,
+        381,
+        352
+      ]
+    },
+    {
+      "asset": "furniture-clock-brass.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 28692,
+      "transparent_pixels": 233452,
+      "bbox": [
+        162,
+        145,
+        350,
+        366
+      ]
+    },
+    {
+      "asset": "furniture-coat-stand.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 16968,
+      "transparent_pixels": 245176,
+      "bbox": [
+        160,
+        143,
+        352,
+        369
+      ]
+    },
+    {
+      "asset": "furniture-coffee-table-walnut.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 34317,
+      "transparent_pixels": 227827,
+      "bbox": [
+        140,
+        153,
+        371,
+        359
+      ]
+    },
+    {
+      "asset": "furniture-console-sage.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 36546,
+      "transparent_pixels": 225598,
+      "bbox": [
+        139,
+        130,
+        373,
+        382
+      ]
+    },
+    {
+      "asset": "furniture-dining-chairs-fern.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 34507,
+      "transparent_pixels": 227637,
+      "bbox": [
+        151,
+        144,
+        360,
+        367
+      ]
+    },
+    {
+      "asset": "furniture-dining-table-rosewood.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 42820,
+      "transparent_pixels": 219324,
+      "bbox": [
+        134,
+        144,
+        377,
+        368
+      ]
+    },
+    {
+      "asset": "furniture-fern-planter.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 32848,
+      "transparent_pixels": 229296,
+      "bbox": [
+        139,
+        142,
+        372,
+        370
+      ]
+    },
+    {
+      "asset": "furniture-fireplace-stone.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 42950,
+      "transparent_pixels": 219194,
+      "bbox": [
+        143,
+        135,
+        369,
+        377
+      ]
+    }
+  ]
+}

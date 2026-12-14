@@ -1,0 +1,14 @@
+{
+  "assets_total": 194,
+  "asset_categories": {
+    "decorations": 153,
+    "furniture": 10,
+    "collectibles": 12,
+    "buildings-and-interiors": 10,
+    "world-and-regions": 9,
+    "characters": 12
+  },
+  "scripts_total": 18,
+  "reports_total": 10,
+  "precache_total": 222
+}

@@ -1,0 +1,368 @@
+{
+  "step": 275,
+  "batch": 9,
+  "assets_rebuilt": [
+    {
+      "asset": "furniture-chair-rose-distinct.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 153896,
+      "transparent_pixels": 108248,
+      "bbox": [
+        31,
+        32,
+        481,
+        480
+      ]
+    },
+    {
+      "asset": "furniture-curtains-sage.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 127888,
+      "transparent_pixels": 134256,
+      "bbox": [
+        32,
+        32,
+        481,
+        480
+      ]
+    },
+    {
+      "asset": "furniture-corner-curio.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 164169,
+      "transparent_pixels": 97975,
+      "bbox": [
+        34,
+        31,
+        478,
+        481
+      ]
+    },
+    {
+      "asset": "furniture-fireplace-screen-gold.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 124624,
+      "transparent_pixels": 137520,
+      "bbox": [
+        31,
+        72,
+        481,
+        439
+      ]
+    },
+    {
+      "asset": "furniture-floral-runner-rug.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 94962,
+      "transparent_pixels": 167182,
+      "bbox": [
+        31,
+        78,
+        481,
+        433
+      ]
+    },
+    {
+      "asset": "furniture-fountain-stone.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 87239,
+      "transparent_pixels": 174905,
+      "bbox": [
+        31,
+        90,
+        481,
+        421
+      ]
+    },
+    {
+      "asset": "furniture-grandfather-clock.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 111497,
+      "transparent_pixels": 150647,
+      "bbox": [
+        54,
+        31,
+        457,
+        481
+      ]
+    },
+    {
+      "asset": "furniture-herb-pots.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 110706,
+      "transparent_pixels": 151438,
+      "bbox": [
+        31,
+        59,
+        481,
+        453
+      ]
+    },
+    {
+      "asset": "furniture-lamp-botanical.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 93140,
+      "transparent_pixels": 169004,
+      "bbox": [
+        31,
+        45,
+        481,
+        466
+      ]
+    },
+    {
+      "asset": "furniture-lantern-bronze.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 81076,
+      "transparent_pixels": 181068,
+      "bbox": [
+        31,
+        63,
+        481,
+        448
+      ]
+    },
+    {
+      "asset": "furniture-macrame-planter.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 78706,
+      "transparent_pixels": 183438,
+      "bbox": [
+        31,
+        65,
+        481,
+        446
+      ]
+    },
+    {
+      "asset": "furniture-mirror.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 129480,
+      "transparent_pixels": 132664,
+      "bbox": [
+        38,
+        31,
+        474,
+        481
+      ]
+    },
+    {
+      "asset": "furniture-music-cabinet.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 134442,
+      "transparent_pixels": 127702,
+      "bbox": [
+        31,
+        58,
+        481,
+        454
+      ]
+    },
+    {
+      "asset": "furniture-nightstand-sage.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 151457,
+      "transparent_pixels": 110687,
+      "bbox": [
+        31,
+        31,
+        481,
+        481
+      ]
+    },
+    {
+      "asset": "furniture-ottoman-cream.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 115672,
+      "transparent_pixels": 146472,
+      "bbox": [
+        31,
+        63,
+        481,
+        449
+      ]
+    },
+    {
+      "asset": "furniture-pitcher-wildflowers.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 129031,
+      "transparent_pixels": 133113,
+      "bbox": [
+        36,
+        31,
+        476,
+        481
+      ]
+    },
+    {
+      "asset": "furniture-potting-bench.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 140136,
+      "transparent_pixels": 122008,
+      "bbox": [
+        31,
+        57,
+        481,
+        454
+      ]
+    },
+    {
+      "asset": "furniture-pouf-petal.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 101267,
+      "transparent_pixels": 160877,
+      "bbox": [
+        31,
+        81,
+        481,
+        430
+      ]
+    },
+    {
+      "asset": "furniture-reading-bench-bloom.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 99903,
+      "transparent_pixels": 162241,
+      "bbox": [
+        31,
+        92,
+        481,
+        420
+      ]
+    },
+    {
+      "asset": "furniture-reading-chair.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 136984,
+      "transparent_pixels": 125160,
+      "bbox": [
+        31,
+        56,
+        481,
+        456
+      ]
+    },
+    {
+      "asset": "furniture-rug-botanical.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 132007,
+      "transparent_pixels": 130137,
+      "bbox": [
+        31,
+        68,
+        481,
+        444
+      ]
+    },
+    {
+      "asset": "furniture-rug-jute.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 98273,
+      "transparent_pixels": 163871,
+      "bbox": [
+        31,
+        95,
+        481,
+        416
+      ]
+    },
+    {
+      "asset": "furniture-settee-moss.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 123432,
+      "transparent_pixels": 138712,
+      "bbox": [
+        31,
+        77,
+        481,
+        435
+      ]
+    },
+    {
+      "asset": "furniture-side-table-oak-distinct.png",
+      "size": [
+        512,
+        512
+      ],
+      "alpha_pixels": 141766,
+      "transparent_pixels": 120378,
+      "bbox": [
+        48,
+        31,
+        463,
+        481
+      ]
+    }
+  ],
+  "method": "24 individually isolated cells from new consistent three-quarter isometric render; native alpha preserved; centered 512x512 RGBA outputs",
+  "live_game_visual_tested": false
+}
