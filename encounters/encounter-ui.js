@@ -6,7 +6,7 @@
  const escape=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  api.getViewModel=function(){
   const p=api.pending&&api.pending();if(!p)return null;
-  return {id:p.event.id,title:p.event.title,text:p.event.text,art:p.event.art,companions:p.event.companions,rewards:api.rewardsFor(p.event)};
+  return {id:p.event.id,title:p.event.title,rarity:p.event.rarity||'common',text:p.event.text,art:p.event.art,companions:p.event.companions,rewards:api.rewardsFor(p.event)};
  };
  function mount(){
   if(document.getElementById('egEncounterOverlay'))return;
@@ -15,7 +15,7 @@
   #egEncounterOverlay{position:fixed;inset:0;z-index:2147483647!important;isolation:isolate;background:#111d19c9;display:none;align-items:center;justify-content:center;padding:18px}
   #egEncounterOverlay.open{display:flex}
   .eg-enc-card{width:min(540px,100%);max-height:95vh;overflow:auto;background:#fff8e9;border:3px solid #ba995c;border-radius:22px;box-shadow:0 22px 70px #08181099;padding:20px;text-align:center;color:#334c38}
-  .eg-enc-card h2{font:700 27px Georgia,serif;margin:8px 0}.eg-enc-card p{font:15px/1.6 Georgia,serif;margin:12px 0}
+  .eg-enc-rarity{display:inline-block;margin:8px 0 2px;padding:5px 12px;border-radius:20px;font:700 11px Arial;letter-spacing:1.5px;background:#e6e5d9;color:#51644e}\n  .eg-enc-rarity.rare{background:#dbe8f4;color:#305f83}\n  .eg-enc-rarity.legendary{background:#f6e2ad;color:#835522;border:1px solid #cfab55}\n  .eg-enc-card h2{font:700 27px Georgia,serif;margin:8px 0}.eg-enc-card p{font:15px/1.6 Georgia,serif;margin:12px 0}
   .eg-enc-art{width:100%;aspect-ratio:16/10;object-fit:contain;image-rendering:pixelated;background:#e9e6ce;border-radius:14px}
   .eg-enc-fallback{display:none;min-height:190px;align-items:center;justify-content:center;font-size:64px;background:#e9e6ce;border-radius:14px}
   .eg-enc-rewards{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:16px 0}
@@ -27,7 +27,7 @@
   `;
   document.head.appendChild(css);
   const el=document.createElement('div');el.id='egEncounterOverlay';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Companion encounter');
-  el.innerHTML='<div class="eg-enc-card"><div class="eg-enc-kicker">A GROVE ENCOUNTER</div><h2 id="egEncTitle"></h2><img id="egEncArt" class="eg-enc-art" alt="Encounter illustration"><div id="egEncFallback" class="eg-enc-fallback" aria-label="Artwork coming soon">🌿</div><p id="egEncParticipants"></p><p id="egEncStory"></p><div class="eg-enc-rewards" id="egEncRewards"></div><button type="button" class="eg-enc-claim" id="egEncClaim">Claim rewards</button></div>';
+  el.innerHTML='<div class="eg-enc-card"><div class="eg-enc-kicker">A GROVE ENCOUNTER</div><div id="egEncRarity" class="eg-enc-rarity">COMMON</div><h2 id="egEncTitle"></h2><img id="egEncArt" class="eg-enc-art" alt="Encounter illustration"><div id="egEncFallback" class="eg-enc-fallback" aria-label="Artwork coming soon">🌿</div><p id="egEncParticipants"></p><p id="egEncStory"></p><div class="eg-enc-rewards" id="egEncRewards"></div><button type="button" class="eg-enc-claim" id="egEncClaim">Claim rewards</button></div>';
   document.documentElement.appendChild(el); // Outside the app's stacking contexts and dimmed quest drawer.
   document.getElementById('egEncClaim').addEventListener('click',()=>{
    const button=document.getElementById('egEncClaim');button.disabled=true;
@@ -40,7 +40,7 @@
  }
  api.showPending=function(){
   mount();const v=api.getViewModel();if(!v)return false;
-  document.getElementById('egEncTitle').textContent=v.title;
+  document.getElementById('egEncTitle').textContent=v.title;\n  const rarity=document.getElementById('egEncRarity');rarity.className='eg-enc-rarity '+v.rarity;rarity.textContent=v.rarity==='legendary'?'✦ LEGENDARY ENCOUNTER ✦':v.rarity==='rare'?'✧ RARE ENCOUNTER ✧':'COMMON ENCOUNTER';
   document.getElementById('egEncParticipants').textContent=v.companions.map(id=>names[id]||id).join(' & ');
   document.getElementById('egEncStory').textContent=v.text;
   document.getElementById('egEncRewards').innerHTML=v.rewards.map(r=>'<span>'+escape(r.kind==='acorns'?'🌰 '+r.amount+' Acorns':'🎁 '+r.amount+' '+r.label)+'</span>').join('');
