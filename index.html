@@ -1626,7 +1626,7 @@ restoreTaskLibrary();
 function egNormalizeQuestCurrencyRewards(q,period){
  if(!q)return;
  const old=String(q.rewardName||'');
- const amount=old.match(/(\\d+)\\s*acorns?/i);
+ const amount=old.match(/(\d+)\s*acorns?/i);
  const acorns=amount?Number(amount[1]):period==='weekly'?Math.max(100,Math.round((Number(q.xp)||100)*1.5)):20;
  q.rewardName=acorns+' acorns';q.rewardIcon='🌰';
  if(period==='weekly')delete q.cosmetic;
