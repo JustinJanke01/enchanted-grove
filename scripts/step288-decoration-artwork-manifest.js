@@ -183,14 +183,32 @@
 };
  const files=Object.entries(folders).flatMap(([folder,names])=>names.map(name=>({name,path:'decorations/'+folder+'/'+name})));
  const byName={};files.forEach(file=>(byName[file.name]||(byName[file.name]=[])).push(file.path));
+ const folderForId=id=>{
+  if(/^market-/.test(id))return 'hearthstead-marketplace';
+  if(/^woods-/.test(id))return 'whispering-woods';
+  if(/^meadow-/.test(id))return 'moonpetal-meadow';
+  if(/^brook-/.test(id))return 'crystalbrook';
+  if(/^suncrest-/.test(id))return 'suncrest-gardens';
+  if(/^peaks-/.test(id))return 'frostfall-peaks';
+  if(/^blend-woods-meadow-/.test(id)||/^gem-wonder-/.test(id))return 'recipes';
+  if(/^blend-woods-brook-|^blend-meadow-brook-|^blend-brook-gardens-/.test(id))return id.startsWith('blend-brook-gardens-')?'suncrest-gardens':'crystalbrook';
+  if(/^blend-woods-peaks-|^blend-meadow-peaks-|^blend-brook-peaks-|^blend-peaks-gardens-/.test(id))return 'frostfall-peaks';
+  if(/^blend-woods-gardens-|^blend-meadow-gardens-/.test(id))return 'suncrest-gardens';
+  return null;
+ };
  const catalog=window.egDecorationMasterCatalog||[];
  const checked=catalog.filter(item=>item.asset).map(item=>{
-  const raw=String(item.asset).replace(/^assets\//,'').replace(/^\//,'');
+  const raw=String(item.asset).replace(/^assets\\//,'').replace(/^\\//,'');
   const exact=files.find(file=>file.path===raw);
-  const candidates=byName[raw.split('/').pop()]||[];
-  return {id:item.id,asset:item.asset,status:exact?'matched':candidates.length===1?'path-needs-normalizing':candidates.length>1?'ambiguous-filename':'file-not-found',actualPath:exact?.path||null,candidates};
+  const filename=raw.split('/').pop(),candidates=byName[filename]||[];
+  const expectedFolder=folderForId(item.id);
+  const expected=expectedFolder?files.find(file=>file.path==='decorations/'+expectedFolder+'/'+filename):null;
+  const resolved=exact||expected||(candidates.length===1?files.find(file=>file.path===candidates[0]):null);
+  const status=exact?'matched':expected?'path-needs-normalizing':candidates.length===1?'path-needs-normalizing':candidates.length>1?'ambiguous-filename':'file-not-found';
+  return {id:item.id,asset:item.asset,status,actualPath:resolved?.path||null,candidates,expectedPath:expected?.path||null};
  });
- const report={version:1,readOnly:true,totalFiles:files.length,filesByFolder:Object.fromEntries(Object.entries(folders).map(([k,v])=>[k,v.length])),catalogAssetsChecked:checked.length,matched:checked.filter(x=>x.status==='matched').length,pathNeedsNormalizing:checked.filter(x=>x.status==='path-needs-normalizing').length,ambiguous:checked.filter(x=>x.status==='ambiguous-filename').length,fileNotFound:checked.filter(x=>x.status==='file-not-found').length,unusedFiles:files.filter(file=>!checked.some(row=>row.actualPath===file.path)).map(file=>file.path),rows:checked};
+ const used=new Set(checked.map(row=>row.actualPath).filter(Boolean));
+ const report={version:2,readOnly:true,totalFiles:files.length,filesByFolder:Object.fromEntries(Object.entries(folders).map(([k,v])=>[k,v.length])),catalogAssetsChecked:checked.length,matched:checked.filter(x=>x.status==='matched').length,pathNeedsNormalizing:checked.filter(x=>x.status==='path-needs-normalizing').length,ambiguous:checked.filter(x=>x.status==='ambiguous-filename').length,fileNotFound:checked.filter(x=>x.status==='file-not-found').length,unusedFiles:files.filter(file=>!used.has(file.path)).map(file=>file.path),rows:checked};
  window.egDecorationArtworkManifest=files;
  window.egDecorationArtworkAudit=report;
  console.info('[Enchanted Grove] Read-only artwork manifest built.',{files:report.totalFiles,checked:report.catalogAssetsChecked,matched:report.matched,needsPath:report.pathNeedsNormalizing,ambiguous:report.ambiguous,missing:report.fileNotFound});
