@@ -1,22 +1,45 @@
-/* Decorate rotation: clockwise quarter turns, persisted with existing spatial item save. */
+/* Decorate rotation slider: free 0–360 degree rotation, saved with spatial items. */
 (function(){
 'use strict';
 const selected=()=>typeof spatialState!=='undefined'?spatialState.items.find(o=>o.uid===spatialState.selected):null;
-const applyRotation=(root)=>{
+const normalize=value=>((Number(value)||0)%360+360)%360;
+const applyRotation=root=>{
  if(!root||typeof spatialState==='undefined')return;
  root.querySelectorAll('.spatial-object').forEach((node,index)=>{
   const item=node.dataset.uid?spatialState.items.find(o=>o.uid===node.dataset.uid):spatialState.items[index];
   const img=node.querySelector('img');
   if(!item||!img)return;
-  const angle=((Number(item.rotation)||0)%360+360)%360;
-  img.style.transform=(item.flip?'scaleX(-1) ':'')+'rotate('+angle+'deg)';
+  img.style.transform=(item.flip?'scaleX(-1) ':'')+'rotate('+normalize(item.rotation)+'deg)';
   img.style.transformOrigin='center center';
  });
 };
+const slider=document.createElement('div');
+slider.id='egDecorateRotationControl';
+slider.className='eg-decorate-rotation';
+slider.innerHTML='<label for="egDecorateRotationSlider">Rotation <output id="egDecorateRotationValue">0°</output></label><input type="range" id="egDecorateRotationSlider" min="0" max="360" step="1" value="0" aria-label="Rotate selected furniture"><small>Drag to rotate the selected furnishing.</small>';
+const panel=document.querySelector('#spatialDecor .spatial-size-readout')?.parentElement||document.querySelector('#spatialDecor .spatial-actions')?.parentElement;
+if(panel)panel.appendChild(slider);
+const input=slider.querySelector('input');
+const output=slider.querySelector('output');
+function sync(){
+ const item=selected();
+ input.disabled=!item;
+ input.value=item?normalize(item.rotation):0;
+ output.textContent=item?Math.round(normalize(item.rotation))+'°':'Select item';
+}
+input.addEventListener('input',()=>{
+ const item=selected();if(!item)return;
+ item.rotation=Number(input.value)%360;
+ output.textContent=item.rotation+'°';
+ applyRotation(document.getElementById('spatialObjects'));
+ applyRotation(document.getElementById('roomSpatialObjects'));
+});
+input.addEventListener('change',()=>{if(typeof saveSpatialSilently==='function')saveSpatialSilently();});
 const originalRender=window.renderSpatial;
 if(typeof originalRender==='function')window.renderSpatial=function(){
  const result=originalRender.apply(this,arguments);
  applyRotation(document.getElementById('spatialObjects'));
+ sync();
  return result;
 };
 const originalHome=window.renderHomeSpatial;
@@ -25,21 +48,10 @@ if(typeof originalHome==='function')window.renderHomeSpatial=function(){
  applyRotation(document.getElementById('roomSpatialObjects'));
  return result;
 };
-window.rotateDecorateItem=function(){
- const item=selected();
- if(!item){if(typeof showToast==='function')showToast('Select a furnishing first.');return;}
- item.rotation=((Number(item.rotation)||0)+90)%360;
- if(typeof renderSpatial==='function')renderSpatial();
- if(typeof renderHomeSpatial==='function')renderHomeSpatial();
- if(typeof saveSpatialSilently==='function')saveSpatialSilently();
-};
-const panel=document.querySelector('#spatialDecor .spatial-actions');
-if(panel&&!document.getElementById('egDecorateRotateButton')){
- const btn=document.createElement('button');
- btn.type='button';btn.id='egDecorateRotateButton';
- btn.textContent='⟳ Rotate 90°';
- btn.setAttribute('aria-label','Rotate selected furnishing 90 degrees clockwise');
- btn.addEventListener('click',window.rotateDecorateItem);
- panel.insertBefore(btn,panel.firstChild);
-}
+const oldButton=document.getElementById('egDecorateRotateButton');
+if(oldButton)oldButton.remove();
+const style=document.createElement('style');
+style.textContent='.eg-decorate-rotation{padding:9px 0;display:grid;gap:5px}.eg-decorate-rotation label{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:12px}.eg-decorate-rotation input{width:100%;accent-color:#65834d;cursor:pointer}.eg-decorate-rotation small{font-size:10px;color:#6b6658}';
+document.head.appendChild(style);
+sync();
 })();
