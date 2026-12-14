@@ -1,0 +1,59 @@
+/* Step 308 — place each unlocked companion once in the cottage Decorate editor.
+   Uses existing pixel character assets and a gentle idle motion; no roster changes. */
+(function(){
+ 'use strict';
+ const companions=[
+  ['pip','Pip'],['fern','Fern'],['clover','Clover'],
+  ['brook','Brook'],['tansy','Tansy'],['marigold','Marigold']
+ ];
+ const prefix='eg-companion-';
+ const known=id=>id==='pip'||(typeof egCreatureKnown==='function'
+   ? !!egCreatureKnown(id)
+   : !!(typeof egWorld!=='undefined'&&egWorld?.creatures?.[id]?.welcomed));
+ const placed=id=>typeof spatialState!=='undefined'&&spatialState.items.some(o=>o.id===prefix+id);
+ function register(){
+  if(typeof spatialDefs==='undefined')return;
+  companions.forEach(([id,name])=>{
+   spatialDefs[prefix+id]={name,asset:'characters/pixel-'+id+'.png',
+    type:'companion',w:1.5,h:1.7,x:50,y:65};
+  });
+  if(typeof spatialCategoryGroups!=='undefined'&&!spatialCategoryGroups.some(g=>g.id==='companions'))
+   spatialCategoryGroups.push({id:'companions',label:'Companions',types:['companion']});
+ }
+ window.egPlaceCottageCompanion=function(id){
+  if(!companions.some(c=>c[0]===id)||!known(id)){showToast('Meet this companion first.');return;}
+  if(placed(id)){showToast('This companion is already in your cottage. Move or remove them to place them again.');return;}
+  if(typeof spatialState==='undefined')return;
+  const uid='companion-'+id+'-'+Date.now();
+  spatialState.items.push({uid,id:prefix+id,x:50,y:66,scale:1.25,flip:false,rotation:0});
+  spatialState.selected=uid;
+  if(typeof saveSpatialSilently==='function')saveSpatialSilently();
+  if(typeof renderSpatial==='function')renderSpatial();
+ };
+ register();
+ const previousRender=window.renderSpatial;
+ if(typeof previousRender==='function')window.renderSpatial=function(){
+  register();
+  const result=previousRender.apply(this,arguments);
+  if(typeof spatialActiveCategory==='undefined'||spatialActiveCategory!=='companions')return result;
+  const cat=document.getElementById('spatialCatalog');
+  if(cat){
+   const available=companions.filter(([id])=>known(id));
+   cat.innerHTML=available.length?available.map(([id,name])=>
+    '<button type="button" '+(placed(id)?'disabled title="Already placed"':'onclick="egPlaceCottageCompanion(\''+id+'\')"')+
+    '>＋ '+name+(placed(id)?' <small>Already in cottage</small>':' <small>Place animated companion</small>')+'</button>').join('')
+    :'<p>Meet companions in the regions to invite them into your cottage.</p>';
+  }
+  return result;
+ };
+ const style=document.createElement('style');
+ style.id='eg-cottage-companion-idle';
+ style.textContent=`
+ .spatial-object[data-type="companion"] img{image-rendering:pixelated!important;animation:egCottageCompanionIdle 2.8s ease-in-out infinite;transform-origin:center bottom}
+ .spatial-object[data-type="companion"]{background:transparent!important;box-shadow:none!important}
+ #spatialCatalog button:disabled{opacity:.5;cursor:default}
+ @keyframes egCottageCompanionIdle{0%,100%{translate:0 0}50%{translate:0 -4px}}
+ @media(prefers-reduced-motion:reduce){.spatial-object[data-type="companion"] img{animation:none}}
+ `;
+ document.head.appendChild(style);
+})();
