@@ -874,6 +874,17 @@ try{const saved=JSON.parse(localStorage.getItem('enchantedGroveQuestStateV5')||'
 function saveQuestState(){try{localStorage.setItem('enchantedGroveQuestStateV5',JSON.stringify(questState))}catch(e){}}
 function localDayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function dailyQuestSet(){const pool=[...questPool];const key=localDayKey();let seed=0;for(const c of key)seed=(seed*31+c.charCodeAt(0))>>>0;for(let i=pool.length-1;i>0;i--){seed=(seed*1664525+1013904223)>>>0;const j=seed%(i+1);[pool[i],pool[j]]=[pool[j],pool[i]]}return pool.slice(0,10).map((q,i)=>({...q,id:'d'+key+'-'+i}))}
+function refreshDailyQuests(){
+ if(!confirm('Refresh all daily quests? This resets today\'s daily completion checkmarks and restores the full daily quest list. XP and Acorns already earned will stay.'))return;
+ questState.dailyDate=localDayKey();
+ questState.active=dailyQuestSet();
+ questState.active.forEach(q=>{if(typeof egNormalizeQuestCurrencyRewards==='function')egNormalizeQuestCurrencyRewards(q,'daily')});
+ questState.completed.daily=[];
+ questState.dailyVersion=2;
+ saveQuestState();
+ renderQuests();
+ showToast('Daily quests refreshed! 🌿');
+}
 function ensureDailyQuests(){const today=localDayKey();if(questState.dailyDate!==today){questState.dailyDate=today;questState.active=dailyQuestSet();questState.completed.daily=[];questState.dailyVersion=2;saveQuestState()}else if(questState.dailyVersion!==2){questState.active=dailyQuestSet().slice(Math.min(10,questState.completed.daily.length));questState.dailyVersion=2;saveQuestState()}else if(!questState.active.length&&!questState.completed.daily.length){questState.active=dailyQuestSet();saveQuestState()}}
 ensureDailyQuests();
 const bonusQuestPool=[
@@ -887,7 +898,7 @@ function questCard(q,completed=false,period='daily'){
  return `<article class="quest-card ${completed?'completed-card':''}"><div class="quest-art">${q.icon}</div><div><div class="quest-topline"><span class="friend-portrait">${q.portrait}</span><div><h3>${q.title}</h3><div class="quest-meta">Requested by ${q.friend}</div></div></div><p>${q.desc}</p>${q.goal?`<div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><div class="quest-meta">${progress} of ${goal} steps complete</div>`:''}<div class="reward-line"><span class="reward-icon">${q.rewardIcon}</span><span>Reward: <b>${q.rewardName}</b> · ✨ ${q.xp} XP</span></div>${completed?'<div class="completed-stamp">✓ QUEST COMPLETE</div>':q.goal?`<div class="quest-actions"><button class="progress-btn" onclick="addQuestProgress('${q.id}','${period}')">＋ Log progress</button>${progress>=goal?`<button class="complete-btn" onclick="completeLongQuest('${q.id}','${period}')">Claim reward</button>`:''}</div>`:period==='daily'?`<div class="quest-actions"><button class="complete-btn" onclick="completeDailyQuest('${q.id}')">✓ Complete quest</button></div>`:''}</div></article>`;
 }
 function renderQuests(){const el=document.getElementById('questList');let html='';if(activeTab==='daily'){
- html+=`<div class="quest-section-title"><span>Today’s quests</span><span class="quest-count">${questState.completed.daily.length} / 10 complete</span></div>`;
+ html+=`<div class="quest-section-title"><span>Today’s quests</span><span style="display:flex;align-items:center;gap:8px"><button type="button" onclick="refreshDailyQuests()" title="Reset today’s daily quests" style="padding:5px 9px;border:1px solid #b6c6a1;border-radius:10px;background:#f8f3df;color:#496b45;font:700 11px Arial;cursor:pointer">↻ Refresh</button><span class="quest-count">${questState.completed.daily.length} / 10 complete</span></span></div>`;
  html+=questState.active.map(q=>questCard(q,false,'daily')).join('');html+='<div class="quest-section-title"><span>Completed today</span><span class="quest-count">'+questState.completed.daily.length+' / 10</span></div>';
  html+=questState.completed.daily.length?questState.completed.daily.slice().reverse().map(q=>questCard(q,true,'daily')).join(''):'<div class="empty-note">Your completed quests will gather here. Every little effort counts. 🌿</div>';
  }else if(activeTab==='bonus'){
