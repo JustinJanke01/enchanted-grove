@@ -53,6 +53,15 @@
  const scene=document.createElement('section');scene.className='eg-carnival-overlay';scene.id='egCarnivalScene';scene.setAttribute('aria-label','Enchanted Grove Carnival');
  scene.innerHTML='<div class="eg-carnival-card"><header class="eg-carnival-header"><div><small>THE ENCHANTED GROVE</small><h2>🎠 The Moonlit Carnival</h2></div><button type="button" onclick="egCloseCarnival()">← Back to Ruins</button></header><div class="eg-carnival-landscape" role="img" aria-label="A magical twilight carnival with a glowing Ferris wheel, striped tents, stars, and lantern light"><div class="eg-carnival-moon"></div><div class="eg-carnival-wheel"><i>✦</i></div><div class="eg-carnival-wheel-stand"></div><div class="eg-carnival-tent main"></div><div class="eg-carnival-tent small"></div><div class="eg-carnival-path"></div><div class="eg-carnival-sign">Moonlit Carnival</div></div><div class="eg-carnival-copy">The lanterns are lit, the tents are waiting, and a little magic hangs in the evening air.<br><strong>More wonders are coming soon.</strong></div></div>';
  document.body.appendChild(scene);
+ // When the artwork is uploaded, replace the CSS placeholder with the actual scene.
+ const sceneArt=new Image();
+ sceneArt.onload=()=>{
+  const landscape=scene.querySelector('.eg-carnival-landscape');
+  if(!landscape)return;
+  landscape.style.background='url("assets/world-and-regions/moonlit-carnival/moonlit-carnival.png") center / cover no-repeat';
+  landscape.querySelectorAll(':scope > div').forEach(el=>el.remove());
+ };
+ sceneArt.src='assets/world-and-regions/moonlit-carnival/moonlit-carnival.png';
  window.egOpenCarnivalRuins=()=>gateway.classList.add('open');
  window.egCloseCarnivalRuins=()=>gateway.classList.remove('open');
  window.egOpenCarnival=()=>{gateway.classList.remove('open');scene.classList.add('open')};
