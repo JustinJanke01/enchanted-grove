@@ -1280,6 +1280,7 @@ function placeItem(id){const ix=groveItems.stored.indexOf(id);if(ix<0)return;gro
 function storeItem(id){const ix=groveItems.placed.indexOf(id);if(ix<0)return;groveItems.placed.splice(ix,1);groveItems.stored.push(id);saveItems();renderWorkshop('decorate');showToast('Decoration safely stored.')}
 function renderWorkshop(tab){const el=document.getElementById('workshopContent');if(!el)return;let html='';
  if(tab==='market'){
+  if(typeof window.egRenderMarketplaceV1==='function'){el.innerHTML=window.egRenderMarketplaceV1();return;}
   const shop=artisanShops.find(x=>x.id===activeArtisanShop)||artisanShops[0];
   const unlocked=artisanShopUnlocked(shop);
   const region=shop.region?regions.find(x=>x.id===shop.region):null;
@@ -8420,3 +8421,4 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
 <script src="scripts/step290-canonical-decoration-model.js"></script>
 <script src="scripts/step291-canonical-decoration-validation.js"></script>
 <script src="scripts/step292-canonical-marketplace-projection.js"></script>
+<script src="scripts/step293-marketplace-display-v1.js"></script>
