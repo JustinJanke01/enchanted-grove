@@ -18,7 +18,7 @@
    const ok=typeof artisanShopUnlocked==='function'?artisanShopUnlocked(x):true;
    const active=x.id===shop.id;
    const sub=x.id==='emporium'?'Keepsakes & curiosities':x.region?(ok?'Open for visitors':'Unlock at Keeper Level '+((regions||[]).find(r=>r.id===x.region)?.unlockLevel||'?')):'All furnishings';
-   return '<button class="eg-market-shop-tab '+(active?'active':'')+'" '+(!ok?'disabled':'')+' onclick="selectArtisanShop(\''+esc(x.id)+'\')"><span>'+esc(x.icon||'🪴')+'</span><b>'+esc(x.name)+'</b><small>'+esc(sub)+'</small></button>';
+   return '<button class="eg-market-shop-tab '+(active?'active':'')+'" '+(!ok?'disabled':'')+' onclick="openMarketplaceShop(\''+esc(x.id)+'\')"><span>'+esc(x.icon||'🪴')+'</span><b>'+esc(x.name)+'</b><small>'+esc(sub)+'</small></button>';
   }).join('')+'</nav>';
   if(shop.id==='emporium'){
    html+=typeof renderCuriosityEmporium==='function'?renderCuriosityEmporium():'<div class="empty-note">Curiosities will appear here.</div>';
