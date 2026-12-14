@@ -542,7 +542,7 @@ button{font:inherit;cursor:pointer;border:0}
 <header class="topbar">
  <div class="brand">The Enchanted Grove<small>HEARTHSTEAD</small></div>
  <button class="player" onclick="openProgress()" style="background:transparent;color:inherit;text-align:left;border:0"><div class="avatar">🦔</div><div class="keeper-meta"><b>Keeper of the Grove</b><small id="levelLabel">Level 1 · New Keeper</small><span class="keeper-xp-track"><i id="topXpFill"></i></span></div></button>
- <div class="resources"><div class="resource" id="acornCount">🌰 120</div><div class="resource" id="essenceCount">💎 8</div><div class="resource" id="bondTokenCount">🌸 0</div></div>
+ <div class="resources"><div class="resource" id="acornCount">🌰 120</div><div class="resource" id="bondTokenCount">🌸 0</div></div>
  <div class="top-actions"><button class="round" aria-label="Messages" onclick="showToast('Your mailbox is quiet for now.')">✉</button><button class="round" aria-label="Open Grove calendar" onclick="openGroveCalendar()">▦</button><button class="round" aria-label="Settings and saves" onclick="openSettings()">⚙</button></div>
 </header>
 <main class="viewport" id="viewport">
@@ -586,7 +586,7 @@ button{font:inherit;cursor:pointer;border:0}
  <div class="creature-section"><h3>Scout’s Calling</h3><p><b>Profession:</b> Forest Scout</p><p><b>Skill:</b> Woodland Wayfinding · Level 1</p><p>Pip notices hidden paths, lost keepsakes, and signs of life returning to quiet places.</p><div class="creature-actions"><button class="expedition-btn" onclick="scoutExpedition()">🧭 Read Pip’s scout report</button></div><div class="dialogue" id="scoutReport">Pip is keeping an eye on the woodland paths. His first report will appear here.</div></div>
  <div class="creature-note">More companions will join as you restore the regions. Each will bring a distinct personality, bond, and useful talent. You never need to complete extra chores to keep a creature happy.</div>
  </aside>
- <aside class="creature-drawer" id="progressDrawer" style="z-index:14"><div class="drawer-head"><div><div class="eyebrow">YOUR GROWING LEGEND</div><h2>Keeper’s Journal</h2></div><button class="close" onclick="closePanels()">✕</button></div><p class="intro">Every completed quest adds to your experience and helps Hearthstead flourish. Progress is saved on this device.</p><div class="creature-section"><h3 id="profileLevel">Level 1 · New Keeper</h3><div class="affection-line"><span>Experience</span><b id="xpLabel">0 / 100 XP</b></div><div class="affection-track"><div class="affection-fill" id="xpFill" style="width:0%;background:linear-gradient(90deg,#7b9a5a,#d6ad64)"></div></div><p id="levelNextText">100 XP to your next level.</p></div><div class="creature-section"><h3>Satchel</h3><p id="satchelSummary">🌰 120 acorns · 💎 8 essence · 🌸 0 bond tokens</p><p>Acorns are everyday currency. Essence is a rarer magical material for restoration. Bond tokens celebrate friendships and special milestones.</p></div><div class="creature-section"><h3>Milestones</h3><p id="milestoneSummary">Your first steps in Hearthstead are just beginning.</p></div></aside>
+ <aside class="creature-drawer" id="progressDrawer" style="z-index:14"><div class="drawer-head"><div><div class="eyebrow">YOUR GROWING LEGEND</div><h2>Keeper’s Journal</h2></div><button class="close" onclick="closePanels()">✕</button></div><p class="intro">Every completed quest adds to your experience and helps Hearthstead flourish. Progress is saved on this device.</p><div class="creature-section"><h3 id="profileLevel">Level 1 · New Keeper</h3><div class="affection-line"><span>Experience</span><b id="xpLabel">0 / 100 XP</b></div><div class="affection-track"><div class="affection-fill" id="xpFill" style="width:0%;background:linear-gradient(90deg,#7b9a5a,#d6ad64)"></div></div><p id="levelNextText">100 XP to your next level.</p></div><div class="creature-section"><h3>Satchel</h3><p id="satchelSummary">🌰 120 acorns · 🌸 0 bond tokens</p><p>Acorns are everyday currency. Bond tokens celebrate friendships and special milestones.</p></div><div class="creature-section"><h3>Milestones</h3><p id="milestoneSummary">Your first steps in Hearthstead are just beginning.</p></div></aside>
 
  <aside class="creature-drawer" id="marketplaceDrawer" style="z-index:16" aria-label="Hearthstead Marketplace"><div class="drawer-head"><div><div class="eyebrow">HEARTHSTEAD VILLAGE</div><h2>Marketplace</h2></div><button class="close" onclick="closeHearthsteadMarket()">✕</button></div><p class="intro">Browse the village shops and find something lovely for your cottage.</p><div id="marketplaceContent"></div></aside>
  <aside class="creature-drawer" id="workshopDrawer" style="z-index:15"><div class="drawer-head"><div><div class="eyebrow">MAKE HEARTHSTEAD YOURS</div><h2 id="workshopTitle">Crafting & Decor</h2></div><button class="close" onclick="closePanels()">✕</button></div>
@@ -762,7 +762,7 @@ button{font:inherit;cursor:pointer;border:0}
  <div class="spatial-workspace"><div class="spatial-stage" id="spatialStage"><img src="assets/buildings-and-interiors/hearthroom-architecture.png" alt="Isometric Hearthroom" class="spatial-room-art"><div id="spatialObjects" class="spatial-objects"></div></div>
  <aside class="spatial-tools"><div class="spatial-section"><b>Furniture collection</b><p>Choose a piece, then drag it into place. Select it to resize, turn, or remove it.</p><div id="spatialCategoryTabs" class="spatial-category-tabs" aria-label="Furniture categories"></div><div id="spatialCatalog" class="spatial-catalog"></div></div><div class="spatial-section" id="spatialSelectedPanel"><b>Selected item</b><p id="spatialSelectedName">Select a furnishing in the room.</p><div class="spatial-size-readout" id="spatialSizeReadout">Choose an item to adjust its size.</div><div class="spatial-actions"><button type="button" onclick="flipSpatialItem()" aria-label="Flip selected item">↶ Flip</button><button type="button" class="spatial-remove" onclick="removeSpatialItem()">✕ Remove item</button></div><label class="spatial-zoom-label" for="spatialZoom">Size <output id="spatialZoomValue">100%</output></label><input id="spatialZoom" class="spatial-zoom" type="range" min="50" max="200" step="5" value="100" oninput="setSpatialZoom(this.value)"><small id="spatialFootprint"></small></div><div class="spatial-actions"><button onclick="resetSpatialLayout()">Reset arrangement</button><button class="spatial-save" onclick="saveSpatialLayout()">Save arrangement</button><button onclick="finishSpatialDesign()">Done · View room</button></div><small class="spatial-note">Your furniture stays in the room when you finish. Reopen design mode any time to make changes.</small></aside></div>
  </section>
-<section class="expansion-panel" id="expansionPanel" aria-label="Cottage expansion"><div class="expansion-card"><small style="font:700 10px Arial;letter-spacing:1.5px;color:#87916a">A NEW CHAPTER AT HOME</small><h3 id="expansionTitle">Make room for more memories</h3><p id="expansionDescription">Your cottage can grow one room at a time. The first addition is a cozy kitchen, with its own furnishing spots and room to gather.</p><div class="expansion-cost"><span>🌰 180 acorns</span><span>💎 6 essence</span></div><p id="expansionStatus">A one-time cottage improvement. Once built, the room is yours permanently.</p>
+<section class="expansion-panel" id="expansionPanel" aria-label="Cottage expansion"><div class="expansion-card"><small style="font:700 10px Arial;letter-spacing:1.5px;color:#87916a">A NEW CHAPTER AT HOME</small><h3 id="expansionTitle">Make room for more memories</h3><p id="expansionDescription">Your cottage can grow one room at a time. The first addition is a cozy kitchen, with its own furnishing spots and room to gather.</p><div class="expansion-cost"><span>🌰 180 acorns</span></div><p id="expansionStatus">A one-time cottage improvement. Once built, the room is yours permanently.</p>
 <div class="expansion-roadmap">
  <h4>Future Cottage Chapters</h4>
  <p>These rooms are already tied to your monthly restoration projects. We can build their room scenes and decorating layouts in stages.</p>
@@ -802,7 +802,7 @@ function cottageExpanded(){return !!groveItems.homeExpansion?.kitchen}
 let activeHomeRoom='hearth';
 function switchHomeRoom(room){if(room==='kitchen'&&!cottageExpanded()){openExpansionPanel();return}activeHomeRoom=room;closeRoomPicker();const kitchen=room==='kitchen';document.getElementById('homeRoomTitle').textContent=kitchen?'The Cottage Kitchen':'The Hearthroom';document.getElementById('homeRoomSubtitle').textContent=kitchen?'Hearthstead Cottage · First Floor':'Hearthstead Cottage · First Floor';const art=document.querySelector('.room-canvas .home-interior-art');art.src=kitchen?'assets/buildings-and-interiors/cottage-kitchen.png':'assets/buildings-and-interiors/hearthroom-architecture.png';art.alt=kitchen?'An unfurnished cottage kitchen shell with timber beams, a broad window, stone accents, and open wooden floors':'The Hearthroom architectural foundation with timber beams, stone fireplace, arched door, window, and wooden floor';document.getElementById('roomCaption').textContent=kitchen?'A fresh, mostly empty room ready for your kitchen furniture, lighting, storage, and little finishing touches.':'Choose furnishings to make this cottage feel like yours; each piece is styled into its own little nook.';renderHomeRoomTabs();renderRoomSlots();renderCloverHabitat()}
 function renderHomeRoomTabs(){const el=document.getElementById('homeRoomTabs');if(!el)return;el.innerHTML=`<button class="room-tab ${activeHomeRoom==='hearth'?'active':''}" onclick="switchHomeRoom('hearth')">Hearthroom</button>`+(cottageExpanded()?`<button class="room-tab ${activeHomeRoom==='kitchen'?'active':''}" onclick="switchHomeRoom('kitchen')">Kitchen</button>`:`<button class="room-tab locked" onclick="openExpansionPanel()">🔒 Kitchen</button>`)}
-function openExpansionPanel(){const panel=document.getElementById('expansionPanel');const done=cottageExpanded();document.getElementById('expansionTitle').textContent=done?'Your cottage is growing beautifully':'Make room for more memories';document.getElementById('expansionDescription').textContent=done?'The kitchen is now part of your cottage. More rooms and an upper floor can be added in future expansions.':'Add a cozy kitchen to your cottage, complete with its own furnishing spots and a place to gather.';document.getElementById('expansionStatus').textContent=done?'Kitchen expansion complete · No further cost to enter.':'Earn this room by completing the monthly Kitchen Made New restoration project. No acorns or essence required.';const btn=document.getElementById('expansionBuyButton');btn.textContent=done?'Visit the Kitchen':'Build the Kitchen';btn.disabled=!done&&!groveItems.homeExpansion?.kitchen;btn.style.opacity=btn.disabled?'.55':'1';btn.onclick=done?()=>{closeExpansionPanel();switchHomeRoom('kitchen')}:()=>showToast('Complete the monthly Kitchen Made New project to earn this expansion.');panel.classList.add('open')}
+function openExpansionPanel(){const panel=document.getElementById('expansionPanel');const done=cottageExpanded();document.getElementById('expansionTitle').textContent=done?'Your cottage is growing beautifully':'Make room for more memories';document.getElementById('expansionDescription').textContent=done?'The kitchen is now part of your cottage. More rooms and an upper floor can be added in future expansions.':'Add a cozy kitchen to your cottage, complete with its own furnishing spots and a place to gather.';document.getElementById('expansionStatus').textContent=done?'Kitchen expansion complete · No further cost to enter.':'Earn this room by completing the monthly Kitchen Made New restoration project. No currency required.';const btn=document.getElementById('expansionBuyButton');btn.textContent=done?'Visit the Kitchen':'Build the Kitchen';btn.disabled=!done&&!groveItems.homeExpansion?.kitchen;btn.style.opacity=btn.disabled?'.55':'1';btn.onclick=done?()=>{closeExpansionPanel();switchHomeRoom('kitchen')}:()=>showToast('Complete the monthly Kitchen Made New project to earn this expansion.');panel.classList.add('open')}
 function closeExpansionPanel(){document.getElementById('expansionPanel').classList.remove('open')}
 function buyKitchenExpansion(){if(cottageExpanded()){closeExpansionPanel();switchHomeRoom('kitchen');return}if(!groveItems.homeExpansion?.kitchen){showToast('Complete the monthly Kitchen Made New project to earn this expansion.');return}groveItems.homeExpansion={...(groveItems.homeExpansion||{}),kitchen:true};if(!groveItems.roomSlotsByRoom)groveItems.roomSlotsByRoom={};saveItems();saveKeeper();renderKeeper();closeExpansionPanel();renderHomeRoomTabs();showToast('The Cottage Kitchen is ready! A new room has been added.');switchHomeRoom('kitchen')}
 function openLocation(title,desc,icon,action){activeLocation={title,desc,icon,action};document.getElementById('locationTitle').textContent=icon+' '+title;document.getElementById('locationDesc').textContent=desc;document.getElementById('locationAction').textContent=action;document.getElementById('locationPanel').classList.add('open');document.getElementById('backdrop').classList.add('open')}
@@ -830,13 +830,13 @@ function closePanels(){document.getElementById('locationPanel').classList.remove
 document.addEventListener('keydown',event=>{if(event.key==='Escape'){closePanels();document.getElementById('calendarDrawer')?.classList.remove('open')}});
 const questPool=[
  {id:'daily-dishwasher',icon:'🍽️',title:'Dishwasher Duty',desc:'Unload clean dishes, then load and run a new cycle if needed.',friend:'Pip',portrait:'🦔',rewardIcon:'🌰',rewardName:'25 acorns',xp:20},
- {id:'daily-counters',icon:'🧽',title:'Clear the Kitchen Counters',desc:'Clear and wipe the kitchen counters and island.',friend:'Fern',portrait:'🐿️',rewardIcon:'💎',rewardName:'1 essence',xp:20},
+ {id:'daily-counters',icon:'🧽',title:'Clear the Kitchen Counters',desc:'Clear and wipe the kitchen counters and island.',friend:'Fern',portrait:'🐿️',rewardIcon:'🌰',rewardName:'10 acorns',xp:20},
  {id:'daily-table',icon:'🥣',title:'Reset the Gathering Table',desc:'Wipe the dining table and make it ready for the next meal.',friend:'Clover',portrait:'🐰',rewardIcon:'🌰',rewardName:'20 acorns',xp:20},
  {id:'daily-highchair',icon:'🪑',title:'Little Seat, Fresh Start',desc:'Wipe down the high chair or another frequently used family spot.',friend:'Fern',portrait:'🐿️',rewardIcon:'🌼',rewardName:'Meadow Bloom',xp:20},
  {id:'daily-trash',icon:'♻️',title:'Take Out the Rubbish',desc:'Empty household trash and recycling as needed.',friend:'Brook',portrait:'🦦',rewardIcon:'🌰',rewardName:'20 acorns',xp:20},
  {id:'daily-laundry',icon:'🧺',title:'Move One Load of Laundry',desc:'Wash, dry, fold, or put away one load. Any one stage counts.',friend:'Pip',portrait:'🦔',rewardIcon:'🌰',rewardName:'30 acorns',xp:25},
  {id:'daily-toys',icon:'🧸',title:'Gather the Little Things',desc:'Return toys, books, and everyday clutter to their homes.',friend:'Clover',portrait:'🐰',rewardIcon:'🌰',rewardName:'20 acorns',xp:20},
- {id:'daily-floor',icon:'🧹',title:'Clear a Path',desc:'Sweep or vacuum one well-used area or high-traffic path.',friend:'Brook',portrait:'🦦',rewardIcon:'💎',rewardName:'1 essence',xp:25},
+ {id:'daily-floor',icon:'🧹',title:'Clear a Path',desc:'Sweep or vacuum one well-used area or high-traffic path.',friend:'Brook',portrait:'🦦',rewardIcon:'🌰',rewardName:'10 acorns',xp:25},
  {id:'daily-bathroom',icon:'🫧',title:'Freshen the Bathroom',desc:'Give a bathroom sink, counter, or toilet a quick reset.',friend:'Fern',portrait:'🐿️',rewardIcon:'🌰',rewardName:'20 acorns',xp:20},
  {id:'daily-creature',icon:'🐾',title:'Creature Corner',desc:'Refresh the litter box or tidy a pet area.',friend:'Pip',portrait:'🦔',rewardIcon:'🌱',rewardName:'Wildflower Seeds',xp:20}
 ];
@@ -878,7 +878,7 @@ function ensureDailyQuests(){const today=localDayKey();if(questState.dailyDate!=
 ensureDailyQuests();
 const bonusQuestPool=[
  {id:'b-kitchen',icon:'🍋',title:'Pip’s Little Kitchen Favor',desc:'Give one small kitchen surface or appliance a quick refresh.',friend:'Pip',portrait:'🦔',rewardIcon:'🌰',rewardName:'20 acorns',xp:20},
- {id:'b-books',icon:'📚',title:'A Shelf for Stories',desc:'Straighten a small shelf, book basket, or reading nook.',friend:'Fern',portrait:'🐿️',rewardIcon:'💎',rewardName:'1 essence',xp:25},
+ {id:'b-books',icon:'📚',title:'A Shelf for Stories',desc:'Straighten a small shelf, book basket, or reading nook.',friend:'Fern',portrait:'🐿️',rewardIcon:'🌰',rewardName:'10 acorns',xp:25},
  {id:'b-flowers',icon:'🌼',title:'A Little Patch of Sunshine',desc:'Tend a plant, water flowers, or brighten a small corner.',friend:'Clover',portrait:'🐰',rewardIcon:'🌰',rewardName:'25 acorns',xp:25}
 ];
 function selectQuestTab(tab){activeTab=tab;document.querySelectorAll('.quest-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));renderQuests()}
@@ -920,19 +920,19 @@ function completeBonusQuest(id){const q=bonusQuestPool.find(x=>x.id===id);if(!q|
 
 
 let pipVisitChance=0;
-try{pipVisitChance=Math.max(0,Math.min(100,Number(localStorage.getItem('eg_pip_visit_chance')||0)))}catch(e){}
+try{localStorage.removeItem('eg_pip_visit_chance')}catch(e){}
 const pipVisitMoments=[
  {title:'A very important discovery',line:'“Keeper! Keeper! I found a tiny trail of golden seeds. I followed it all the way here, and I think they wanted to find you.”',gesture:'peek',reward:'acorns',amount:8,gift:'Pip found 8 acorns and insists you keep them.'},
  {title:'A scout’s little delivery',line:'“I was practicing my best forest-scout hop and—oh! I nearly forgot. I brought you something. You have been doing such good work.”',gesture:'hop',reward:'acorns',amount:12,gift:'Pip tucked 12 acorns into your pouch.'},
  {title:'You made the Grove brighter',line:'“I noticed the birds singing again while you were busy. They only do that when the Grove feels cared for. I thought you should know.”',gesture:'proud',reward:'bond',amount:3,gift:'Your friendship with Pip grew by 3 affection.'},
- {title:'A tiny bit of forest magic',line:'“Look what I found under an old fern! It shimmered when I picked it up. I think it belongs with a Keeper.”',gesture:'wiggle',reward:'essence',amount:1,gift:'Pip brought you 1 essence from the woodland paths.'},
+ {title:'A tiny bit of forest magic',line:'“Look what I found under an old fern! It shimmered when I picked it up. I think it belongs with a Keeper.”',gesture:'wiggle',reward:'acorns',amount:10,gift:'Pip brought you 10 acorns from the woodland paths.'},
  {title:'A moment to catch your breath',line:'“Psst. You have done plenty for today. I saved you the smoothest acorn in my satchel. And, well, a few more besides.”',gesture:'peek',reward:'acorns',amount:10,gift:'A little surprise: 10 acorns from Pip.'}
 ];
 function showPipVisit(){
  pipVisitChance=0;try{localStorage.setItem('eg_pip_visit_chance','0')}catch(e){}
  const moment=pipVisitMoments[Math.floor(Math.random()*pipVisitMoments.length)];
  if(moment.reward==='acorns')keeper.acorns+=moment.amount;
- if(moment.reward==='essence')keeper.essence+=moment.amount;
+ 
  if(moment.reward==='bond'){pipBond.affection=Math.min(100,pipBond.affection+moment.amount);savePipBond();renderPipBond()}
  saveKeeper();renderKeeper();
  document.getElementById('pipVisitTitle').textContent=moment.title;
@@ -943,7 +943,7 @@ function showPipVisit(){
  document.getElementById('pipVisit').classList.add('open');
 }
 function closePipVisit(){document.getElementById('pipVisit').classList.remove('open')}
-function countPipQuest(){pipVisitChance=Math.min(100,pipVisitChance+10);try{localStorage.setItem('eg_pip_visit_chance',String(pipVisitChance))}catch(e){}if(Math.random()*100<pipVisitChance){setTimeout(showPipVisit,500)}}
+function countPipQuest(){/* Paused: random post-quest appearances will be redesigned. */}
 
 function completeDailyQuest(id){const i=questState.active.findIndex(q=>q.id===id);if(i<0)return;const [q]=questState.active.splice(i,1);questState.completed.daily.push(q);saveQuestState();grantQuestRewards(q);advanceCompanionExpedition();renderQuests();showToast('Quest complete! +'+q.xp+' XP · '+q.rewardName+' Pip is proud of you!');countPipQuest()}
 function addQuestProgress(id,period){const list=period==='weekly'?weeklyQuests:monthlyQuests;const q=list.find(x=>x.id===id);if(!q)return;const current=questState.progress[id]??q.progress??0;questState.progress[id]=Math.min(q.goal,current+1);saveQuestState();renderQuests();if(questState.progress[id]>=q.goal)showToast('Project milestone reached! Your reward is ready.')}
@@ -990,7 +990,7 @@ function giftPip(){if(pipBond.lastGiftDay===new Date().toDateString()){document.
 function scoutExpedition(){const reports=['“I followed the fern-lined path and found fresh pawprints near a patch of moonpetal flowers. Someone small has returned to the meadow!”','“A fallen branch was blocking the creek path. I marked a safe way around it and spotted sunlight glinting on a lost blue button.”','“I heard birdsong near the old boundary stones. The Blight seems quieter there today. I think the ward is holding.”','“I found a trail of tiny silver seeds leading toward the Whispering Woods. I left a marker so we can remember the way.”'];const report=reports[pipBond.reports%reports.length];pipBond.reports++;savePipBond();document.getElementById('scoutReport').textContent=report;document.getElementById('pipDialogue').textContent='“I’ve been out exploring, and I have something to tell you!”';showToast('Pip returned from a little scouting adventure.')}
 
 // Keeper progression and wallet. Rewards are granted only when a quest is claimed.
-let keeper={xp:keeperXpForLevel(100),acorns:120,essence:8,bondTokens:0}; // Testing default: new saves start at Keeper Level 100; existing saves are preserved.
+let keeper={xp:keeperXpForLevel(100),acorns:120,bondTokens:0}; // Testing default: new saves start at Keeper Level 100; existing saves are preserved.
 try{const savedKeeper=JSON.parse(localStorage.getItem('enchantedGroveKeeperV1')||'null');if(savedKeeper&&typeof savedKeeper.xp==='number')keeper={...keeper,...savedKeeper}}catch(e){}
 function saveKeeper(){try{localStorage.setItem('enchantedGroveKeeperV1',JSON.stringify(keeper))}catch(e){}}
 // Progression curve: each new level requires 25 more XP than the previous one.
@@ -1001,70 +1001,70 @@ function keeperXpNeeded(level){return 100+25*(Math.max(1,Math.floor(Number(level
 try{if(localStorage.getItem('enchantedGroveProgressionV2')!=='yes'){const oldXp=Math.max(0,Number(keeper.xp)||0);const oldLevel=Math.floor(oldXp/100)+1;const oldWithin=oldXp%100;keeper.xp=Math.round(keeperXpForLevel(oldLevel)+(oldWithin/100)*keeperXpNeeded(oldLevel));localStorage.setItem('enchantedGroveProgressionV2','yes');saveKeeper()}}catch(e){}
 function keeperLevel(){let level=1;while(keeper.xp>=keeperXpForLevel(level+1))level++;return level}
 function levelTitle(level){if(level>=20)return 'Guardian of the Grove';if(level>=15)return 'Warden of the Wilds';if(level>=10)return 'Heartwood Champion';if(level>=6)return 'Hearthstead Steward';if(level>=3)return 'Grove Apprentice';return 'New Keeper'}
-function renderKeeper(){const level=keeperLevel(),base=keeperXpForLevel(level),needed=keeperXpNeeded(level),within=keeper.xp-base,progress=Math.max(0,Math.min(100,within/needed*100));const label=`Level ${level} · ${levelTitle(level)}`;document.getElementById('levelLabel').textContent=label;const topFill=document.getElementById('topXpFill');if(topFill)topFill.style.width=progress+'%';document.getElementById('acornCount').textContent='🌰 '+keeper.acorns;document.getElementById('essenceCount').textContent='💎 '+keeper.essence;document.getElementById('bondTokenCount').textContent='🌸 '+keeper.bondTokens;const pl=document.getElementById('profileLevel');if(pl)pl.textContent=label;const xp=document.getElementById('xpLabel');if(xp)xp.textContent=within+' / '+needed+' XP';const fill=document.getElementById('xpFill');if(fill)fill.style.width=progress+'%';const next=document.getElementById('levelNextText');if(next)next.textContent=(needed-within)+' XP to your next level ('+needed+' XP required at this level).';const sat=document.getElementById('satchelSummary');if(sat)sat.textContent=`🌰 ${keeper.acorns} acorns · 💎 ${keeper.essence} essence · 🌸 ${keeper.bondTokens} bond tokens`;const ms=document.getElementById('milestoneSummary');if(ms)ms.textContent=`${keeper.xp} total experience earned · ${Math.max(0,level-1)} level milestones reached.`}
+function renderKeeper(){const level=keeperLevel(),base=keeperXpForLevel(level),needed=keeperXpNeeded(level),within=keeper.xp-base,progress=Math.max(0,Math.min(100,within/needed*100));const label=`Level ${level} · ${levelTitle(level)}`;document.getElementById('levelLabel').textContent=label;const topFill=document.getElementById('topXpFill');if(topFill)topFill.style.width=progress+'%';document.getElementById('acornCount').textContent='🌰 '+keeper.acorns;document.getElementById('bondTokenCount').textContent='🌸 '+keeper.bondTokens;const pl=document.getElementById('profileLevel');if(pl)pl.textContent=label;const xp=document.getElementById('xpLabel');if(xp)xp.textContent=within+' / '+needed+' XP';const fill=document.getElementById('xpFill');if(fill)fill.style.width=progress+'%';const next=document.getElementById('levelNextText');if(next)next.textContent=(needed-within)+' XP to your next level ('+needed+' XP required at this level).';const sat=document.getElementById('satchelSummary');if(sat)sat.textContent=`🌰 ${keeper.acorns} acorns · 🌸 ${keeper.bondTokens} bond tokens`;const ms=document.getElementById('milestoneSummary');if(ms)ms.textContent=`${keeper.xp} total experience earned · ${Math.max(0,level-1)} level milestones reached.`}
 function openProgress(){closePanels();document.getElementById('progressDrawer').classList.add('open');document.getElementById('backdrop').classList.add('open');renderKeeper()}
-function grantQuestRewards(q){const old=keeperLevel();keeper.xp+=Number(q.xp)||0;const reward=String(q.rewardName||'');const acorn=reward.match(/(\d+)\s*acorns?/i);const essence=reward.match(/(\d+)\s*essence/i);if(acorn)keeper.acorns+=Number(acorn[1]);if(essence)keeper.essence+=Number(essence[1]);if(/badge|trophy|ornament/i.test(reward))keeper.bondTokens+=1;saveKeeper();renderKeeper();const now=keeperLevel();if(now>old){showToast(`✨ Level up! You are now Level ${now}: ${levelTitle(now)}!`);const newly=regions.filter(r=>r.unlockLevel===now);if(newly.length)setTimeout(()=>showToast(`🗺️ New region unlocked: ${newly.map(r=>r.name).join(', ')}!`),900)}}
+function grantQuestRewards(q){const old=keeperLevel();keeper.xp+=Number(q.xp)||0;const reward=String(q.rewardName||'');const acorn=reward.match(/(\d+)\s*acorns?/i);if(acorn)keeper.acorns+=Number(acorn[1]);if(/badge|trophy|ornament/i.test(reward))keeper.bondTokens+=1;saveKeeper();renderKeeper();const now=keeperLevel();if(now>old){showToast(`✨ Level up! You are now Level ${now}: ${levelTitle(now)}!`);const newly=regions.filter(r=>r.unlockLevel===now);if(newly.length)setTimeout(()=>showToast(`🗺️ New region unlocked: ${newly.map(r=>r.name).join(', ')}!`),900)}}
 
 
 // Hearthstead crafting, decoration placement, and collection (Step 8)
 const decorCatalog=[
- {id:'flower-pot',name:'Daisy Pot',icon:'🌼',desc:'A cheerful pot of meadow daisies.',acorns:35,essence:0,kind:'garden'},
- {id:'lantern',name:'Willow Lantern',icon:'🏮',desc:'A warm little light for the evening path.',acorns:55,essence:1,kind:'path'},
- {id:'birdbath',name:'Mossy Birdbath',icon:'🪷',desc:'A quiet resting place for visiting birds.',acorns:70,essence:1,kind:'garden'},
- {id:'bench',name:'Woodland Bench',icon:'🪑',desc:'A cozy place to pause beneath the trees.',acorns:85,essence:2,kind:'village'},
- {id:'mushroom',name:'Glowcap Cluster',icon:'🍄',desc:'Soft magical light for a hidden corner.',acorns:45,essence:2,kind:'magical'},
- {id:'windchime',name:'Petal Wind Chime',icon:'🎐',desc:'A gentle melody for your cottage porch.',acorns:60,essence:1,kind:'home'}
+ {id:'flower-pot',name:'Daisy Pot',icon:'🌼',desc:'A cheerful pot of meadow daisies.',acorns:35,kind:'garden'},
+ {id:'lantern',name:'Willow Lantern',icon:'🏮',desc:'A warm little light for the evening path.',acorns:55,kind:'path'},
+ {id:'birdbath',name:'Mossy Birdbath',icon:'🪷',desc:'A quiet resting place for visiting birds.',acorns:70,kind:'garden'},
+ {id:'bench',name:'Woodland Bench',icon:'🪑',desc:'A cozy place to pause beneath the trees.',acorns:85,kind:'village'},
+ {id:'mushroom',name:'Glowcap Cluster',icon:'🍄',desc:'Soft magical light for a hidden corner.',acorns:45,kind:'magical'},
+ {id:'windchime',name:'Petal Wind Chime',icon:'🎐',desc:'A gentle melody for your cottage porch.',acorns:60,kind:'home'}
 ];
 
 // Step 104: craftable furnishings that flow directly into the spatial decorator.
 decorCatalog.push(
- {id:'craft-furniture-window-bench',name:'Hearthside Window Bench',icon:'🛋️',desc:'A carved reading bench with sage cushions and flower-embroidered pillows.',acorns:42,essence:1,kind:'seating',visual:'craft-window-bench'},
- {id:'craft-furniture-tea-table',name:'Meadow Tea Table',icon:'🫖',desc:'A round tea table dressed in a floral cloth, with a little shelf for favorite books.',acorns:34,essence:1,kind:'table',visual:'craft-tea-table'},
- {id:'craft-furniture-bookcase',name:'Storykeeper Bookcase',icon:'📚',desc:'A leaf-carved bookcase for treasured stories, tiny plants, and curiosities.',acorns:48,essence:2,kind:'wall',visual:'craft-bookcase'},
- {id:'craft-furniture-lantern',name:'Willowlight Hanging Lantern',icon:'🏮',desc:'A warm brass lantern wrapped in climbing leaves.',acorns:30,essence:1,kind:'lighting',visual:'craft-lantern'}
+ {id:'craft-furniture-window-bench',name:'Hearthside Window Bench',icon:'🛋️',desc:'A carved reading bench with sage cushions and flower-embroidered pillows.',acorns:42,kind:'seating',visual:'craft-window-bench'},
+ {id:'craft-furniture-tea-table',name:'Meadow Tea Table',icon:'🫖',desc:'A round tea table dressed in a floral cloth, with a little shelf for favorite books.',acorns:34,kind:'table',visual:'craft-tea-table'},
+ {id:'craft-furniture-bookcase',name:'Storykeeper Bookcase',icon:'📚',desc:'A leaf-carved bookcase for treasured stories, tiny plants, and curiosities.',acorns:48,kind:'wall',visual:'craft-bookcase'},
+ {id:'craft-furniture-lantern',name:'Willowlight Hanging Lantern',icon:'🏮',desc:'A warm brass lantern wrapped in climbing leaves.',acorns:30,kind:'lighting',visual:'craft-lantern'}
 );
 
 // Step 61: the entrance is a composed living room, with furnishing-specific silhouettes.
 const hearthFurniture=[
- {id:'hearth-sofa-moss',name:'Moss velvet sofa',icon:'🛋️',desc:'A deep, welcoming sofa in woodland green.',acorns:0,essence:0,kind:'seating',visual:'sofa'},
- {id:'hearth-sofa-rose',name:'Rosewood settee',icon:'🛋️',desc:'A graceful settee with warm rose upholstery.',acorns:0,essence:0,kind:'seating',visual:'sofa-rose'},
- {id:'hearth-chair-oak',name:'Oak reading chair',icon:'🪑',desc:'A sturdy armchair for slow afternoons.',acorns:0,essence:0,kind:'seating',visual:'chair'},
- {id:'hearth-rug-bloom',name:'Meadow-bloom rug',icon:'🧶',desc:'A soft oval rug with a woven floral border.',acorns:0,essence:0,kind:'rug',visual:'rug'},
- {id:'hearth-light-pendant',name:'Brass acorn pendant',icon:'💡',desc:'A warm pendant light above the sitting area.',acorns:0,essence:0,kind:'lighting',visual:'pendant'},
- {id:'hearth-table-oak',name:'Little oak side table',icon:'🪵',desc:'A round table for books and a cup of tea.',acorns:0,essence:0,kind:'table',visual:'side-table'},
- {id:'hearth-lamp-amber',name:'Amber-glass table lamp',icon:'🪔',desc:'A softly glowing lamp for the evening.',acorns:0,essence:0,kind:'lamp',visual:'table-lamp'},
- {id:'hearth-mirror-brass',name:'Antique brass mirror',icon:'🪞',desc:'An oval mirror with a delicate gilded frame.',acorns:0,essence:0,kind:'wall',visual:'mirror'},
- {id:'hearth-bookcase',name:'Fernwood bookcase',icon:'📚',desc:'A little bookcase filled with well-loved stories.',acorns:0,essence:0,kind:'wall',visual:'bookcase'},
- {id:'hearth-fern-pot',name:'Fern in a stone pot',icon:'🌿',desc:'A leafy finishing touch for a quiet corner.',acorns:0,essence:0,kind:'accent',visual:'plant'},
- {id:'hearth-chair-rose',name:'Rose garden armchair',icon:'🪑',desc:'A softly upholstered chair in a warm garden-rose shade.',acorns:0,essence:0,kind:'seating',visual:'chair-rose'},
- {id:'hearth-rug-willow',name:'Willow-knot rug',icon:'🧶',desc:'A quiet woven rug in soft willow and oat tones.',acorns:0,essence:0,kind:'rug',visual:'rug-willow'},
- {id:'hearth-light-willow',name:'Willowglass pendant',icon:'💡',desc:'A gentle pendant with a pale green glass shade.',acorns:0,essence:0,kind:'lighting',visual:'pendant-willow'},
- {id:'hearth-table-round',name:'Round walnut table',icon:'🪵',desc:'A darker little table for a teacup or a favorite book.',acorns:0,essence:0,kind:'table',visual:'side-table-walnut'},
- {id:'hearth-lamp-cream',name:'Cream ceramic lamp',icon:'🪔',desc:'A small ceramic lamp with a linen shade.',acorns:0,essence:0,kind:'lamp',visual:'table-lamp-cream'},
- {id:'hearth-wall-wreath',name:'Pressed-flower wall wreath',icon:'🌼',desc:'A handmade botanical wreath for the wall.',acorns:0,essence:0,kind:'wall',visual:'wall-wreath'},
- {id:'hearth-accent-bookstack',name:'Little storybook stack',icon:'📚',desc:'A few well-loved books tied with a ribbon.',acorns:0,essence:0,kind:'accent',visual:'book-stack'}
+ {id:'hearth-sofa-moss',name:'Moss velvet sofa',icon:'🛋️',desc:'A deep, welcoming sofa in woodland green.',acorns:0,kind:'seating',visual:'sofa'},
+ {id:'hearth-sofa-rose',name:'Rosewood settee',icon:'🛋️',desc:'A graceful settee with warm rose upholstery.',acorns:0,kind:'seating',visual:'sofa-rose'},
+ {id:'hearth-chair-oak',name:'Oak reading chair',icon:'🪑',desc:'A sturdy armchair for slow afternoons.',acorns:0,kind:'seating',visual:'chair'},
+ {id:'hearth-rug-bloom',name:'Meadow-bloom rug',icon:'🧶',desc:'A soft oval rug with a woven floral border.',acorns:0,kind:'rug',visual:'rug'},
+ {id:'hearth-light-pendant',name:'Brass acorn pendant',icon:'💡',desc:'A warm pendant light above the sitting area.',acorns:0,kind:'lighting',visual:'pendant'},
+ {id:'hearth-table-oak',name:'Little oak side table',icon:'🪵',desc:'A round table for books and a cup of tea.',acorns:0,kind:'table',visual:'side-table'},
+ {id:'hearth-lamp-amber',name:'Amber-glass table lamp',icon:'🪔',desc:'A softly glowing lamp for the evening.',acorns:0,kind:'lamp',visual:'table-lamp'},
+ {id:'hearth-mirror-brass',name:'Antique brass mirror',icon:'🪞',desc:'An oval mirror with a delicate gilded frame.',acorns:0,kind:'wall',visual:'mirror'},
+ {id:'hearth-bookcase',name:'Fernwood bookcase',icon:'📚',desc:'A little bookcase filled with well-loved stories.',acorns:0,kind:'wall',visual:'bookcase'},
+ {id:'hearth-fern-pot',name:'Fern in a stone pot',icon:'🌿',desc:'A leafy finishing touch for a quiet corner.',acorns:0,kind:'accent',visual:'plant'},
+ {id:'hearth-chair-rose',name:'Rose garden armchair',icon:'🪑',desc:'A softly upholstered chair in a warm garden-rose shade.',acorns:0,kind:'seating',visual:'chair-rose'},
+ {id:'hearth-rug-willow',name:'Willow-knot rug',icon:'🧶',desc:'A quiet woven rug in soft willow and oat tones.',acorns:0,kind:'rug',visual:'rug-willow'},
+ {id:'hearth-light-willow',name:'Willowglass pendant',icon:'💡',desc:'A gentle pendant with a pale green glass shade.',acorns:0,kind:'lighting',visual:'pendant-willow'},
+ {id:'hearth-table-round',name:'Round walnut table',icon:'🪵',desc:'A darker little table for a teacup or a favorite book.',acorns:0,kind:'table',visual:'side-table-walnut'},
+ {id:'hearth-lamp-cream',name:'Cream ceramic lamp',icon:'🪔',desc:'A small ceramic lamp with a linen shade.',acorns:0,kind:'lamp',visual:'table-lamp-cream'},
+ {id:'hearth-wall-wreath',name:'Pressed-flower wall wreath',icon:'🌼',desc:'A handmade botanical wreath for the wall.',acorns:0,kind:'wall',visual:'wall-wreath'},
+ {id:'hearth-accent-bookstack',name:'Little storybook stack',icon:'📚',desc:'A few well-loved books tied with a ribbon.',acorns:0,kind:'accent',visual:'book-stack'}
 ];
 hearthFurniture.forEach(item=>decorCatalog.push(item));
 
 const regionalCollections=[
- {region:'woods',items:[{id:'woods-mushroom-lamp',name:'Whispercap Lantern',icon:'🍄',desc:'A softly glowing mushroom lantern from the old forest paths.',acorns:65,essence:1,kind:'magical'},{id:'woods-moss-stool',name:'Mosswood Stool',icon:'🪵',desc:'A little seat grown smooth beneath ancient trees.',acorns:75,essence:1,kind:'home'}]},
- {region:'meadow',items:[{id:'meadow-petal-chime',name:'Moonpetal Chime',icon:'🌸',desc:'A delicate chime that catches the meadow breeze.',acorns:70,essence:2,kind:'home'},{id:'meadow-butterfly-lamp',name:'Butterfly Glow Lamp',icon:'🦋',desc:'A gentle lamp inspired by moonlit butterflies.',acorns:85,essence:2,kind:'magical'}]},
- {region:'brook',items:[{id:'brook-crystal-lamp',name:'Crystalbrook Lamp',icon:'💠',desc:'A clear blue light shaped like a tiny waterfall.',acorns:95,essence:3,kind:'magical'},{id:'brook-ripple-bowl',name:'Rippleglass Bowl',icon:'🫧',desc:'A shimmering bowl with the colors of the stream.',acorns:80,essence:2,kind:'home'}]},
- {region:'peaks',items:[{id:'peaks-snowglobe',name:'Frostfall Snowglobe',icon:'❄️',desc:'A miniature winter scene that glimmers when shaken.',acorns:110,essence:3,kind:'home'},{id:'peaks-ice-sconce',name:'Icicle Wall Sconce',icon:'🕯️',desc:'A cool crystalline wall light from the mountain citadel.',acorns:105,essence:3,kind:'magical'}]},
- {region:'gardens',items:[{id:'gardens-suncrest-vase',name:'Suncrest Vase',icon:'🏺',desc:'A golden vase made for the royal greenhouse blooms.',acorns:115,essence:3,kind:'home'},{id:'gardens-topiary',name:'Little Orchard Topiary',icon:'🌳',desc:'A miniature tree for a sunny corner.',acorns:100,essence:2,kind:'garden'}]},
- {region:'caverns',items:[{id:'caverns-gem-geode',name:'Stonehollow Geode',icon:'🔮',desc:'A geode that reveals a bright heart of crystal.',acorns:130,essence:4,kind:'magical'},{id:'caverns-carved-stool',name:'Cavern-Carved Stool',icon:'🪨',desc:'A sturdy seat carved by the old stoneworkers.',acorns:120,essence:3,kind:'home'}]},
- {region:'emberwood',items:[{id:'emberwood-amber-lantern',name:'Emberleaf Lantern',icon:'🏮',desc:'Warm amber light gathered from the autumn glade.',acorns:135,essence:4,kind:'magical'},{id:'emberwood-leaf-rug',name:'Copperleaf Rug',icon:'🍁',desc:'A soft rug in the deep colors of fall.',acorns:125,essence:3,kind:'home'}]},
- {region:'kingdom',items:[{id:'kingdom-crown-mirror',name:'Heirloom Crown Mirror',icon:'🪞',desc:'An ornate mirror restored from the old royal city.',acorns:160,essence:5,kind:'home'},{id:'kingdom-royal-candelabra',name:'Royal Candelabra',icon:'🕯️',desc:'A graceful candle stand from the forgotten palace.',acorns:155,essence:5,kind:'home'}]},
- {region:'ruins',items:[{id:'ruins-pearl-fountain',name:'Pearlwater Fountain',icon:'⛲',desc:'A tiny tabletop fountain inspired by the lakeshore ruins.',acorns:175,essence:5,kind:'magical'},{id:'ruins-shell-mobile',name:'Lakeshore Shell Mobile',icon:'🐚',desc:'A delicate hanging keepsake from the quiet shore.',acorns:165,essence:4,kind:'home'}]},
- {region:'shadowlands',items:[{id:'shadowlands-veil-lantern',name:'Veilglass Lantern',icon:'🌙',desc:'A mysterious lantern that turns shadow into gentle starlight.',acorns:200,essence:7,kind:'magical'},{id:'shadowlands-rune-stone',name:'Warden Rune Stone',icon:'🔮',desc:'An ancient keepsake honoring the restored wards.',acorns:190,essence:6,kind:'magical'}]}
+ {region:'woods',items:[{id:'woods-mushroom-lamp',name:'Whispercap Lantern',icon:'🍄',desc:'A softly glowing mushroom lantern from the old forest paths.',acorns:65,kind:'magical'},{id:'woods-moss-stool',name:'Mosswood Stool',icon:'🪵',desc:'A little seat grown smooth beneath ancient trees.',acorns:75,kind:'home'}]},
+ {region:'meadow',items:[{id:'meadow-petal-chime',name:'Moonpetal Chime',icon:'🌸',desc:'A delicate chime that catches the meadow breeze.',acorns:70,kind:'home'},{id:'meadow-butterfly-lamp',name:'Butterfly Glow Lamp',icon:'🦋',desc:'A gentle lamp inspired by moonlit butterflies.',acorns:85,kind:'magical'}]},
+ {region:'brook',items:[{id:'brook-crystal-lamp',name:'Crystalbrook Lamp',icon:'💠',desc:'A clear blue light shaped like a tiny waterfall.',acorns:95,kind:'magical'},{id:'brook-ripple-bowl',name:'Rippleglass Bowl',icon:'🫧',desc:'A shimmering bowl with the colors of the stream.',acorns:80,kind:'home'}]},
+ {region:'peaks',items:[{id:'peaks-snowglobe',name:'Frostfall Snowglobe',icon:'❄️',desc:'A miniature winter scene that glimmers when shaken.',acorns:110,kind:'home'},{id:'peaks-ice-sconce',name:'Icicle Wall Sconce',icon:'🕯️',desc:'A cool crystalline wall light from the mountain citadel.',acorns:105,kind:'magical'}]},
+ {region:'gardens',items:[{id:'gardens-suncrest-vase',name:'Suncrest Vase',icon:'🏺',desc:'A golden vase made for the royal greenhouse blooms.',acorns:115,kind:'home'},{id:'gardens-topiary',name:'Little Orchard Topiary',icon:'🌳',desc:'A miniature tree for a sunny corner.',acorns:100,kind:'garden'}]},
+ {region:'caverns',items:[{id:'caverns-gem-geode',name:'Stonehollow Geode',icon:'🔮',desc:'A geode that reveals a bright heart of crystal.',acorns:130,kind:'magical'},{id:'caverns-carved-stool',name:'Cavern-Carved Stool',icon:'🪨',desc:'A sturdy seat carved by the old stoneworkers.',acorns:120,kind:'home'}]},
+ {region:'emberwood',items:[{id:'emberwood-amber-lantern',name:'Emberleaf Lantern',icon:'🏮',desc:'Warm amber light gathered from the autumn glade.',acorns:135,kind:'magical'},{id:'emberwood-leaf-rug',name:'Copperleaf Rug',icon:'🍁',desc:'A soft rug in the deep colors of fall.',acorns:125,kind:'home'}]},
+ {region:'kingdom',items:[{id:'kingdom-crown-mirror',name:'Heirloom Crown Mirror',icon:'🪞',desc:'An ornate mirror restored from the old royal city.',acorns:160,kind:'home'},{id:'kingdom-royal-candelabra',name:'Royal Candelabra',icon:'🕯️',desc:'A graceful candle stand from the forgotten palace.',acorns:155,kind:'home'}]},
+ {region:'ruins',items:[{id:'ruins-pearl-fountain',name:'Pearlwater Fountain',icon:'⛲',desc:'A tiny tabletop fountain inspired by the lakeshore ruins.',acorns:175,kind:'magical'},{id:'ruins-shell-mobile',name:'Lakeshore Shell Mobile',icon:'🐚',desc:'A delicate hanging keepsake from the quiet shore.',acorns:165,kind:'home'}]},
+ {region:'shadowlands',items:[{id:'shadowlands-veil-lantern',name:'Veilglass Lantern',icon:'🌙',desc:'A mysterious lantern that turns shadow into gentle starlight.',acorns:200,kind:'magical'},{id:'shadowlands-rune-stone',name:'Warden Rune Stone',icon:'🔮',desc:'An ancient keepsake honoring the restored wards.',acorns:190,kind:'magical'}]}
 ];
 regionalCollections.forEach(group=>{const region=regions.find(r=>r.id===group.region);group.items.forEach(item=>{item.unlockLevel=region?region.unlockLevel:1;item.region=group.region;decorCatalog.push(item)})});
 function regionCollectionFor(id){return regionalCollections.find(x=>x.region===id)?.items||[]}
 
 const recipes=[
- {id:'seed-packet',name:'Wildflower Seeds',icon:'🌱',desc:'A small packet of seeds for the garden.',acorns:15,essence:0},
- {id:'woven-wreath',name:'Clover Wreath',icon:'🍀',desc:'A handmade welcome for your cottage door.',acorns:30,essence:0},
- {id:'star-charm',name:'Starlight Charm',icon:'✨',desc:'A tiny charm that holds a little restoration magic.',acorns:25,essence:2}
+ {id:'seed-packet',name:'Wildflower Seeds',icon:'🌱',desc:'A small packet of seeds for the garden.',acorns:15},
+ {id:'woven-wreath',name:'Clover Wreath',icon:'🍀',desc:'A handmade welcome for your cottage door.',acorns:30},
+ {id:'star-charm',name:'Starlight Charm',icon:'✨',desc:'A tiny charm that holds a little restoration magic.',acorns:25}
 ];
 // Hearthstead Market — first purchasable furniture collection.
 const hearthsteadMarket=[
@@ -1276,8 +1276,8 @@ function equipRoomItem(id){if(!activeRoomSlot)return;if(id&&!groveItems.crafted.
 function closeRoomPicker(){document.getElementById('roomPicker').classList.remove('open');activeRoomSlot=null;}
 function openWorkshop(tab='craft'){closePanels();document.getElementById('workshopDrawer').classList.add('open');document.getElementById('backdrop').classList.add('open');selectWorkshopTab(tab)}
 function selectWorkshopTab(tab){document.querySelectorAll('.custom-tab').forEach(b=>b.classList.toggle('active',b.dataset.view===tab));const titles={market:'Hearthstead Market',craft:'The Workshop',decorate:'Hearthstead Decorations',collection:'Your Keepsakes'};const intros={market:'Browse the first Hearthstead furniture collection. Every purchase is yours to keep and can be placed, moved, or stored freely.',craft:'Make keepsakes and handcrafted furnishings with the materials in your satchel.',decorate:'Choose a decoration you own and give it a home. Placement is flexible and nothing is permanent.',collection:'Everything you have crafted or collected is kept here.'};document.getElementById('workshopTitle').textContent=titles[tab];document.getElementById('workshopIntro').textContent=intros[tab];renderWorkshop(tab)}
-function canAfford(item){return keeper.acorns>=item.acorns&&keeper.essence>=item.essence}
-function craftItem(id){const item=[...recipes,...decorCatalog].find(x=>x.id===id);if(!item||groveItems.crafted.includes(id)||!canAfford(item))return;keeper.acorns-=item.acorns;keeper.essence-=item.essence;groveItems.crafted.push(id);if(decorCatalog.some(x=>x.id===id))groveItems.stored.push(id);saveItems();saveKeeper();renderKeeper();renderWorkshop('craft');showToast(item.name+' crafted and added to your collection!')}
+function canAfford(item){return keeper.acorns>=item.acorns}
+function craftItem(id){const item=[...recipes,...decorCatalog].find(x=>x.id===id);if(!item||groveItems.crafted.includes(id)||!canAfford(item))return;keeper.acorns-=item.acorns;groveItems.crafted.push(id);if(decorCatalog.some(x=>x.id===id))groveItems.stored.push(id);saveItems();saveKeeper();renderKeeper();renderWorkshop('craft');showToast(item.name+' crafted and added to your collection!')}
 function placeItem(id){const ix=groveItems.stored.indexOf(id);if(ix<0)return;groveItems.stored.splice(ix,1);groveItems.placed.push(id);saveItems();renderWorkshop('decorate');showToast('A lovely new touch for Hearthstead!')}
 function storeItem(id){const ix=groveItems.placed.indexOf(id);if(ix<0)return;groveItems.placed.splice(ix,1);groveItems.stored.push(id);saveItems();renderWorkshop('decorate');showToast('Decoration safely stored.')}
 function renderWorkshop(tab){const el=document.getElementById('workshopContent');if(!el)return;let html='';
@@ -1523,7 +1523,7 @@ const expeditionKeepsakes=[
  {id:'riverglass',regionId:'crystalbrook',regionName:'Crystalbrook',name:'Riverglass Pendant',icon:'💧',detail:'A smooth blue river-glass drop on a little cord.',story:'Brook found it shining in a quiet pool beneath the falls.'}
 ];
 function renderExpeditionKeepsakes(){const grid=document.getElementById('expeditionKeepsakeGrid'),log=document.getElementById('expeditionDiscoveryLog');if(!grid||!log)return;const found=companionExpedition.keepsakes||[];grid.innerHTML=expeditionKeepsakes.map(k=>{const has=found.some(x=>x.id===k.id);return `<div class="keepsake-card ${has?'':'locked'}"><div class="keepsake-icon">${has?k.icon:'🔒'}</div><div><b>${has?k.name:'Undiscovered keepsake'}</b><small>${has?k.detail:k.regionName+' · Explore this region'}</small></div></div>`}).join('');const entries=(companionExpedition.discoveryLog||[]).slice().reverse();log.innerHTML=entries.length?entries.map(x=>`<div class="discovery-entry"><b>${x.title}</b><br>${x.text}<br><small>${new Date(x.date).toLocaleDateString()}</small></div>`).join(''):'<div class="discovery-entry">Your discovery journal is waiting for its first keepsake.</div>'}
-function returnCompanionExpedition(){const e=companionExpedition.active;if(!e||e.progress<3)return;const r=expeditionRegions.find(x=>x.id===e.regionId);const report=r.notes[companionExpedition.completed%r.notes.length];keeper.acorns+=25;keeper.essence+=1;saveKeeper();renderKeeper();companionExpedition.completed++;const keepsake=expeditionKeepsakes.find(k=>k.regionId===e.regionId);companionExpedition.keepsakes=companionExpedition.keepsakes||[];companionExpedition.discoveryLog=companionExpedition.discoveryLog||[];let discoveryText=`${e.teamNames.join(' & ')} returned from ${e.regionName}: “${report}”`;const foundNewKeepsake=!!(keepsake&&!companionExpedition.keepsakes.some(x=>x.id===keepsake.id));if(foundNewKeepsake){companionExpedition.keepsakes.push({id:keepsake.id,name:keepsake.name,icon:keepsake.icon,detail:keepsake.detail,regionName:keepsake.regionName});discoveryText+=` They also discovered the ${keepsake.name}! ${keepsake.story}`;}else if(keepsake){discoveryText+=` They brought back another little story from the region.`;}companionExpedition.discoveryLog.push({title:`${e.teamNames.join(' & ')} · ${e.regionName}`,text:discoveryText,date:new Date().toISOString()});companionExpedition.lastReport=`${discoveryText} They brought home 25 acorns and 1 essence.`;companionExpedition.active=null;saveCompanionExpedition();renderCompanionExpedition();renderExpeditionKeepsakes();showToast(foundNewKeepsake?'A new keepsake has been discovered!':'A little expedition report has arrived!')}
+function returnCompanionExpedition(){const e=companionExpedition.active;if(!e||e.progress<3)return;const r=expeditionRegions.find(x=>x.id===e.regionId);const report=r.notes[companionExpedition.completed%r.notes.length];keeper.acorns+=25;saveKeeper();renderKeeper();companionExpedition.completed++;const keepsake=expeditionKeepsakes.find(k=>k.regionId===e.regionId);companionExpedition.keepsakes=companionExpedition.keepsakes||[];companionExpedition.discoveryLog=companionExpedition.discoveryLog||[];let discoveryText=`${e.teamNames.join(' & ')} returned from ${e.regionName}: “${report}”`;const foundNewKeepsake=!!(keepsake&&!companionExpedition.keepsakes.some(x=>x.id===keepsake.id));if(foundNewKeepsake){companionExpedition.keepsakes.push({id:keepsake.id,name:keepsake.name,icon:keepsake.icon,detail:keepsake.detail,regionName:keepsake.regionName});discoveryText+=` They also discovered the ${keepsake.name}! ${keepsake.story}`;}else if(keepsake){discoveryText+=` They brought back another little story from the region.`;}companionExpedition.discoveryLog.push({title:`${e.teamNames.join(' & ')} · ${e.regionName}`,text:discoveryText,date:new Date().toISOString()});companionExpedition.lastReport=`${discoveryText} They brought home 25 acorns.`;companionExpedition.active=null;saveCompanionExpedition();renderCompanionExpedition();renderExpeditionKeepsakes();showToast(foundNewKeepsake?'A new keepsake has been discovered!':'A little expedition report has arrived!')}
 const groveMoments=[
  {id:'pip-clover',friends:['pip','clover'],title:'A flower for the lookout',teaser:'Clover brings a tiny blossom to Pip’s favorite lookout spot.',text:'Pip has been showing Clover the best places to watch the village paths. Clover tucks a little pink flower beside his lookout, and Pip promises to keep an eye out for the butterflies that visit her meadow. “A lookout is even better when there is someone to share it with,” he says.',place:'Village lookout'},
  {id:'pip-fern',friends:['pip','fern'],title:'The little moss map',teaser:'Fern and Pip compare the paths they have been quietly keeping safe.',text:'Fern opens her botanical journal while Pip unrolls a map covered in tiny paw marks. Together they mark the places where seedlings have returned. Fern adds a small moss-green star beside each one. Pip says it is the finest map he has ever seen.',place:'Old oak bench'},
@@ -2836,16 +2836,16 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
  function saveMaterials(){try{localStorage.setItem(MATERIAL_KEY,JSON.stringify(materials))}catch(e){}}
  function addMaterial(){const m=MATERIALS[Math.floor(Math.random()*MATERIALS.length)];materials[m.id]=(materials[m.id]||0)+1;saveMaterials();}
  const craftRecipes=[
-  {id:'craft-clover-wreath',name:'Clover’s Welcome Wreath',icon:'🍀',desc:'A cheerful wreath woven from meadow blooms and woodland sprigs. A keepsake for your collection.',acorns:12,essence:0,materials:{'woodland-sprig':2,'meadow-bloom':2}},
-  {id:'craft-firefly-jar',name:'Little Firefly Jar',icon:'🫙',desc:'A gentle glow captured in glass, with room for a few tiny flowers.',acorns:18,essence:0,materials:{riverglass:2,moonpetal:1}},
-  {id:'craft-willow-bookmark',name:'Willowleaf Bookmark',icon:'📖',desc:'A handmade page marker for the stories you return to.',acorns:10,essence:0,materials:{'softwood':1,'woodland-sprig':1}},
-  {id:'craft-riverstone-charm',name:'Riverstone Charm',icon:'🪨',desc:'A smooth little charm wrapped with a strand of gathered greenery.',acorns:20,essence:1,materials:{riverglass:2,'woodland-sprig':1}},
-  {id:'craft-moonpetal-chime',name:'Moonpetal Chime',icon:'🎐',desc:'A soft-sounding keepsake made for a quiet window or garden nook.',acorns:28,essence:1,materials:{'softwood':2,riverglass:1,'meadow-bloom':1}},
-  {id:'craft-hearthglow-lantern',name:'Hearthglow Lantern',icon:'🏮',desc:'A little lantern that carries the warmth of home into the evening.',acorns:35,essence:2,materials:{riverglass:2,'softwood':2,moonpetal:2}},
-  {id:'craft-furniture-window-bench',name:'Hearthside Window Bench',icon:'🛋️',desc:'A carved reading bench with sage cushions and flower-embroidered pillows.',acorns:42,essence:1,materials:{'softwood':4,'meadow-bloom':2,'woodland-sprig':2}},
-  {id:'craft-furniture-tea-table',name:'Meadow Tea Table',icon:'🫖',desc:'A round tea table dressed in a floral cloth, with a little shelf for favorite books.',acorns:34,essence:1,materials:{'softwood':3,'meadow-bloom':2,'woodland-sprig':1}},
-  {id:'craft-furniture-bookcase',name:'Storykeeper Bookcase',icon:'📚',desc:'A leaf-carved bookcase for treasured stories, tiny plants, and curiosities.',acorns:48,essence:2,materials:{'softwood':5,'woodland-sprig':3,'riverglass':1}},
-  {id:'craft-furniture-lantern',name:'Willowlight Hanging Lantern',icon:'🏮',desc:'A warm brass lantern wrapped in climbing leaves.',acorns:30,essence:1,materials:{riverglass:2,'softwood':1,'moonpetal':2}}
+  {id:'craft-clover-wreath',name:'Clover’s Welcome Wreath',icon:'🍀',desc:'A cheerful wreath woven from meadow blooms and woodland sprigs. A keepsake for your collection.',acorns:12,materials:{'woodland-sprig':2,'meadow-bloom':2}},
+  {id:'craft-firefly-jar',name:'Little Firefly Jar',icon:'🫙',desc:'A gentle glow captured in glass, with room for a few tiny flowers.',acorns:18,materials:{riverglass:2,moonpetal:1}},
+  {id:'craft-willow-bookmark',name:'Willowleaf Bookmark',icon:'📖',desc:'A handmade page marker for the stories you return to.',acorns:10,materials:{'softwood':1,'woodland-sprig':1}},
+  {id:'craft-riverstone-charm',name:'Riverstone Charm',icon:'🪨',desc:'A smooth little charm wrapped with a strand of gathered greenery.',acorns:20,materials:{riverglass:2,'woodland-sprig':1}},
+  {id:'craft-moonpetal-chime',name:'Moonpetal Chime',icon:'🎐',desc:'A soft-sounding keepsake made for a quiet window or garden nook.',acorns:28,materials:{'softwood':2,riverglass:1,'meadow-bloom':1}},
+  {id:'craft-hearthglow-lantern',name:'Hearthglow Lantern',icon:'🏮',desc:'A little lantern that carries the warmth of home into the evening.',acorns:35,materials:{riverglass:2,'softwood':2,moonpetal:2}},
+  {id:'craft-furniture-window-bench',name:'Hearthside Window Bench',icon:'🛋️',desc:'A carved reading bench with sage cushions and flower-embroidered pillows.',acorns:42,materials:{'softwood':4,'meadow-bloom':2,'woodland-sprig':2}},
+  {id:'craft-furniture-tea-table',name:'Meadow Tea Table',icon:'🫖',desc:'A round tea table dressed in a floral cloth, with a little shelf for favorite books.',acorns:34,materials:{'softwood':3,'meadow-bloom':2,'woodland-sprig':1}},
+  {id:'craft-furniture-bookcase',name:'Storykeeper Bookcase',icon:'📚',desc:'A leaf-carved bookcase for treasured stories, tiny plants, and curiosities.',acorns:48,materials:{'softwood':5,'woodland-sprig':3,'riverglass':1}},
+  {id:'craft-furniture-lantern',name:'Willowlight Hanging Lantern',icon:'🏮',desc:'A warm brass lantern wrapped in climbing leaves.',acorns:30,materials:{riverglass:2,'softwood':1,'moonpetal':2}}
  ];
  craftRecipes.forEach(r=>{if(!recipes.some(x=>x.id===r.id))recipes.push(r)});
  function hasMaterials(r){return Object.entries(r.materials||{}).every(([id,n])=>(materials[id]||0)>=n)}
@@ -2938,7 +2938,7 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
  const regionDefs={woods:['Fernwarden Reading Chair','🪑',5],meadow:['Petalveil Canopy Daybed','🛏️',5],brook:['Riverheart Fountain Table','⛲',5]};
  regional.forEach(x=>{
   const r=egRegions.find(z=>z.id===x.region);if(r&&!r.recipes.some(y=>y[0]===x.name))r.recipes.push(regionDefs[x.region]);
-  if(!decorCatalog.some(d=>d.id===x.id))decorCatalog.push({id:x.id,name:x.name,icon:x.icon,desc:x.desc,acorns:0,essence:0,kind:x.kind,asset:x.asset,visual:x.visual});
+  if(!decorCatalog.some(d=>d.id===x.id))decorCatalog.push({id:x.id,name:x.name,icon:x.icon,desc:x.desc,acorns:0,kind:x.kind,asset:x.asset,visual:x.visual});
  });
  const oldRegionalCraft=window.egCraftRegional;
  window.egCraftRegional=function(rid,index){
@@ -2980,7 +2980,7 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
  accents.forEach(x=>{
   const r=egRegions.find(z=>z.id===x.region);
   if(r&&!r.recipes.some(y=>y[0]===x.name))r.recipes.push(defs[x.region]);
-  if(!decorCatalog.some(d=>d.id===x.id))decorCatalog.push({id:x.id,name:x.name,icon:x.icon,desc:x.desc,acorns:0,essence:0,kind:x.kind,asset:x.asset,visual:x.visual});
+  if(!decorCatalog.some(d=>d.id===x.id))decorCatalog.push({id:x.id,name:x.name,icon:x.icon,desc:x.desc,acorns:0,kind:x.kind,asset:x.asset,visual:x.visual});
  });
  const priorCraft=window.egCraftRegional;
  window.egCraftRegional=function(rid,index){
@@ -3224,7 +3224,7 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
     const def=(window.egRegionalExpeditionDefs||[]).find(x=>x.regionId===rid&&x.tier===tier);
     if(!def){preview.textContent='Choose a region and expedition to see its rewards.';return;}
     const advanced=tier==='advanced';
-    preview.innerHTML='<b>🎒 Return rewards</b><div>🌰 '+(advanced?40:25)+' Acorns</div><div>💎 '+(advanced?2:1)+' Essence</div><div>'+def.icon+' '+def.reward+' '+def.resource+'</div><div>💛 Each companion: +'+(advanced?5:3)+' friendship · +'+(advanced?14:8)+' companion XP</div><small>Rewards are granted when the team returns. Regional resources are added to your satchel.</small>';
+    preview.innerHTML='<b>🎒 Return rewards</b><div>🌰 '+(advanced?40:25)+' Acorns</div><div>'+def.icon+' '+def.reward+' '+def.resource+'</div><div>💛 Each companion: +'+(advanced?5:3)+' friendship · +'+(advanced?14:8)+' companion XP</div><small>Rewards are granted when the team returns. Regional resources are added to your satchel.</small>';
   }
   if(setup){setup.appendChild(preview);challenge?.addEventListener('change',updatePreview);region?.addEventListener('change',updatePreview);updatePreview();}
   const priorReturn=window.returnCompanionExpedition;
@@ -3232,7 +3232,7 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
     const before=companionExpedition.active?{...companionExpedition.active,team:[...(companionExpedition.active.team||[])]}:null;
     if(!before){priorReturn.apply(this,arguments);return;}
     const advanced=before.tier==='advanced';
-    const acornBonus=advanced?15:0, essenceBonus=advanced?1:0;
+    const acornBonus=advanced?15:0;
     priorReturn.apply(this,arguments);
     if(companionExpedition.active)return;
     const xp=advanced?14:8,bond=advanced?5:3;
@@ -3250,7 +3250,7 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
     if(typeof renderKeeper==='function')renderKeeper();
     if(typeof egSave==='function')egSave();
     const growth=' Companions gained +'+xp+' experience and +'+bond+' friendship each.';
-    const bonus=advanced?' Advanced expedition bonus: +15 Acorns and +1 Essence.':'';
+    const bonus=advanced?' Advanced expedition bonus: +15 Acorns.':'';
     companionExpedition.lastReport=(companionExpedition.lastReport||'Your companions returned.')+growth+bonus;
     const logs=companionExpedition.discoveryLog||[];
     if(logs.length)logs[logs.length-1].text+=growth+bonus;
@@ -3284,16 +3284,16 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
 /* Step 151a — define the curated Moonpetal recipe catalog before the recipe engine initializes. */
 (function(){
  const catalog=[
-  {id:'mp-moonflower-lantern',name:'Moonflower Lantern',icon:'🏮',desc:'A silver-framed lantern with a moonlit flower at its heart.',category:'decoration',materials:{MoonpetalSilk:8},acorns:20,essence:1,kind:'lighting'},
-  {id:'mp-petalwind-chimes',name:'Petalwind Chimes',icon:'🎐',desc:'Delicate silver chimes strung with pressed meadow petals.',category:'decoration',materials:{MoonpetalSilk:6},acorns:15,essence:1,kind:'accent'},
-  {id:'mp-moonpetal-fountain',name:'Moonpetal Fountain',icon:'⛲',desc:'A little stone fountain where moonlit water gathers beneath blossoms.',category:'decoration',materials:{MoonpetalSilk:12},acorns:35,essence:2,kind:'garden'},
-  {id:'mp-blossom-arch',name:'Blossom Arch',icon:'🌸',desc:'A graceful garden arch wrapped in soft pink meadow flowers.',category:'decoration',materials:{MoonpetalSilk:10},acorns:30,essence:2,kind:'garden'},
-  {id:'mp-moonpetal-medley',name:'Moonpetal Medley',icon:'🌙',desc:'A fragrant magical berry blend. Grants +2 Intelligence, +2 Magic, and +1 Endurance.',category:'treat',materials:{MoonpetalSilk:3,Moonberry:3},acorns:10,essence:1,bonuses:{intelligence:2,magic:2,endurance:1}},
-  {id:'mp-starlight-tart',name:'Starlight Berry Tart',icon:'🥧',desc:'A bright little tart. Grants +2 Strength, +2 Agility, and +1 Magic.',category:'treat',materials:{MoonpetalSilk:3,Starberry:3},acorns:10,essence:1,bonuses:{strength:2,agility:2,magic:1}},
-  {id:'mp-heartblossom-preserve',name:'Heartblossom Preserve',icon:'🍯',desc:'A gentle preserve. Grants +2 Endurance, +2 Intelligence, and +1 Strength.',category:'treat',materials:{MoonpetalSilk:3,Heartberry:3},acorns:10,essence:1,bonuses:{endurance:2,intelligence:2,strength:1}},
-  {id:'mp-moonstone-locket',name:'Moonstone Locket',icon:'📿',desc:'A tiny keepsake holding the soft glow of Moonpetal Meadow.',category:'keepsake',materials:{MoonpetalSilk:7},acorns:25,essence:2},
-  {id:'mp-meadow-journal',name:'Meadow Journal',icon:'📖',desc:'A pressed-flower journal filled with Clover’s favorite discoveries.',category:'keepsake',materials:{MoonpetalSilk:6},acorns:20,essence:1},
-  {id:'mp-clovers-compass',name:'Clover’s Compass',icon:'🧭',desc:'A delicate compass that always seems to point toward a new discovery.',category:'keepsake',materials:{MoonpetalSilk:9},acorns:30,essence:2}
+  {id:'mp-moonflower-lantern',name:'Moonflower Lantern',icon:'🏮',desc:'A silver-framed lantern with a moonlit flower at its heart.',category:'decoration',materials:{MoonpetalSilk:8},acorns:20,kind:'lighting'},
+  {id:'mp-petalwind-chimes',name:'Petalwind Chimes',icon:'🎐',desc:'Delicate silver chimes strung with pressed meadow petals.',category:'decoration',materials:{MoonpetalSilk:6},acorns:15,kind:'accent'},
+  {id:'mp-moonpetal-fountain',name:'Moonpetal Fountain',icon:'⛲',desc:'A little stone fountain where moonlit water gathers beneath blossoms.',category:'decoration',materials:{MoonpetalSilk:12},acorns:35,kind:'garden'},
+  {id:'mp-blossom-arch',name:'Blossom Arch',icon:'🌸',desc:'A graceful garden arch wrapped in soft pink meadow flowers.',category:'decoration',materials:{MoonpetalSilk:10},acorns:30,kind:'garden'},
+  {id:'mp-moonpetal-medley',name:'Moonpetal Medley',icon:'🌙',desc:'A fragrant magical berry blend. Grants +2 Intelligence, +2 Magic, and +1 Endurance.',category:'treat',materials:{MoonpetalSilk:3,Moonberry:3},acorns:10,bonuses:{intelligence:2,magic:2,endurance:1}},
+  {id:'mp-starlight-tart',name:'Starlight Berry Tart',icon:'🥧',desc:'A bright little tart. Grants +2 Strength, +2 Agility, and +1 Magic.',category:'treat',materials:{MoonpetalSilk:3,Starberry:3},acorns:10,bonuses:{strength:2,agility:2,magic:1}},
+  {id:'mp-heartblossom-preserve',name:'Heartblossom Preserve',icon:'🍯',desc:'A gentle preserve. Grants +2 Endurance, +2 Intelligence, and +1 Strength.',category:'treat',materials:{MoonpetalSilk:3,Heartberry:3},acorns:10,bonuses:{endurance:2,intelligence:2,strength:1}},
+  {id:'mp-moonstone-locket',name:'Moonstone Locket',icon:'📿',desc:'A tiny keepsake holding the soft glow of Moonpetal Meadow.',category:'keepsake',materials:{MoonpetalSilk:7},acorns:25},
+  {id:'mp-meadow-journal',name:'Meadow Journal',icon:'📖',desc:'A pressed-flower journal filled with Clover’s favorite discoveries.',category:'keepsake',materials:{MoonpetalSilk:6},acorns:20},
+  {id:'mp-clovers-compass',name:'Clover’s Compass',icon:'🧭',desc:'A delicate compass that always seems to point toward a new discovery.',category:'keepsake',materials:{MoonpetalSilk:9},acorns:30}
  ];
  window.egMoonpetalRecipeCatalog=catalog;
  catalog.forEach(x=>{if(x.category==='decoration'){if(!decorCatalog.some(y=>y.id===x.id))decorCatalog.push({...x,region:'meadow',unlockLevel:5});}else if(!recipes.some(y=>y.id===x.id))recipes.push({...x,region:'meadow'});});
@@ -3391,7 +3391,7 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
     const missing=rows.find(x=>x.have<x.need);
     if(missing)return showToast('You need '+missing.need+' '+missing.label+'; you have '+missing.have+'.');
     if(Number(item.acorns)>0)keeper.acorns-=Number(item.acorns);
-    if(Number(item.essence)>0)keeper.essence-=Number(item.essence);
+    
     Object.entries(item.materials||{}).forEach(([key,amount])=>{egWorld.resources[key]=(Number(egWorld.resources[key])||0)-Number(amount)});
     groveItems.crafted.push(item.id);
     if(typeof decorCatalog!=='undefined'&&decorCatalog.some(x=>x.id===item.id)&&!groveItems.stored.includes(item.id))groveItems.stored.push(item.id);
@@ -4496,16 +4496,16 @@ function egOpenLibraryArea(key){
 (function(){
  const KEY='enchantedGroveKnownRecipesV1';
  const catalog=[
-  {id:'mp-moonflower-lantern',name:'Moonflower Lantern',icon:'🏮',desc:'A silver-framed lantern with a moonlit flower at its heart.',category:'decoration',materials:{MoonpetalSilk:8},acorns:20,essence:1,kind:'lighting'},
-  {id:'mp-petalwind-chimes',name:'Petalwind Chimes',icon:'🎐',desc:'Delicate silver chimes strung with pressed meadow petals.',category:'decoration',materials:{MoonpetalSilk:6},acorns:15,essence:1,kind:'accent'},
-  {id:'mp-moonpetal-fountain',name:'Moonpetal Fountain',icon:'⛲',desc:'A little stone fountain where moonlit water gathers beneath blossoms.',category:'decoration',materials:{MoonpetalSilk:12},acorns:35,essence:2,kind:'garden'},
-  {id:'mp-blossom-arch',name:'Blossom Arch',icon:'🌸',desc:'A graceful garden arch wrapped in soft pink meadow flowers.',category:'decoration',materials:{MoonpetalSilk:10},acorns:30,essence:2,kind:'garden'},
-  {id:'mp-moonpetal-medley',name:'Moonpetal Medley',icon:'🌙',desc:'A fragrant magical berry blend. Grants +2 Intelligence, +2 Magic, and +1 Endurance.',category:'treat',materials:{MoonpetalSilk:3,Moonberry:3},acorns:10,essence:1,bonuses:{intelligence:2,magic:2,endurance:1}},
-  {id:'mp-starlight-tart',name:'Starlight Berry Tart',icon:'🥧',desc:'A bright little tart. Grants +2 Strength, +2 Agility, and +1 Magic.',category:'treat',materials:{MoonpetalSilk:3,Starberry:3},acorns:10,essence:1,bonuses:{strength:2,agility:2,magic:1}},
-  {id:'mp-heartblossom-preserve',name:'Heartblossom Preserve',icon:'🍯',desc:'A gentle preserve. Grants +2 Endurance, +2 Intelligence, and +1 Strength.',category:'treat',materials:{MoonpetalSilk:3,Heartberry:3},acorns:10,essence:1,bonuses:{endurance:2,intelligence:2,strength:1}},
-  {id:'mp-moonstone-locket',name:'Moonstone Locket',icon:'📿',desc:'A tiny keepsake holding the soft glow of Moonpetal Meadow.',category:'keepsake',materials:{MoonpetalSilk:7},acorns:25,essence:2},
-  {id:'mp-meadow-journal',name:'Meadow Journal',icon:'📖',desc:'A pressed-flower journal filled with Clover’s favorite discoveries.',category:'keepsake',materials:{MoonpetalSilk:6},acorns:20,essence:1},
-  {id:'mp-clovers-compass',name:'Clover’s Compass',icon:'🧭',desc:'A delicate compass that always seems to point toward a new discovery.',category:'keepsake',materials:{MoonpetalSilk:9},acorns:30,essence:2}
+  {id:'mp-moonflower-lantern',name:'Moonflower Lantern',icon:'🏮',desc:'A silver-framed lantern with a moonlit flower at its heart.',category:'decoration',materials:{MoonpetalSilk:8},acorns:20,kind:'lighting'},
+  {id:'mp-petalwind-chimes',name:'Petalwind Chimes',icon:'🎐',desc:'Delicate silver chimes strung with pressed meadow petals.',category:'decoration',materials:{MoonpetalSilk:6},acorns:15,kind:'accent'},
+  {id:'mp-moonpetal-fountain',name:'Moonpetal Fountain',icon:'⛲',desc:'A little stone fountain where moonlit water gathers beneath blossoms.',category:'decoration',materials:{MoonpetalSilk:12},acorns:35,kind:'garden'},
+  {id:'mp-blossom-arch',name:'Blossom Arch',icon:'🌸',desc:'A graceful garden arch wrapped in soft pink meadow flowers.',category:'decoration',materials:{MoonpetalSilk:10},acorns:30,kind:'garden'},
+  {id:'mp-moonpetal-medley',name:'Moonpetal Medley',icon:'🌙',desc:'A fragrant magical berry blend. Grants +2 Intelligence, +2 Magic, and +1 Endurance.',category:'treat',materials:{MoonpetalSilk:3,Moonberry:3},acorns:10,bonuses:{intelligence:2,magic:2,endurance:1}},
+  {id:'mp-starlight-tart',name:'Starlight Berry Tart',icon:'🥧',desc:'A bright little tart. Grants +2 Strength, +2 Agility, and +1 Magic.',category:'treat',materials:{MoonpetalSilk:3,Starberry:3},acorns:10,bonuses:{strength:2,agility:2,magic:1}},
+  {id:'mp-heartblossom-preserve',name:'Heartblossom Preserve',icon:'🍯',desc:'A gentle preserve. Grants +2 Endurance, +2 Intelligence, and +1 Strength.',category:'treat',materials:{MoonpetalSilk:3,Heartberry:3},acorns:10,bonuses:{endurance:2,intelligence:2,strength:1}},
+  {id:'mp-moonstone-locket',name:'Moonstone Locket',icon:'📿',desc:'A tiny keepsake holding the soft glow of Moonpetal Meadow.',category:'keepsake',materials:{MoonpetalSilk:7},acorns:25},
+  {id:'mp-meadow-journal',name:'Meadow Journal',icon:'📖',desc:'A pressed-flower journal filled with Clover’s favorite discoveries.',category:'keepsake',materials:{MoonpetalSilk:6},acorns:20},
+  {id:'mp-clovers-compass',name:'Clover’s Compass',icon:'🧭',desc:'A delicate compass that always seems to point toward a new discovery.',category:'keepsake',materials:{MoonpetalSilk:9},acorns:30}
  ];
  const oldIds=new Set(['seed-packet','woven-wreath','star-charm']);
  // Keep legacy items in their original catalogs for existing inventories, but exclude them from new discovery.
@@ -4582,7 +4582,7 @@ function egOpenLibraryArea(key){
    if(item.category!=='treat'&&groveItems.crafted.includes(id))return showToast('You have already crafted this keepsake or decoration.');
    if(item.category==='decoration')return oldCraft.apply(this,arguments);
    if(item.acorns)keeper.acorns-=item.acorns;
-   if(item.essence)keeper.essence-=item.essence;
+   if(item.essence)
    Object.entries(item.materials||{}).forEach(([key,n])=>egWorld.resources[key]=(Number(egWorld.resources[key])||0)-n);
    if(item.category==='treat'){
      egWorld.specialTreats=egWorld.specialTreats||{};
