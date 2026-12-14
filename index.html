@@ -5570,7 +5570,7 @@ function egOpenLibraryArea(key){
   window.egCraftCrossRegionRecipe=function(id){
     const x=recipes.find(r=>r.id===id);if(!x||!readKnown().includes(id))return showToast('Discover this recipe in the Forgotten Archive first.');
     if(!canCraft(x)){const m=materialCost(x).find(v=>v.have<v.need);return showToast('You need '+(m.need-m.have)+' more '+m.meta.label+'.');}
-    materialCost(x).forEach(m=>window.egWorld.resources[m.key]=m.have-m.need);
+    materialCost(x).forEach(m=>egWorld.resources[m.key]=m.have-m.need);
     groveItems.crafted=Array.isArray(groveItems.crafted)?groveItems.crafted:[];groveItems.stored=Array.isArray(groveItems.stored)?groveItems.stored:[];groveItems.craftedCounts=groveItems.craftedCounts||{};
     groveItems.crafted.push(id);groveItems.stored.push(id);groveItems.craftedCounts[id]=(Number(groveItems.craftedCounts[id])||0)+1;
     if(typeof saveItems==='function')saveItems();if(typeof egSave==='function')egSave();
