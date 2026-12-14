@@ -16,9 +16,9 @@
   if(extra.price!==undefined&&row.price===null)row.price=extra.price;
   return row;
  };
- const market=Array.isArray(window.hearthsteadMarket)?window.hearthsteadMarket:[];
+ const market=typeof hearthsteadMarket!=='undefined'&&Array.isArray(hearthsteadMarket)?hearthsteadMarket:[];
  market.forEach(item=>add(item,'market',{price:item.acorns}));
- const shops=Array.isArray(window.artisanShops)?window.artisanShops:[];
+ const shops=typeof artisanShops!=='undefined'&&Array.isArray(artisanShops)?artisanShops:[];
  shops.forEach(shop=>(shop.stock||[]).forEach(id=>{const row=byId.get(id);if(row&&!row.shopIds.includes(shop.id))row.shopIds.push(shop.id);}));
  const decor=Array.isArray(window.decorCatalog)?window.decorCatalog:[];
  decor.forEach(item=>add(item,'decor-catalog'));
@@ -28,7 +28,7 @@
  cross.forEach(item=>add(item,'cross-region-recipe'));
  const moon=Array.isArray(window.egMoonpetalRecipeCatalog)?window.egMoonpetalRecipeCatalog:[];
  moon.forEach(item=>add(item,'moonpetal-recipe'));
- const oldRegions=Array.isArray(window.regionalCollections)?window.regionalCollections:[];
+ const oldRegions=typeof regionalCollections!=='undefined'&&Array.isArray(regionalCollections)?regionalCollections:[];
  oldRegions.forEach(group=>(group.items||[]).forEach(item=>add({...item,region:group.region},'legacy-regional-collection',{legacy:true})));
  const rows=[...byId.values()].map(row=>({...row,sources:[...row.sources],shopIds:[...row.shopIds],recipeSources:[...row.recipeSources]}));
  const duplicates=rows.filter(row=>row.sources.length>1).map(row=>({id:row.id,sources:row.sources}));
