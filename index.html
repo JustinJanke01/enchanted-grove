@@ -8432,3 +8432,17 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
 <script src="scripts/step302-regional-shop-render-routing.js"></script>
 <script src="scripts/step303-hearthstead-tiered-marketplace.js"></script>
 
+
+<style id="eg-decorate-aspect-ratio-fix">
+/* Keep room backgrounds and decoration PNGs at their natural proportions.
+   This overrides older object-fit:fill rules without altering placement state. */
+.room-canvas .home-interior-art,
+.home-interior-stage .room-canvas .home-interior-art{
+ object-fit:contain!important;
+}
+.spatial-object img,
+.home-spatial-objects .spatial-object img,
+.spatial-decor .spatial-object img{
+ object-fit:contain!important;
+}
+</style>
