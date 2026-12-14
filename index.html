@@ -537,6 +537,31 @@ button{font:inherit;cursor:pointer;border:0}
 .brook-training-card button:disabled{cursor:not-allowed;background:#9aa99a;color:#f8f8ef}
 @media(max-width:520px){.brook-training-roster{grid-template-columns:1fr}.brook-training-sprite{width:70px;height:70px;flex-basis:70px}}
 </style>
+<style id="eg-creature-circle-simplified">
+/* Keep existing companion IDs and progression logic; simplify only the Circle UI. */
+#creatureDrawer .gathering-launch,
+#creatureDrawer .creature-section:has(#pipWardrobeList),
+#creatureDrawer .creature-section:has(#pipHabitatSelect),
+#creatureDrawer .creature-section:has(#scoutReport),
+#creatureDrawer .creature-section:has(> h3:first-child):not(:has(.affection-track)):not(:has(.clover-card-head)),
+#creatureDrawer .creature-note,
+#creatureDrawer .creature-section .personality-card,
+#creatureDrawer #cloverHabitatSelect,
+#creatureDrawer label[for="cloverHabitatSelect"],
+#creatureDrawer #cloverHabitatNote,
+#creatureDrawer .gift-btn,
+#creatureDrawer #cloverStoryButton,
+#creatureDrawer #brookStoryButton,
+#creatureDrawer #fernStoryButton {display:none!important}
+#creatureDrawer .clover-friend-card:has(#cloverBondPanel[style*="display: none"]),
+#creatureDrawer .brook-friend-card:has(#brookBondPanel[style*="display: none"]),
+#creatureDrawer .fern-friend-card:has(#fernBondPanel[style*="display: none"]),
+#creatureDrawer .marigold-friend-card:has(#marigoldBondPanel[style*="display: none"]){display:none!important}
+#creatureDrawer .clover-friend-card:has(#cloverBondPanel[style*="display:none"]),
+#creatureDrawer .brook-friend-card:has(#brookBondPanel[style*="display:none"]),
+#creatureDrawer .fern-friend-card:has(#fernBondPanel[style*="display:none"]),
+#creatureDrawer .marigold-friend-card:has(#marigoldBondPanel[style*="display:none"]){display:none!important}
+</style>
 </head>
 <body>
 <div class="app">
