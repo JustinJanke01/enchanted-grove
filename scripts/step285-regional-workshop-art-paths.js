@@ -9,7 +9,7 @@
   if(/^brook-/.test(id))return 'decorations/crystalbrook/';
   if(/^suncrest-/.test(id))return 'decorations/suncrest-gardens/';
   if(/^peaks-/.test(id))return 'decorations/frostfall-peaks/';
-  if(/^blend-woods-meadow-/.test(id))return 'decorations/moonpetal-meadow/';
+  if(/^blend-woods-meadow-/.test(id))return 'decorations/recipes/';
   if(/^blend-woods-brook-|^blend-meadow-brook-|^blend-brook-gardens-/.test(id))return id.startsWith('blend-brook-gardens-')?'decorations/suncrest-gardens/':'decorations/crystalbrook/';
   if(/^blend-woods-peaks-|^blend-meadow-peaks-|^blend-brook-peaks-|^blend-peaks-gardens-/.test(id))return 'decorations/frostfall-peaks/';
   if(/^blend-woods-gardens-|^blend-meadow-gardens-/.test(id))return 'decorations/suncrest-gardens/';
