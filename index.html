@@ -828,7 +828,25 @@ function renderCreatureJournal(){
 
 
 function openCreatures(){closePanels();document.getElementById('creatureDrawer').classList.add('open');document.getElementById('backdrop').classList.add('open');renderPipBond();renderPipHabitat();renderCloverFriend();renderBrookFriend();renderFernFriend();renderCreatureJournal()}
-function openCreatureExpeditions(){closePanels();document.getElementById("expeditionDockDrawer").classList.add("open");document.getElementById("backdrop").classList.add("open");renderCompanionExpedition();renderExpeditionKeepsakes()}
+function openCreatureExpeditions(){
+  closePanels();
+  const drawer=document.getElementById('expeditionDockDrawer');
+  if(!drawer)return;
+  // Keep this panel outside the map viewport: map transforms, clipping and
+  // overlays must never obscure the expedition controls.
+  if(drawer.parentElement!==document.body)document.body.appendChild(drawer);
+  drawer.style.setProperty('position','fixed','important');
+  drawer.style.setProperty('top','0','important');
+  drawer.style.setProperty('right','0','important');
+  drawer.style.setProperty('bottom','0','important');
+  drawer.style.setProperty('height','100dvh','important');
+  drawer.style.setProperty('z-index','2147483647','important');
+  drawer.style.setProperty('display','block','important');
+  drawer.classList.add('open');
+  document.getElementById('backdrop')?.classList.add('open');
+  try{renderCompanionExpedition();renderExpeditionKeepsakes()}
+  catch(error){console.error('Expedition drawer render failed',error);showToast('The expedition panel opened, but some details could not load.')}
+}
 function closePanels(){document.getElementById('locationPanel').classList.remove('open');document.getElementById('questDrawer').classList.remove('open');document.getElementById('creatureDrawer').classList.remove('open');document.getElementById('expeditionDockDrawer')?.classList.remove('open');document.getElementById('progressDrawer').classList.remove('open');document.getElementById('workshopDrawer').classList.remove('open');document.getElementById('marketplaceDrawer')?.classList.remove('open');document.getElementById('restorationDrawer').classList.remove('open');document.getElementById('settingsDrawer').classList.remove('open');document.getElementById('calendarDrawer').classList.remove('open');document.getElementById('backdrop').classList.remove('open');document.getElementById('backdrop').style.background=''}
 document.addEventListener('keydown',event=>{if(event.key==='Escape'){closePanels();document.getElementById('calendarDrawer')?.classList.remove('open')}});
 const questPool=[
