@@ -8,7 +8,7 @@
   clover:{kind:'resource',key:'MoonpetalSilk',amount:3,label:'Moonpetal Silk'},
   brook:{kind:'resource',key:'Riverglass',amount:3,label:'Riverglass'},
   tansy:{kind:'resource',key:'Frostcrystal',amount:3,label:'Frostcrystal'},
-  marigold:{kind:'resource',key:'Sunstone',amount:3,label:'Sunstone'}
+  marigold:{kind:'resource',key:'Sunpetal',amount:3,label:'Sunpetal'}
  };
  api.rewardsFor=function(event){return (event.companions||[]).map(id=>Object.assign({companion:id},api.rewardMap[id]||{})).filter(x=>x.kind)};
  // Idempotent per encounter instance: engine tracks claimed instance IDs.
@@ -24,6 +24,9 @@
   if(typeof saveKeeper==='function')saveKeeper();
   if(typeof egSave==='function')egSave();
   if(typeof renderKeeper==='function')renderKeeper();
+  // Refresh any open Workshop inventory after a reward claim.
+  if(document.getElementById('workshopDrawer')?.classList.contains('open')&&typeof renderWorkshop==='function')renderWorkshop('craft');
+  if(typeof egRender==='function')egRender();
   return true;
  };
 })(window);
