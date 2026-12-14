@@ -5991,6 +5991,28 @@ function egOpenLibraryArea(key){
   renderStats();
 })();
 </script>
+<script id="eg-expedition-close-compatibility">
+(function(){
+  // Later game systems replace closePanels and omit the River Dock drawer.
+  // Keep its close behavior integrated with the final global handler.
+  const previousClose=window.closePanels;
+  window.closePanels=function(){
+    const result=typeof previousClose==='function'?previousClose.apply(this,arguments):undefined;
+    const expedition=document.getElementById('expeditionDockDrawer');
+    expedition?.classList.remove('open');
+    const backdrop=document.getElementById('backdrop');
+    if(backdrop&&!document.querySelector('.creature-drawer.open,.drawer.open,.settings-drawer.open,.location-panel.open,.eg-screen-drawer.open'))backdrop.classList.remove('open');
+    return result;
+  };
+  const drawer=document.getElementById('expeditionDockDrawer');
+  const closeButton=drawer?.querySelector('.drawer-head .close');
+  if(closeButton)closeButton.addEventListener('click',function(event){
+    event.preventDefault();
+    event.stopPropagation();
+    window.closePanels();
+  });
+})();
+</script>
 </body>
 <script id="step140-regional-shop-experience-polish">
 /* Step 140 — unify regional shop presentation and show collection progress. */
