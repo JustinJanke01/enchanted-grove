@@ -17,7 +17,7 @@
  const typeFor=kind=>{
   const k=String(kind||'accent').toLowerCase();
   const map={seating:'chair',chair:'chair',sofa:'sofa',ottoman:'ottoman',bench:'bench',
-   table:'table',desk:'desk',lamp:'lamp',lighting:'ceiling',ceiling:'ceiling',
+   table:'table',desk:'desk',lamp:'lamp',floorlamp:'floorlamp',lighting:'ceiling',ceiling:'ceiling',
    wall:'wall',tapestry:'wall',bookcase:'bookcase',cabinet:'cabinet',storage:'cabinet',
    plant:'plant',garden:'garden',fountain:'garden',bed:'bed',wardrobe:'wardrobe',
    vanity:'vanity',fireplace:'fireplace',rug:'rug',accent:'accent',magical:'accent'};
@@ -25,7 +25,7 @@
  };
  const sizeFor=type=>{
   const sizes={
-   sofa:[3.8,2.5],chair:[2.8,3.0],ottoman:[2.5,2.0],bench:[3.4,2.8],
+   sofa:[3.8,2.5],chair:[2.8,3.0],ottoman:[2.5,2.0],bench:[3.4,2.8],floorlamp:[1.8,3.4],
    table:[3.0,2.5],desk:[3.0,3.0],lamp:[1.8,2.8],ceiling:[2.4,2.8],
    wall:[3.0,3.2],bookcase:[2.8,3.8],cabinet:[3.0,3.8],plant:[2.0,2.8],
    garden:[3.4,3.4],bed:[4.2,4.0],wardrobe:[3.0,4.0],vanity:[2.8,3.2],
