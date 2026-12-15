@@ -3,7 +3,7 @@
  'use strict';
  const api=g.EGEncounters=g.EGEncounters||{};
  const KEY='eg_companion_encounters_v1';
- api.config={enabled:true,encounterChance:0.10,chanceStep:0.10,duoChance:0.25,historyLimit:100,recentWindow:8,rarityWeights:{common:75,rare:20,legendary:5}};
+ api.config={enabled:true,encounterChance:0.04,chanceStep:0.04,duoChance:0.25,historyLimit:100,recentWindow:8,rarityWeights:{common:75,rare:20,legendary:5}};
  let state={history:[],discovered:[],pending:null,questChance:0};
  try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&typeof saved==='object')state={...state,...saved}}catch(e){}
  state.discovered=Array.from(new Set([...(Array.isArray(state.discovered)?state.discovered:[]),...state.history.map(x=>x.eventId)]));
