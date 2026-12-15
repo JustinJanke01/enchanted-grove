@@ -38,6 +38,8 @@
 <meta name="theme-color" content="#213d2d">
 <meta name="description" content="A cozy household adventure in a magical woodland village.">
 <link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>The Enchanted Grove — Creature Habitats</title>
 <style>
 :root{--forest:#234631;--moss:#66834d;--gold:#d8ae5e;--paper:#fff8e8;--ink:#3c3427;--muted:#796f5b;--line:#ddcfaa;--shadow:0 8px 24px #14291d42}
@@ -616,6 +618,7 @@ button{font:inherit;cursor:pointer;border:0}
 <body>
 <div class="app">
 <header class="topbar">
+<button type="button" id="egMobileFullscreen" aria-label="Fullscreen game" title="Fullscreen game">⛶</button>
  <div class="brand">The Enchanted Grove<small>HEARTHSTEAD</small></div>
  <button class="player" onclick="openProgress()" style="background:transparent;color:inherit;text-align:left;border:0"><div class="avatar">🦔</div><div class="keeper-meta"><b>Keeper of the Grove</b><small id="levelLabel">Level 1 · New Keeper</small><span class="keeper-xp-track"><i id="topXpFill"></i></span></div></button>
  <div class="resources"><div class="resource" id="acornCount">🌰 120</div><div class="resource" id="bondTokenCount">🌸 0</div></div>
@@ -9821,5 +9824,27 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
   try{return previous.apply(this,arguments);}
   finally{if(layer&&nodes)layer.replaceChildren(...nodes);}
  };
+})();
+</script>
+
+<style>
+#egMobileFullscreen{display:none}
+@media (pointer:coarse){#egMobileFullscreen{display:inline-flex;align-items:center;justify-content:center;flex:0 0 30px;width:30px;height:30px;padding:0;border:1px solid #b99b60;border-radius:8px;background:#f8edcf;color:#334b38;font:bold 21px Arial;cursor:pointer}}
+@media (display-mode:standalone){#egMobileFullscreen{display:none!important}}
+#egFullscreenHelp{position:fixed;inset:0;z-index:2147483647;background:#0009;display:grid;place-items:center;padding:20px}
+#egFullscreenHelp[hidden]{display:none}
+#egFullscreenHelp section{max-width:340px;background:#fff5dd;color:#334b38;padding:20px;border-radius:14px;box-shadow:0 8px 30px #0005}
+#egFullscreenHelp button{padding:8px 16px;margin-top:12px;border:1px solid #b99b60;border-radius:8px;background:#526c49;color:white}
+</style>
+<script id="eg-mobile-fullscreen">
+(function(){
+ const b=document.getElementById('egMobileFullscreen');if(!b)return;
+ if(navigator.standalone||matchMedia('(display-mode: standalone)').matches){b.hidden=true;b.style.setProperty('display','none','important');return;}
+ function help(){
+ let el=document.getElementById('egFullscreenHelp');
+ if(!el){el=document.createElement('div');el.id='egFullscreenHelp';el.innerHTML='<section role="dialog" aria-modal="true" aria-label="Play fullscreen"><h3>Play without the address bar</h3><p>On iPhone, open the Grove in Safari, tap Share, then Add to Home Screen. Enable Open as Web App if shown. Launch the Grove from its new Home Screen icon.</p><p>Export a save backup in Settings first. The Home Screen app may have separate save storage; import your backup there if needed.</p><button type="button">Got it</button></section>';document.body.appendChild(el);el.querySelector('button').onclick=()=>{el.hidden=true;b.focus()};}el.hidden=false;el.querySelector('button').focus();
+ }
+ b.onclick=async()=>{try{if(document.fullscreenElement){await document.exitFullscreen();return;}if(document.documentElement.requestFullscreen){await document.documentElement.requestFullscreen();return;}if(document.documentElement.webkitRequestFullscreen){document.documentElement.webkitRequestFullscreen();return;}}catch(e){}help();};
+ document.addEventListener('fullscreenchange',()=>{b.textContent=document.fullscreenElement?'×':'⛶';b.setAttribute('aria-label',document.fullscreenElement?'Exit fullscreen':'Fullscreen game');});
 })();
 </script>
