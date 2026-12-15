@@ -111,6 +111,26 @@
   btn.onclick=action?()=>{close();if(typeof window.openDrawer==='function')window.openDrawer('quests')}:close;
   panel.hidden=false;panel.style.display='flex';
  }
+ function gift(){
+  if(typeof egWorld==='undefined'||typeof keeper==='undefined')return false;
+  const keys=['Acorns','Moonwood','MoonpetalSilk','Riverglass','Frostcrystal','Sunpetal','Sticks','Gemstones'];
+  const key=keys[Math.floor(Math.random()*keys.length)];
+  const label=({MoonpetalSilk:'Moonpetal Silk',Acorns:'Acorn',Sticks:'Stick',Gemstones:'Gemstone'})[key]||key;
+  const lines=["Look what I found on my little walk! I thought you might like it.","I tucked a little treasure away just for you.","A tiny surprise for my favorite Keeper!"];
+  say(lines[Math.floor(Math.random()*lines.length)]+' 🎁 1 '+label);
+  const btn=panel.querySelector('.eg-pip-action');
+  btn.textContent='🎁 Claim Gift';
+  let claimed=false;
+  btn.onclick=()=>{
+   if(claimed)return;
+   claimed=true;btn.disabled=true;
+   if(key==='Acorns'){keeper.acorns=(Number(keeper.acorns)||0)+1;saveKeeper();renderKeeper();}
+   else{egWorld.resources=egWorld.resources||{};egWorld.resources[key]=(Number(egWorld.resources[key])||0)+1;egSave();}
+   close();btn.disabled=false;
+   if(typeof showToast==='function')showToast('Pip gifted you 1 '+label+'! 🎁');
+  };
+  return true;
+ }
  function isHearthstead(){
   const main=document.getElementById('viewport');if(!main)return false;
   const blockers=['.woods-scene.open','.meadow-scene.open','.crystalbrook-scene.open','#homeInteriorScreen.open','#greatLibraryScreen.open','#hearthsteadGardenScreen.open','#worldMapDrawer.open','#frostfallScene.open','#suncrestScene.open'];
@@ -130,6 +150,7 @@
   }
   // Ordinary return greetings are occasional; first-time guidance and unlock notices are guaranteed.
   if(Math.random()>=0.50)return;
+  if(Math.random()<0.20&&gift())return;
   const available=greetings.map((_,i)=>i).filter(i=>i!==lastGreeting && !(state.recentGreetings||[]).includes(i));
   const pool=available.length?available:greetings.map((_,i)=>i).filter(i=>i!==lastGreeting);
   lastGreeting=pool[Math.floor(Math.random()*pool.length)];
