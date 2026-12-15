@@ -1805,6 +1805,8 @@ monthlyQuests.forEach(q=>egMonthlyReward(q));
 questState.active.forEach(q=>egNormalizeQuestCurrencyRewards(q,'daily'));
 questState.completed.daily.forEach(q=>egNormalizeQuestCurrencyRewards(q,'daily'));
 if(questState.weeklySelected)questState.weeklySelected.forEach(id=>{const q=weeklyQuests.find(x=>x.id===id);if(q)egNormalizeQuestCurrencyRewards(q,'weekly')});
+// Save the migration marker so a page refresh never halves the same reward twice.
+persistTaskLibrary();saveQuestState();
 
 function taskEditButton(period,id){return `<button type="button" class="task-edit-btn" onclick="editHouseholdTask('${period}','${String(id).replace(/'/g,"\\'")}')">✎ Edit</button>`}
 function findTask(period,id){return taskListFor(period).find(q=>q.id===id)}
