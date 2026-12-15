@@ -9592,3 +9592,29 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
  install(document.getElementById('spatialStage'),document.getElementById('spatialDecor'));
 })();
 </script>
+
+
+<script id="eg-cottage-default-furniture-sizes">
+(function(){
+ const prior=window.addSpatialItem;
+ if(typeof prior!=='function')return;
+ function defaultSize(id){
+  const d=spatialDefs[id]||{},type=String(d.type||'').toLowerCase(),name=String(d.name||'').toLowerCase();
+  if(/companion|creature|pet/.test(type)||/^(companion|creature|pet)[-_]/i.test(id))return .5;
+  if(/rug|carpet|runner/.test(type))return .8;
+  if(/lamp|light|ceiling|sconce|lantern|wall|mirror/.test(type))return .65;
+  if(/sofa|chair|ottoman|table|bookcase|desk|cabinet|bed|wardrobe|bench|vanity|fireplace|storage|shelf|seating|dresser|counter|stove/.test(type))return .7;
+  if(/rug|carpet/.test(name))return .8;
+  if(/lamp|lantern|sconce|chandelier|mirror|wall hanging/.test(name))return .65;
+  if(/sofa|settee|chair|table|cabinet|bookcase|bookshelf|bench|wardrobe|dresser|desk|bed|fireplace|shelf|sideboard|loveseat|chaise|ottoman/.test(name))return .7;
+  return .6;
+ }
+ window.addSpatialItem=function(id){
+  const before=new Set(spatialState.items.map(o=>o.uid));
+  const result=prior.apply(this,arguments);
+  const added=spatialState.items.filter(o=>!before.has(o.uid));
+  if(added.length){for(const o of added)o.scale=defaultSize(o.id);renderSpatial();saveSpatialSilently();}
+  return result;
+ };
+})();
+</script>
