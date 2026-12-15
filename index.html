@@ -9205,7 +9205,7 @@ function closeMoonlitCarnival(){
 <script id="eg-global-resource-hud">
 (function(){
  const bar=document.createElement('div');bar.id='egGlobalResourceHUD';bar.setAttribute('role','group');bar.setAttribute('aria-label','Resource balances');
- const defs=[['Acorns','🌰','Acorns'],['Moonwood','🪵','Moonwood'],['MoonpetalSilk','🌸','Moonpetal Silk'],['Riverglass','💧','Riverglass'],['Frostcrystal','❄️','Frostcrystal'],['Sunpetal','🌻','Sunpetal']];
+ const defs=[['Acorns','🌰','Acorns'],['Moonwood','🪵','Moonwood'],['MoonpetalSilk','🌸','Moonpetal Silk'],['Riverglass','💧','Riverglass'],['Frostcrystal','❄️','Frostcrystal'],['Sunpetal','🌻','Sunpetal'],['Gemstones','💎','Gemstones']];
  const chips=defs.map(([key,icon,label])=>{const chip=document.createElement('span');chip.className='eg-resource-chip';chip.title=label;const symbol=document.createElement('span');symbol.textContent=icon;symbol.setAttribute('aria-hidden','true');const value=document.createElement('span');value.textContent='0';chip.append(symbol,value);bar.appendChild(chip);return {key,label,chip,value}});
  const quest=document.createElement('button');quest.type='button';quest.id='egGlobalQuestLog';quest.setAttribute('aria-label','Open Quest Log');quest.innerHTML='<span aria-hidden="true">📜</span><strong>Quest Log</strong>';quest.onclick=()=>{const drawer=document.getElementById('questDrawer');if(drawer.classList.contains('open')){drawer.classList.remove('open');document.getElementById('backdrop').classList.remove('open');return;}openDrawer('quests');};bar.appendChild(quest);
  document.body.appendChild(bar);
