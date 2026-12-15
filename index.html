@@ -9482,3 +9482,44 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
  update();
 })();
 </script>
+
+<style id="eg-milestone-rewards-style">
+.eg-milestone-card{padding:10px;margin:8px 0;border:1px solid #d9d2bd;border-radius:12px;background:#faf7ed;color:#465b3c}.eg-milestone-card p{margin:5px 0;font-size:12px}.eg-milestone-card button{border:0;border-radius:8px;background:#526b49;color:white;padding:8px 12px;font-weight:bold}.eg-milestone-card button:disabled{opacity:.55}.eg-milestone-card small{display:block;color:#746c56}.eg-milestone-card.ready{border-color:#819c65;background:#eaf0df}
+</style>
+<script id="eg-keeper-milestone-rewards">
+(function(){
+ const rewards=[[10,250,1,"🦋","Butterfly Awakening"],[20,500,2,"💨","The Warmth of Home"],[30,750,3,"🐦","Woodland Visitors"],[40,1000,4,"🌸","The Petalwind Blessing"],[50,1250,5,"💧","Living Waters"],[60,1500,6,"🐇","Friends of the Forest"],[70,2000,7,"🏮","The Lanternkeepers' Gift"],[80,2500,8,"🧚","The Hidden Fae"],[90,3500,9,"🐉","The Grove's Gentle Dragon"],[100,5000,10,"🌳","Heart of the Enchanted Grove"]];
+ const drawer=document.getElementById('progressDrawer');if(!drawer)return;
+ const section=document.createElement('section');section.className='creature-section';section.innerHTML='<h3>Milestone Gifts</h3><p>Claim a gift from Pip every ten levels.</p><div id="egMilestoneGifts"></div><h3>Enchantments of Hearthstead</h3><p>Collect village enchantments now. Their animations will arrive with the future Hearthstead redesign.</p><div id="egEnchantmentCollection"></div>';drawer.appendChild(section);
+ function claimed(){return keeper.milestoneGifts||(keeper.milestoneGifts={});}
+ function render(){
+ const level=keeperLevel(),gifts=claimed();
+ const list=section.querySelector('#egMilestoneGifts'),collection=section.querySelector('#egEnchantmentCollection');
+ list.replaceChildren();collection.replaceChildren();
+ for(const [lv,acorns,gems,icon,name] of rewards){
+ const done=!!gifts[lv],ready=level>=lv&&!done;
+ const card=document.createElement('div');card.className='eg-milestone-card'+(ready?' ready':'');
+ const title=document.createElement('b');title.textContent='Level '+lv+' · '+levelTitle(lv);card.appendChild(title);
+ const line=document.createElement('p');line.textContent='🌰 '+acorns.toLocaleString()+' Acorns · 💎 '+gems+' Gemstones';card.appendChild(line);
+ const extra=document.createElement('p');extra.textContent=icon+' '+name;card.appendChild(extra);
+ const btn=document.createElement('button');btn.type='button';btn.disabled=!ready;btn.textContent=done?'✓ Claimed':ready?'Claim milestone gifts':'🔒 Locked';btn.onclick=()=>claim(lv);card.appendChild(btn);list.appendChild(card);
+ const row=document.createElement('div');row.className='eg-rank-row'+(done?'':' eg-rank-future');const emblem=document.createElement('span');emblem.className='eg-rank-icon';emblem.textContent=icon;row.appendChild(emblem);const label=document.createElement('div');const b=document.createElement('b');b.textContent=name;label.appendChild(b);const small=document.createElement('small');small.textContent='Level '+lv+' · '+(done?'Unlocked · animation pending':ready?'Ready to claim':'Locked');label.appendChild(small);row.appendChild(label);collection.appendChild(row);
+ }
+ const count=rewards.filter(r=>gifts[r[0]]).length;const progress=document.createElement('p');progress.textContent=count+' of 10 enchantments awakened';collection.prepend(progress);
+ }
+ function claim(lv){
+ const reward=rewards.find(r=>r[0]===lv);if(!reward||keeperLevel()<lv||claimed()[lv])return;
+ const [,acorns,gems,icon,name]=reward;
+ egWorld.resources=egWorld.resources||{};
+ keeper.acorns=(Number(keeper.acorns)||0)+acorns;
+ egWorld.resources.Gemstones=(Number(egWorld.resources.Gemstones)||0)+gems;
+ claimed()[lv]=true;
+ saveKeeper();egSave();renderKeeper();if(typeof egRender==='function')egRender();render();
+ showToast('Pip: Wonderful work, Keeper! '+icon+' '+name+' unlocked · +'+acorns+' Acorns · +'+gems+' Gemstones!');
+ }
+ const prior=window.renderKeeper;let previousLevel=keeperLevel();
+ if(typeof prior==='function')window.renderKeeper=function(){const result=prior.apply(this,arguments);const now=keeperLevel();const unlocked=rewards.filter(r=>r[0]>previousLevel&&r[0]<=now&&!claimed()[r[0]]);previousLevel=now;render();if(unlocked.length)showToast('🎁 Milestone gifts ready! Visit your Keeper’s Journal.');return result;};
+ const open=window.openProgress;if(typeof open==='function')window.openProgress=function(){const result=open.apply(this,arguments);render();return result;};
+ render();
+})();
+</script>
