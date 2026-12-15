@@ -918,15 +918,16 @@ button{font:inherit;cursor:pointer;border:0}
 const viewport=document.getElementById('viewport'),world=document.getElementById('world');
 let scale=0.62,tx=0,ty=0,drag=null,pointers=new Map(),pinchStart=null,activeLocation=null,toastTimer;
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
-function applyTransform(){world.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`}
+function egBoundCameraAxis(pos,view,size){return size<=view?(view-size)/2:Math.max(view-size,Math.min(0,pos))}
+function applyTransform(){if(viewport.clientWidth&&viewport.clientHeight){tx=egBoundCameraAxis(tx,viewport.clientWidth,1648*scale);ty=egBoundCameraAxis(ty,viewport.clientHeight,1024*scale)}world.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`}
 function fitWorld(){const w=viewport.clientWidth,h=viewport.clientHeight;scale=Math.min(w/1648*1.55,h/1024*1.35,.82);scale=clamp(scale,.34,.82);tx=(w-1648*scale)/2;ty=(h-1024*scale)/2;applyTransform()}
 function resetView(){fitWorld()}
-function zoomAt(next,cx=viewport.clientWidth/2,cy=viewport.clientHeight/2){next=clamp(next,.32,1.35);const wx=(cx-tx)/scale,wy=(cy-ty)/scale;scale=next;tx=cx-wx*scale;ty=cy-wy*scale;applyTransform()}
+function zoomAt(next,cx=viewport.clientWidth/2,cy=viewport.clientHeight/2){next=clamp(next,Math.min(viewport.clientWidth/1648,viewport.clientHeight/1024,.32),1.35);const wx=(cx-tx)/scale,wy=(cy-ty)/scale;scale=next;tx=cx-wx*scale;ty=cy-wy*scale;applyTransform()}
 function zoomBy(f){zoomAt(scale*f)}
 function showToast(msg){const el=document.getElementById('toast');el.textContent=msg;el.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display='none',2300)}
 viewport.addEventListener('pointerdown',e=>{if(e.target.closest('button')||e.target.closest('.drawer')||e.target.closest('.location-panel'))return;viewport.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1)drag={x:e.clientX,y:e.clientY,tx,ty};if(pointers.size===2){const a=[...pointers.values()];pinchStart={distance:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),scale,cx:(a[0].x+a[1].x)/2,cy:(a[0].y+a[1].y)/2}}});
-viewport.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1&&drag){tx=drag.tx+(e.clientX-drag.x);ty=drag.ty+(e.clientY-drag.y);applyTransform()}else if(pointers.size===2&&pinchStart){const a=[...pointers.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),cx=(a[0].x+a[1].x)/2,cy=(a[0].y+a[1].y)/2;zoomAt(pinchStart.scale*d/pinchStart.distance,cx,cy)}});
-['pointerup','pointercancel','lostpointercapture'].forEach(ev=>viewport.addEventListener(ev,e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinchStart=null;if(!pointers.size)drag=null}));
+viewport.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1&&drag){tx=drag.tx+(e.clientX-drag.x);ty=drag.ty+(e.clientY-drag.y);applyTransform()}else if(pointers.size===2&&pinchStart){const a=[...pointers.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),cx=(a[0].x+a[1].x)/2,cy=(a[0].y+a[1].y)/2;const r=viewport.getBoundingClientRect();if(pinchStart.distance>0)zoomAt(pinchStart.scale*d/pinchStart.distance,cx-r.left,cy-r.top)}});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>viewport.addEventListener(ev,e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinchStart=null;if(pointers.size===1){const p=[...pointers.values()][0];drag={x:p.x,y:p.y,tx,ty}}else if(!pointers.size)drag=null}));
 function openHomeInterior(){closePanels();closeWorldMap();document.getElementById('homeInteriorScreen').classList.add('open');switchHomeRoom('hearth');renderPipHabitat()}
 function closeHomeInterior(){closeRoomPicker();closeExpansionPanel();document.getElementById('homeInteriorScreen').classList.remove('open')}
 function cottageExpanded(){return !!groveItems.homeExpansion?.kitchen}
@@ -2904,7 +2905,7 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
  const pointers=new Map();let drag=null,pinchStart=null;
  let scale=1,tx=0,ty=0;
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
- function apply(){inner.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`;}
+ function apply(){if(viewport.clientWidth&&viewport.clientHeight){tx=egBoundCameraAxis(tx,viewport.clientWidth,(inner.offsetWidth||1536)*scale);ty=egBoundCameraAxis(ty,viewport.clientHeight,(inner.offsetHeight||1024)*scale)}inner.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`;}
  function fitWorld(){
    const w=viewport.clientWidth,h=viewport.clientHeight;
    // Start closer than the full-kingdom fit while keeping the map centered.
@@ -2916,7 +2917,7 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
    tx=(w-width*scale)/2;ty=(h-height*scale)/2;apply();
  }
  function zoomAt(next,cx=viewport.clientWidth/2,cy=viewport.clientHeight/2){
-   next=clamp(next,.12,2.5);
+   next=clamp(next,Math.min(viewport.clientWidth/(inner.offsetWidth||1536),viewport.clientHeight/(inner.offsetHeight||1024),.12),2.5);
    const wx=(cx-tx)/scale,wy=(cy-ty)/scale;
    scale=next;tx=cx-wx*scale;ty=cy-wy*scale;apply();
  }
@@ -2947,11 +2948,11 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
    else if(pointers.size===2&&pinchStart){
      const a=[...pointers.values()],dist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
      const cx=(a[0].x+a[1].x)/2,cy=(a[0].y+a[1].y)/2;
-     zoomAt(pinchStart.scale*dist/pinchStart.distance,cx,cy);
+     const r=viewport.getBoundingClientRect();if(pinchStart.distance>0)zoomAt(pinchStart.scale*dist/pinchStart.distance,cx-r.left,cy-r.top);
    }
  });
  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>viewport.addEventListener(ev,e=>{
-   pointers.delete(e.pointerId);if(pointers.size<2)pinchStart=null;if(!pointers.size)drag=null;
+   pointers.delete(e.pointerId);if(pointers.size<2)pinchStart=null;if(pointers.size===1){const p=[...pointers.values()][0];drag={x:p.x,y:p.y,tx,ty}}else if(!pointers.size)drag=null;
  }));
  const mapDrawer=document.getElementById('worldMapDrawer');
  const oldOpen=window.openWorldMap;
@@ -9602,13 +9603,13 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
    const w=canvas.offsetWidth,h=canvas.offsetHeight;if(!w||!h)return;
    x=Math.min(0,Math.max(w*(1-z),x));y=Math.min(0,Math.max(h*(1-z),y));
    canvas.style.transform='translate('+x+'px,'+y+'px) scale('+z+')';
-   canvas.style.clipPath='inset('+(-y/z)+'px '+Math.max(0,(w*z+x-w)/z)+'px '+Math.max(0,(h*z+y-h)/z)+'px '+(-x/z)+'px)';
+   canvas.style.clipPath=z===1?'none':'inset('+(-y/z)+'px '+Math.max(0,(w*z+x-w)/z)+'px '+Math.max(0,(h*z+y-h)/z)+'px '+(-x/z)+'px)';
    controls.style.left=((w-46-x)/z)+'px';controls.style.top=((10-y)/z)+'px';controls.style.transform='scale('+1/z+')';
-   buttons[0].disabled=z>=2.5;buttons[1].disabled=z<=1;
+   buttons[0].disabled=z>=2.5-1e-6;buttons[1].disabled=z<=1+1e-6;
   }
   function reset(){z=1;x=0;y=0;points.clear();canvas.classList.remove('eg-panning');apply();}
   function zoom(next,cx=canvas.offsetWidth/2,cy=canvas.offsetHeight/2){
-   next=Math.max(1,Math.min(2.5,next));x=cx-(cx-x)*next/z;y=cy-(cy-y)*next/z;z=next;apply();
+   next=Math.max(1,Math.min(2.5,next));if(next<1.000001){reset();return}x=cx-(cx-x)*next/z;y=cy-(cy-y)*next/z;z=next;apply();
   }
   function local(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left+x,y:e.clientY-r.top+y};}
   canvas.addEventListener('wheel',e=>{if(e.target.closest('.eg-cottage-camera-controls'))return;e.preventDefault();const p=local(e);zoom(z*Math.exp(-e.deltaY*.002),p.x,p.y);},{passive:false});
