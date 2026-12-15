@@ -187,5 +187,32 @@
    }
  }
  `;
+ style.textContent+=`
+ /* Move the actual placed object, independently of its image rotation. */
+ ${['fern','clover','brook','tansy','marigold'].map((id,i)=>`
+ #roomSpatialObjects .spatial-object:has(img[src*="${id}-pixel.png"]),
+ #spatialObjects .spatial-object:not(.selected):has(img[src*="${id}-pixel.png"]){
+ animation:egRoam${i} ${[4.5,5,5.5,6,5.8][i]}s linear infinite!important;
+ }
+ .spatial-object:has(img[src*="${id}-pixel.png"]) img{
+ animation:egFacing${i} ${[4.5,5,5.5,6,5.8][i]}s linear infinite!important;
+ }
+ @keyframes egRoam${i}{
+ ${[
+ '0%,100%{transform:translate(-50%,-50%)} 12%{transform:translate(-50%,-50%) translate(20px,-32px)} 24%{transform:translate(-50%,-50%) translate(40px,0)} 36%{transform:translate(-50%,-50%) translate(60px,-32px)} 48%,52%{transform:translate(-50%,-50%) translate(80px,0)} 64%{transform:translate(-50%,-50%) translate(60px,-32px)} 76%{transform:translate(-50%,-50%) translate(40px,0)} 88%{transform:translate(-50%,-50%) translate(20px,-32px)}',
+ '0%,100%{transform:translate(-50%,-50%)} 12%{transform:translate(-50%,-50%) translate(18px,-25px)} 24%{transform:translate(-50%,-50%) translate(36px,0)} 36%{transform:translate(-50%,-50%) translate(54px,-28px)} 48%,52%{transform:translate(-50%,-50%) translate(72px,0)} 64%{transform:translate(-50%,-50%) translate(54px,-25px)} 76%{transform:translate(-50%,-50%) translate(36px,0)} 88%{transform:translate(-50%,-50%) translate(18px,-25px)}',
+ '0%,100%{transform:translate(-50%,-50%)} 25%{transform:translate(-50%,-50%) translate(45px,-12px)} 50%{transform:translate(-50%,-50%) translate(90px,0)} 75%{transform:translate(-50%,-50%) translate(45px,12px)}',
+ '0%,100%{transform:translate(-50%,-50%)} 10%{transform:translate(-50%,-50%) translate(20px,-6px)} 20%{transform:translate(-50%,-50%) translate(40px,0)} 30%{transform:translate(-50%,-50%) translate(60px,-6px)} 40%{transform:translate(-50%,-50%) translate(80px,0)} 50%{transform:translate(-50%,-50%) translate(100px,-6px)} 60%{transform:translate(-50%,-50%) translate(80px,0)} 70%{transform:translate(-50%,-50%) translate(60px,-6px)} 80%{transform:translate(-50%,-50%) translate(40px,0)} 90%{transform:translate(-50%,-50%) translate(20px,-6px)}',
+ '0%,100%{transform:translate(-50%,-50%)} 15%{transform:translate(-50%,-50%) translate(25px,-20px)} 30%{transform:translate(-50%,-50%) translate(50px,0)} 45%{transform:translate(-50%,-50%) translate(75px,-25px)} 50%{transform:translate(-50%,-50%) translate(75px,0)} 65%{transform:translate(-50%,-50%) translate(50px,-20px)} 80%{transform:translate(-50%,-50%) translate(25px,0)} 90%{transform:translate(-50%,-50%) translate(10px,-15px)}'
+ ][i]}
+ }
+ @keyframes egFacing${i}{
+ 0%,49.9%{scale:1 1}50%,99.9%{scale:-1 1}100%{scale:1 1}
+ }
+ `).join('')}
+ @media(prefers-reduced-motion:reduce){
+ #roomSpatialObjects .spatial-object[data-type="companion"],#spatialObjects .spatial-object[data-type="companion"],.spatial-object[data-type="companion"] img{animation:none!important}
+ }
+ `;
  document.head.appendChild(style);
 })();
