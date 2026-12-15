@@ -1,4 +1,4 @@
-const CACHE='enchanted-grove-cottage-refresh-v11';
+const CACHE='enchanted-grove-cottage-refresh-v12';
 const ASSETS=[
   "./",
   "./index.html",
@@ -232,7 +232,7 @@ const ASSETS=[
 ];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
- await Promise.allSettled(ASSETS.map(asset=>cache.add(asset)));
+ await Promise.allSettled(ASSETS.map(asset=>cache.add(new Request(asset,{cache:'reload'}))));
  await self.skipWaiting();
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
@@ -242,7 +242,8 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
 self.addEventListener('fetch',event=>{
  const req=event.request;
  if(req.method!=='GET'||new URL(req.url).origin!==self.location.origin)return;
- const code=req.mode==='navigate'||/\.(html|js)$/.test(new URL(req.url).pathname);
+ const path=new URL(req.url).pathname;
+ const code=req.mode==='navigate'||/\.(html|js)$/.test(path)||/\/assets\/buildings-and-interiors\/(hearthroom-architecture|cottage-(kitchen|sunroom|reading-loft|garden-room))\.png$/.test(path);
  event.respondWith((async()=>{
   const cache=await caches.open(CACHE);
   if(!code){const hit=await cache.match(req);if(hit)return hit;}
