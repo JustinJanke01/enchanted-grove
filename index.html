@@ -25,7 +25,7 @@
 </script>
 <script id="eg-pre-update-protection">
 (function(){
- const VERSION='save-protection-5',MARK='groveRecoveryBuildV1',BACKUP='groveRecoveryBeforeUpdateV1';
+ const VERSION='save-protection-6',MARK='groveRecoveryBuildV1',BACKUP='groveRecoveryBeforeUpdateV1';
  try{
   if(localStorage.getItem(MARK)===VERSION)return;
   const data=Object.create(null);
@@ -8889,14 +8889,22 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
  const resetKey='eg_fresh_start_reset_v1';
  const preserved=['eg_editable_task_library_v1','eg_household_custom_tasks_v1',resetKey];
  function resetGame(){
-  if(!window.confirm('Start a new game at Level 1? This clears saved XP, Acorns, resources, companions, decorations, discovered recipes, quests and region progress in this browser. This cannot be undone. Your custom task library will be kept.'))return;
+  if(!window.confirm('Start a new game at Level 1? This clears saved XP, Acorns, resources, companions, decorations, discovered recipes, quests and region progress in this browser. A recovery copy will be saved first. Your custom task library will be kept.'))return;
   const keep=new Set(preserved);
+  let before;
+  try{
+   const data=Object.create(null);
+   for(const key of egCurrentGroveSaveKeys()){const raw=localStorage.getItem(key);if(raw!==null)data[key]=raw}
+   before={savedAt:new Date().toISOString(),data};
+   if(Object.keys(data).length){const raw=JSON.stringify(before);localStorage.setItem('groveRecoveryBeforeFreshV1',raw);if(localStorage.getItem('groveRecoveryBeforeFreshV1')!==raw)throw Error('Recovery verification failed')}
+  }catch(e){alert('Start Fresh cancelled: your recovery backup could not be saved. Export a backup and free browser storage before trying again.');return}
+  window.egRecoveryRestoring=true;
   // Do not reference app-wide lexical variables: other scripts may not expose them.
   try{
    const names=[];
    for(let i=0;i<localStorage.length;i++){
     const name=localStorage.key(i);
-    if(name&&/^(enchantedGrove|eg_|egPip)/.test(name)&&!keep.has(name))names.push(name);
+    if(name&&egIsGroveSaveKey(name)&&!keep.has(name))names.push(name);
    }
    const failed=[];
    for(const name of names){try{localStorage.removeItem(name)}catch(error){failed.push(name);console.error('Could not remove saved key:',name,error)}}
@@ -8926,6 +8934,7 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
    try{localStorage.setItem(resetKey,'done')}catch(error){console.warn('Reset marker unavailable:',error)}
    window.location.reload();
   }catch(err){
+   try{for(const [key,raw] of Object.entries(before.data))localStorage.setItem(key,raw);window.egRecoveryRestoring=false}catch(rollback){console.error('Reset rollback failed:',rollback)}
    console.error('Start Fresh failed:',err);
    alert('Start Fresh could not finish: '+(err?.message||String(err))+'. See the browser console for details.');
   }
@@ -8934,7 +8943,7 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
   const settings=document.getElementById('settingsDrawer');
   if(!settings||document.getElementById('egStartFresh'))return;
   const card=document.createElement('div');card.className='settings-card';
-  card.innerHTML='<h3>↻ Start Fresh</h3><p>Begin again at Level 1. This permanently resets game progress in this browser, but keeps your custom task library. Export a save backup first if you want to keep your current Grove.</p><div class="settings-actions"><button type="button" id="egStartFresh" style="color:#8b4036;border-color:#c89c8c;background:#fff2e8">Start Fresh</button></div>';
+  card.innerHTML='<h3>↻ Start Fresh</h3><p>Begin again at Level 1. This resets game progress but keeps your custom task library. A recovery copy is saved first. You can restore it in Recovery History; exporting a separate file is still recommended.</p><div class="settings-actions"><button type="button" id="egStartFresh" style="color:#8b4036;border-color:#c89c8c;background:#fff2e8">Start Fresh</button></div>';
   settings.appendChild(card);
   card.querySelector('#egStartFresh').addEventListener('click',resetGame);
  }
@@ -9760,6 +9769,7 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
   const entries=(window.egDailyRecovery?.list()||[]).filter(valid).map(x=>({snapshot:x,label:'Daily backup'}));
   try{const x=safety();if(valid(x))entries.unshift({snapshot:x,label:'Before last restore'})}catch(e){}
   try{const x=JSON.parse(localStorage.getItem('groveRecoveryBeforeUpdateV1')||'null');if(valid(x))entries.unshift({snapshot:x,label:'Before last game update'})}catch(e){}
+  try{const x=JSON.parse(localStorage.getItem('groveRecoveryBeforeFreshV1')||'null');if(valid(x))entries.unshift({snapshot:x,label:'Before last Start Fresh'})}catch(e){}
   if(window.egPreUpdateBackupError)feedback.textContent='Pre-update backup could not be saved. Export your current progress for safety.';
   if(!entries.length){list.textContent='No recovery backups yet. Keep playing to create one.';return}
   for(const {snapshot,label} of entries){
