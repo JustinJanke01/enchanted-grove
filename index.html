@@ -1640,6 +1640,8 @@ viewport.addEventListener('wheel',()=>{egHearthsteadUserMovedCamera=true;},{pass
 viewport.addEventListener('touchstart',()=>{egHearthsteadUserMovedCamera=true;},{passive:true});
 window.addEventListener('resize',()=>{egHearthsteadUserMovedCamera=false;egCenterHearthsteadAfterLayout();});
 window.addEventListener('load',egCenterHearthsteadAfterLayout,{once:true});
+window.addEventListener('pageshow',()=>{egHearthsteadUserMovedCamera=false;egCenterHearthsteadAfterLayout();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!egHearthsteadUserMovedCamera)egCenterHearthsteadAfterLayout();});
 if(typeof ResizeObserver!=='undefined'){
  const observer=new ResizeObserver(()=>{
   if(viewport.clientWidth!==egHearthsteadLastWidth||viewport.clientHeight!==egHearthsteadLastHeight)
@@ -8772,17 +8774,24 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
  const preserved=['eg_editable_task_library_v1','eg_household_custom_tasks_v1',resetKey];
  function resetGame(){
   if(!window.confirm('Start a new game at Level 1? This clears saved XP, Acorns, resources, companions, decorations, discovered recipes, quests and region progress in this browser. This cannot be undone. Your custom task library will be kept.'))return;
+  const keep=new Set(preserved);
+  // Do not reference app-wide lexical variables: other scripts may not expose them.
   try{
-   const keep=new Set(preserved);
-   // Preserve the task library using its stable storage key; do not access a potentially uninitialized lexical binding.
-   keep.add('eg_editable_task_library_v1');
-   const names=new Set(typeof GROVE_SAVE_KEYS!=='undefined'?GROVE_SAVE_KEYS:[]);
-   ['enchantedGroveProgressionV2','eg_step48_test_satchel','eg_step61_hearth_furniture','eg_step62_hearth_starter_choices','egPipHearthsteadWelcomeV1','eg_monthly_expansions_earned_v1'].forEach(k=>names.add(k));
-   for(let i=0;i<localStorage.length;i++){const name=localStorage.key(i);if(name&&/^(enchantedGrove|eg_|egPip)/.test(name))names.add(name)}
-   names.forEach(name=>{if(!keep.has(name))localStorage.removeItem(name)});
-   localStorage.setItem(resetKey,'done');
+   const names=[];
+   for(let i=0;i<localStorage.length;i++){
+    const name=localStorage.key(i);
+    if(name&&/^(enchantedGrove|eg_|egPip)/.test(name)&&!keep.has(name))names.push(name);
+   }
+   const failed=[];
+   for(const name of names){try{localStorage.removeItem(name)}catch(error){failed.push(name);console.error('Could not remove saved key:',name,error)}}
+   if(failed.length)throw new Error('Unable to remove '+failed.length+' saved keys: '+failed.join(', '));
+   // Marker is optional; failure to write it must not block a successful reset.
+   try{localStorage.setItem(resetKey,'done')}catch(error){console.warn('Reset marker unavailable:',error)}
    window.location.reload();
-  }catch(err){console.error('Start Fresh failed:',err);alert('The game could not clear its saved progress. Please check browser storage permissions and try again.')}
+  }catch(err){
+   console.error('Start Fresh failed:',err);
+   alert('Start Fresh could not finish: '+(err?.message||String(err))+'. See the browser console for details.');
+  }
  }
  function install(){
   const board=document.querySelector('#egHearthActivity .eg-ha-grid');
