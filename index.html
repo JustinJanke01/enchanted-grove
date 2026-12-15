@@ -6256,6 +6256,17 @@ const style=el('style','');style.textContent=`
 #expeditionDockDrawer .eg-exp-team-choice:disabled{opacity:.4}
 #expeditionDockDrawer .eg-exp-stat-value{font-size:10px}
 #expeditionDockDrawer .expedition-btn:disabled{opacity:.55;cursor:not-allowed}
+#expeditionDockDrawer .eg-exp-destinations{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#expeditionDockDrawer .eg-exp-destination{min-height:38px;padding:6px;gap:4px;font-size:11px}
+#expeditionDockDrawer .eg-exp-dest-icon{font-size:15px}
+#expeditionDockDrawer .eg-exp-dest-state{display:none}
+#expeditionDockDrawer .eg-exp-destination:disabled .eg-exp-dest-state{display:block;font-size:9px}
+#expeditionDockDrawer .eg-exp-difficulty-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#expeditionDockDrawer .eg-exp-difficulty{min-height:40px;padding:6px;align-items:center;justify-content:center;text-align:center;font-size:11px}
+#expeditionDockDrawer .eg-exp-difficulty-details{margin:6px 0;padding:8px;background:#f5f0df;border-radius:9px}
+#expeditionDockDrawer .eg-exp-difficulty-info{display:flex;flex-direction:column;gap:3px}
+#expeditionDockDrawer .eg-exp-step{margin:9px 0 5px}
+#expeditionDockDrawer .eg-exp-team-cards+.eg-exp-pair{display:none}
 #expeditionDockDrawer [hidden]{display:none!important}
 `;document.head.append(style);
 drawer.querySelector('.intro').textContent='Choose two friends and a destination. Complete household quests to bring them home.';
@@ -6305,7 +6316,7 @@ function renderDestinations(){
 const challenge=document.getElementById('expeditionChallenge');
 const difficultyCards=el('div','eg-exp-difficulty-cards');
 if(challenge){const wrap=challenge.closest('.eg-challenge-wrap')||challenge.parentElement;wrap.before(el('div','eg-exp-step','2 · Choose difficulty'),difficultyCards);wrap.hidden=true;} 
-const teamHeading=el('div','eg-exp-step','3 · Choose your team');difficultyCards.after(teamHeading,teamCards,preview);
+const teamHeading=el('div','eg-exp-step','3 · Choose your team');const difficultyHeading=el('div','eg-exp-step','2 · Choose difficulty');const oldDifficultyHeading=difficultyCards.previousElementSibling;if(oldDifficultyHeading?.classList.contains('eg-exp-step'))oldDifficultyHeading.remove();const difficultyDetails=el('div','eg-exp-difficulty-details');setup.prepend(form);form.after(difficultyHeading,difficultyCards,difficultyDetails,teamHeading,teamCards,preview);setup.querySelector(':scope > h3')?.remove();
 function currentRequirements(){return (window.egRegionalExpeditionDefs||[]).find(d=>d.regionId===regionSelect.value&&d.tier===challenge?.value)?.req||[];}
 function qualifies(id,slot){const q=currentRequirements()[slot];return !!id&&(!q||(Number(egWorld.creatures[id]?.stats?.[q.stat])||0)>=q.min);}
 function teamEligible(){const ids=teamSelects.map(n=>n.value);return ids.every(Boolean)&&ids[0]!==ids[1]&&ids.every((id,i)=>qualifies(id,i))&&!regionSelect.selectedOptions[0]?.disabled;}
@@ -6315,14 +6326,14 @@ function renderDifficulty(){
  const defs=(window.egRegionalExpeditionDefs||[]).filter(d=>d.regionId===regionSelect.value);
  const signature=JSON.stringify([challenge.value,challenge.disabled,defs]);
  if(difficultyCards.dataset.signature===signature)return;
- difficultyCards.dataset.signature=signature;difficultyCards.replaceChildren();
+ difficultyCards.dataset.signature=signature;difficultyCards.replaceChildren();difficultyDetails.replaceChildren();
  defs.forEach(d=>{
  const btn=el('button','eg-exp-difficulty');btn.type='button';btn.disabled=challenge.disabled;
  btn.setAttribute('aria-pressed',String(challenge.value===d.tier));
  const icon={beginner:'🍃',standard:'🌿',advanced:'✨'}[d.tier]||'🧭';
- btn.append(el('strong','',icon+' '+d.name),el('span','eg-exp-difficulty-meta','3 completed quests · '+d.reward+' '+d.resource.replace(/([a-z])([A-Z])/g,'$1 $2')),el('span','eg-exp-difficulty-meta',(d.tier==='advanced'?'115':'100')+' Acorns · '+(d.tier==='advanced'?'4–6':'2–4')+' Sticks'));
- btn.append(el('span','eg-exp-difficulty-meta',d.tier==='advanced'?'+5 friendship · +14 companion XP each':'+3 friendship · +8 companion XP each'));btn.append(el('span','eg-exp-difficulty-req',d.req.length?d.req.map(q=>q.stat[0].toUpperCase()+q.stat.slice(1)+' '+q.min+'+').join(' · ')+' (different companions)':'No attribute requirements'));
- btn.addEventListener('click',()=>{challenge.value=d.tier;challenge.dispatchEvent(new Event('change',{bubbles:true}));renderDifficulty()});difficultyCards.append(btn);
+ btn.append(el('strong','',icon+' '+({beginner:'Beginner',standard:'Standard',advanced:'Advanced'}[d.tier]||d.name)));const details=el('div','eg-exp-difficulty-info');details.append(el('span','eg-exp-difficulty-meta','3 completed quests · '+d.reward+' '+d.resource.replace(/([a-z])([A-Z])/g,'$1 $2')),el('span','eg-exp-difficulty-meta',(d.tier==='advanced'?'115':'100')+' Acorns · '+(d.tier==='advanced'?'4–6':'2–4')+' Sticks'));
+ details.append(el('span','eg-exp-difficulty-meta',d.tier==='advanced'?'+5 friendship · +14 companion XP each':'+3 friendship · +8 companion XP each'));details.append(el('span','eg-exp-difficulty-req',d.req.length?d.req.map(q=>q.stat[0].toUpperCase()+q.stat.slice(1)+' '+q.min+'+').join(' · ')+' (different companions)':'No attribute requirements'));
+ if(challenge.value===d.tier)difficultyDetails.append(details);btn.addEventListener('click',()=>{challenge.value=d.tier;challenge.dispatchEvent(new Event('change',{bubbles:true}));renderDifficulty()});difficultyCards.append(btn);
  });
 }
 const send=setup.querySelector('button[onclick*="startCompanionExpedition"]');if(send)setup.append(send);
