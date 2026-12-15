@@ -1,4 +1,4 @@
-const CACHE='enchanted-grove-map-camera-v13';
+const CACHE='enchanted-grove-companion-portraits-v1';
 const ASSETS=[
   "./",
   "./index.html",
@@ -33,18 +33,12 @@ const ASSETS=[
   "./assets/buildings-and-interiors/hearthroom-architecture.png",
   "./assets/buildings-and-interiors/hearthroom-interior.png",
   "./assets/buildings-and-interiors/workshop-crafting-bench.png",
-  "./assets/characters/portraits/brook-portrait.png",
-  "./assets/characters/portraits/clover-portrait.png",
-  "./assets/characters/portraits/fern-portrait.png",
-  "./assets/characters/portraits/marigold-portrait.png",
-  "./assets/characters/portraits/pip-portrait.png",
   "./assets/characters/pixel/brook-pixel.png",
   "./assets/characters/pixel/clover-pixel.png",
   "./assets/characters/pixel/fern-pixel.png",
   "./assets/characters/pixel/marigold-pixel.png",
   "./assets/characters/pixel/pip-pixel.png",
   "./assets/characters/pixel/tansy-pixel.png",
-  "./assets/characters/portraits/tansy-portrait.png",
   "./assets/collectibles/curio-acorn-locket.png",
   "./assets/collectibles/curio-acorn-melody.png",
   "./assets/collectibles/curio-fernstone.png",
