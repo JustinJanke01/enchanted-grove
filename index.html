@@ -1621,34 +1621,34 @@ function plantCloverFlower(bedId){const select=document.getElementById('garden-c
 renderPipBond();renderPipHabitat();renderCloverFriend();
 renderQuests();
 renderRestoration();
-// The Hearthstead viewport can still be changing size after load (fonts, scripts,
-// and the activity layout). Center only once its measured width has settled.
-let egHearthsteadInitialCenterPending=true;
+// Keep the initial Hearthstead camera aligned with the Home zoom button.
+// Layout can change after load, so watch the viewport rather than stopping after two frames.
+let egHearthsteadUserMovedCamera=false;
 let egHearthsteadCenterFrame=0;
-function egFinishInitialHearthsteadCenter(){
- if(!egHearthsteadInitialCenterPending)return;
- const w=viewport.clientWidth,h=viewport.clientHeight;
- if(w<=0||h<=0)return;
- fitWorld();
- // Two frames let late layout changes settle before the initial camera locks in.
+let egHearthsteadLastWidth=0,egHearthsteadLastHeight=0;
+function egCenterHearthsteadAfterLayout(){
+ if(egHearthsteadUserMovedCamera||drag||pointers.size)return;
  cancelAnimationFrame(egHearthsteadCenterFrame);
- egHearthsteadCenterFrame=requestAnimationFrame(()=>requestAnimationFrame(()=>{
-  if(egHearthsteadInitialCenterPending){fitWorld();egHearthsteadInitialCenterPending=false;}
- }));
-}
-fitWorld();
-window.addEventListener('resize',()=>fitWorld());
-window.addEventListener('load',egFinishInitialHearthsteadCenter,{once:true});
-if(document.readyState==='complete')egFinishInitialHearthsteadCenter();
-if(typeof ResizeObserver!=='undefined'){
- const egHearthsteadSizeObserver=new ResizeObserver(()=>{
-  if(egHearthsteadInitialCenterPending)egFinishInitialHearthsteadCenter();
+ egHearthsteadCenterFrame=requestAnimationFrame(()=>{
+  const w=viewport.clientWidth,h=viewport.clientHeight;
+  if(w>0&&h>0){egHearthsteadLastWidth=w;egHearthsteadLastHeight=h;fitWorld();}
  });
- egHearthsteadSizeObserver.observe(viewport);
 }
-// Delayed image/layout shifts on first load can occur after the load event.
-setTimeout(()=>{if(!drag&&pointers.size===0)fitWorld()},350);
-setTimeout(()=>{if(!drag&&pointers.size===0)fitWorld()},1100);
+// Preserve intentional panning and zooming; the Home button remains available to recenter.
+viewport.addEventListener('pointerdown',()=>{egHearthsteadUserMovedCamera=true;},{passive:true});
+viewport.addEventListener('wheel',()=>{egHearthsteadUserMovedCamera=true;},{passive:true});
+viewport.addEventListener('touchstart',()=>{egHearthsteadUserMovedCamera=true;},{passive:true});
+window.addEventListener('resize',()=>{egHearthsteadUserMovedCamera=false;egCenterHearthsteadAfterLayout();});
+window.addEventListener('load',egCenterHearthsteadAfterLayout,{once:true});
+if(typeof ResizeObserver!=='undefined'){
+ const observer=new ResizeObserver(()=>{
+  if(viewport.clientWidth!==egHearthsteadLastWidth||viewport.clientHeight!==egHearthsteadLastHeight)
+   egCenterHearthsteadAfterLayout();
+ });
+ observer.observe(viewport);
+}
+egCenterHearthsteadAfterLayout();
+[150,350,750,1500,2500].forEach(delay=>setTimeout(egCenterHearthsteadAfterLayout,delay));
 
 // Step 10: save portability, accessible status, and decorations visible in the village.
 const GROVE_SAVE_KEYS=['enchantedGroveQuestStateV5','enchantedGroveRestorationV1','enchantedGrovePipBondV1','enchantedGroveKeeperV1','enchantedGroveItemsV1','enchantedGrovePipHomeV1','enchantedGroveCloverV1','enchantedGroveBrookV1','enchantedGroveBrookNookV1','enchantedGroveBrookGardenV1','enchantedGroveFernV1','enchantedGroveFernHomeV1','enchantedGroveSharedMomentsV1','enchantedGroveCompanionExpeditionV1','enchantedGroveKeepsakeGalleryV1','enchantedGroveCloverGardenV1','egCuriosityCollectionV1','egRegionalShopCrestsV1','eg_editable_task_library_v1','eg_kingdom_encounters_v1','eg_world_progress_v1','eg_spatial_room_v1','eg_spatial_room_v2_hearth','eg_spatial_room_v2_kitchen','egCraftMaterialsV1','eg_hearthstead_berry_beds_v2','egCloverArchiveExpeditionV1','enchantedGroveKnownRecipesV1','eg_regional_gathering_focus_v1','enchantedGroveBerryGardenV1','eg_pip_visit_chance','eg_keeper_gate_revealed','eg_first_ruins_progress','eg_first_ward_awakened','eg_step61_hearth_furniture','eg_step62_hearth_starter_choices'];
