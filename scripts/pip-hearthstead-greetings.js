@@ -117,7 +117,24 @@
   const key=keys[Math.floor(Math.random()*keys.length)];
   const amount=key==='Acorns'?25:1;
   const label=({MoonpetalSilk:'Moonpetal Silk',Acorns:'Acorns',Sticks:'Stick',Gemstones:'Gemstone'})[key]||key;
-  const lines=["Look what I found on my little walk! I thought you might like it.","I tucked a little treasure away just for you.","A tiny surprise for my favorite Keeper!"];
+  const general=["Look what I found on my little walk! I thought you might like it.","I tucked a little treasure away just for you.","A tiny surprise for my favorite Keeper!","I brought you a little something. No quest required!","I nearly forgot what was in my pocket. Good thing I remembered!","Some treasures are much nicer when shared.","I thought today could use a little extra magic.","Close your eyes! Oh, wait. You'll need them to open your present."];
+  const tailored={
+   Acorns:["I've been saving these acorns in my little pouch. Here, they're for you!","The oak trees were especially generous today. Let's share their bounty."],
+   Moonwood:["I found a lovely piece of Moonwood beneath the trees. Imagine what we could make!"],
+   MoonpetalSilk:["This silk is as soft as a cloud. I wrapped it carefully so it wouldn't catch on my prickles."],
+   Riverglass:["Look how the light dances through this little piece of Riverglass! I saved it for you."],
+   Frostcrystal:["A tiny piece of winter, just for you! Don't worry, it won't melt in your pocket."],
+   Sunpetal:["I found a petal that looks like a little piece of sunshine. Here, brighten your day with it!"],
+   Sticks:["I found a particularly splendid stick. Straight, sturdy, and absolutely worthy of the Workshop."],
+   Gemstones:["Something sparkled beneath the moss! I think this little treasure belongs with you."],
+   Brambleberry:["I picked a Brambleberry for you. It looks like a very brave little berry, doesn't it?"],
+   Swiftberry:["I found a Swiftberry! I carried it home as quickly as my little legs could manage."],
+   Moonberry:["I found this little berry glowing beneath the moonlight last night. I saved it especially for you!"],
+   Heartberry:["This Heartberry reminded me of all the kindness you bring to our Grove."],
+   Starberry:["I found a berry that looks as though it swallowed a star. Isn't it wonderful?"]
+  };
+  const specific=tailored[key]||[];
+  const lines=specific.length&&Math.random()<0.75?specific:general;
   say(lines[Math.floor(Math.random()*lines.length)]+' 🎁 '+amount+' '+label);
   const btn=panel.querySelector('.eg-pip-action');
   btn.textContent='🎁 Claim Gift';
