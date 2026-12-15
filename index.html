@@ -6592,6 +6592,20 @@ function egOpenLibraryArea(key){
       });
     });
   }
+  function categoryItems(group){
+      return Object.entries(spatialDefs).filter(([id,d])=>{
+        if(d.child)return false;
+        if(group && group.id==='crafted')return owned(id) &&
+          isRecipeDecoration(catalogItems().find(x=>x.id===id) ||
+            (legacyArt[id]?{id,category:'decoration'}:null));
+        return !!group && group.types.includes(d.type) &&
+          typeof spatialOwned==='function' && spatialOwned(id);
+      });
+  }
+  function categoryCount(group){
+    if(group.id==='companions')return ['pip','fern','clover','brook','tansy','marigold'].filter(id=>id==='pip'||!!(typeof egWorld!=='undefined'&&egWorld?.creatures?.[id]?.welcomed)||(typeof egCreatureKnown==='function'&&!!egCreatureKnown(id))).length;
+    return categoryItems(group).length;
+  }
   function renderSpatialAll(){
     if(typeof spatialDefs==='undefined'||typeof spatialState==='undefined'||
        typeof spatialCategoryGroups==='undefined')return;
@@ -6608,18 +6622,11 @@ function egOpenLibraryArea(key){
     }).join('');
     const tabs=document.getElementById('spatialCategoryTabs');
     if(tabs)tabs.innerHTML=spatialCategoryGroups.map(g=>
-      `<button type="button" class="${spatialActiveCategory===g.id?'active':''}" onclick="setSpatialCategory('${g.id}')">${g.label}</button>`).join('');
+      `<button type="button" class="${spatialActiveCategory===g.id?'active':''}" onclick="setSpatialCategory('${g.id}')">${g.label} (${categoryCount(g)})</button>`).join('');
     const cat=document.getElementById('spatialCatalog');
     if(cat){
       const group=spatialCategoryGroups.find(g=>g.id===spatialActiveCategory)||spatialCategoryGroups[0];
-      const items=Object.entries(spatialDefs).filter(([id,d])=>{
-        if(d.child)return false;
-        if(group && group.id==='crafted')return owned(id) &&
-          isRecipeDecoration(catalogItems().find(x=>x.id===id) ||
-            (legacyArt[id]?{id,category:'decoration'}:null));
-        return !!group && group.types.includes(d.type) &&
-          typeof spatialOwned==='function' && spatialOwned(id);
-      });
+      const items=categoryItems(group);
       cat.innerHTML=items.length?items.map(([id,d])=>
         `<div class="spatial-choice"><button type="button" class="spatial-choice-main" data-add-spatial="${id}"><img src="assets/${d.asset}" alt="${d.name}"><span>＋ ${d.name}</span><small>${d.w} × ${d.h}</small></button><button type="button" class="spatial-choice-flip" data-flip-spatial="${id}" aria-label="Flip ${d.name}" title="Flip before placing">${spatialCatalogFlip[id]?'↷':'↶'}</button></div>`).join(''):
         '<p class="spatial-empty-category">No recipe-crafted decorations yet. Craft a decoration in the Workshop and it will appear here.</p>';
