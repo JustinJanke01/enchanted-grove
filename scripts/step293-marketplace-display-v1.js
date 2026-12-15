@@ -7,7 +7,7 @@
  const symbolFor=resource=>({Moonwood:'🪵',MoonpetalSilk:'🌸',Riverglass:'💧',Frostcrystal:'❄️',Sunpetal:'🌻'}[resource]||'✧');
  window.egRenderMarketplaceV1=function(){
   const allShops=typeof artisanShops!=='undefined'?artisanShops:[];
-  const shops=allShops.filter(x=>x.id==='hearthstead'||x.id==='emporium');
+  const shops=allShops.filter(x=>x.id==='hearthstead');
   const shop=shops.find(x=>x.id===activeArtisanShop)||shops[0];
   if(!shop)return '<div class="empty-note">The marketplace is being prepared.</div>';
   const unlocked=typeof artisanShopUnlocked==='function'?artisanShopUnlocked(shop):true;

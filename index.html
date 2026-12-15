@@ -1155,7 +1155,7 @@ function giftPip(){if(pipBond.lastGiftDay===new Date().toDateString()){document.
 function scoutExpedition(){const reports=['“I followed the fern-lined path and found fresh pawprints near a patch of moonpetal flowers. Someone small has returned to the meadow!”','“A fallen branch was blocking the creek path. I marked a safe way around it and spotted sunlight glinting on a lost blue button.”','“I heard birdsong near the old boundary stones. The Blight seems quieter there today. I think the ward is holding.”','“I found a trail of tiny silver seeds leading toward the Whispering Woods. I left a marker so we can remember the way.”'];const report=reports[pipBond.reports%reports.length];pipBond.reports++;savePipBond();document.getElementById('scoutReport').textContent=report;document.getElementById('pipDialogue').textContent='“I’ve been out exploring, and I have something to tell you!”';showToast('Pip returned from a little scouting adventure.')}
 
 // Keeper progression and wallet. Rewards are granted only when a quest is claimed.
-let keeper={xp:keeperXpForLevel(100),acorns:120,bondTokens:0}; // Testing default: new saves start at Keeper Level 100; existing saves are preserved.
+let keeper={xp:0,acorns:0,bondTokens:0}; // Fresh saves start at Keeper Level 1 with no currency.
 try{const savedKeeper=JSON.parse(localStorage.getItem('enchantedGroveKeeperV1')||'null');if(savedKeeper&&typeof savedKeeper.xp==='number')keeper={...keeper,...savedKeeper}}catch(e){}
 function saveKeeper(){try{localStorage.setItem('enchantedGroveKeeperV1',JSON.stringify(keeper))}catch(e){}}
 // Progression curve: each new level requires 25 more XP than the previous one.
@@ -8761,6 +8761,36 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
 
 
 <script src="scripts/step310-pip-personality-idle.js"></script>
+<script id="eg-fresh-start-reset">
+/* Explicit, local-browser fresh start. Keeps custom task library and settings intact. */
+(function(){
+ const key='eg_fresh_start_reset_v1';
+ function install(){
+  const board=document.querySelector('#egHearthActivity .eg-ha-grid');
+  if(!board||document.getElementById('egStartFresh'))return;
+  const btn=document.createElement('button');btn.type='button';btn.id='egStartFresh';btn.className='eg-ha-item';
+  btn.innerHTML='<span>↻</span><strong>Start Fresh</strong><small>Reset game progress</small>';
+  btn.style.cssText='background:#f2eee7;border-color:#c5b9a9';
+  btn.addEventListener('click',function(){
+   if(!confirm('Start a new game at Level 1? This clears your saved XP, Acorns, resources, companions, decorations, discovered recipes, quests and region progress in this browser. This cannot be undone. Your custom task library will be kept.'))return;
+   const keys=typeof GROVE_SAVE_KEYS!=='undefined'?GROVE_SAVE_KEYS:[];
+   const extra=['enchantedGroveProgressionV2','eg_step48_test_satchel','eg_step61_hearth_furniture','eg_step62_hearth_starter_choices'];
+   const preserve=new Set(['eg_editable_task_library_v1',key]);
+   const all=new Set([...keys,...extra]);
+   for(let i=0;i<localStorage.length;i++){
+    const name=localStorage.key(i);
+    if(name&&(/^(enchantedGrove|eg_)/.test(name))&&!preserve.has(name))all.add(name);
+   }
+   all.forEach(name=>{if(!preserve.has(name))localStorage.removeItem(name)});
+   localStorage.setItem(key,'done');
+   location.reload();
+  });
+  board.appendChild(btn);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
+})();
+</script>
+
 
 <!-- Step 311: Moonlit Carnival is a full-screen destination, not a drawer or popup. -->
 <style id="step311-carnival-style">

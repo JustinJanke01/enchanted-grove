@@ -4,7 +4,7 @@
   const KEY='enchantedGroveKnownRecipesV1';
   const DAILY_KEY='egCloverArchiveExpeditionV1';
   // Temporary test switch. Set false to restore the original one-discovery-per-day rule.
-  window.egForgottenArchiveUnlimitedDiscoveries=true;
+  window.egForgottenArchiveUnlimitedDiscoveries=false;
   function readKnown(){try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return [];}}
   function pool(){
     const ids=Array.isArray(window.egMoonpetalAllowedRecipeIds)?window.egMoonpetalAllowedRecipeIds:[];

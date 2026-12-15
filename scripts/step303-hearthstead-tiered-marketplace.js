@@ -26,7 +26,7 @@ if(typeof originalRender==='function'){
   const level=typeof keeperLevel==='function'?keeperLevel():1;
   const stock=hearth?.stock||[];
   let html='<section class="eg-market-v1"><header class="eg-market-hero"><div><span class="eg-market-kicker">HEARTHSTEAD MARKETPLACE</span><h2>🧺 Hearthstead Market</h2><p>Grow your collection as your Keeper Level rises.</p></div><div class="eg-market-count">'+stock.length+'<small>pieces</small></div></header>';
-  html+='<nav class="eg-market-shop-tabs"><button class="eg-market-shop-tab active" onclick="openMarketplaceShop(\'hearthstead\')"><span>🧺</span><b>Hearthstead Market</b><small>Furniture & furnishings</small></button><button class="eg-market-shop-tab" onclick="openMarketplaceShop(\'emporium\')"><span>✨</span><b>The Curiosity Emporium</b><small>Keepsakes & curiosities</small></button></nav>';
+  html+='<nav class="eg-market-shop-tabs"><button class="eg-market-shop-tab active" onclick="openMarketplaceShop(\'hearthstead\')"><span>🧺</span><b>Hearthstead Market</b><small>Furniture & furnishings</small></button></nav>';
   for(let tier=1;tier<=4;tier++){
    const required=[1,5,10,15][tier-1],unlocked=level>=required;
    const entries=stock.map(id=>market.find(x=>x.id===id)).filter(Boolean).filter(x=>(additions.find(a=>a.id===x.id)?.tier||1)===tier);

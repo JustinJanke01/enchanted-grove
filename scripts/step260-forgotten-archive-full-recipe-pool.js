@@ -43,7 +43,7 @@
     const line=document.getElementById('egArchiveStatus');
     if(btn&&window.egForgottenArchiveUnlimitedDiscoveries){btn.disabled=remaining.length===0;btn.textContent=remaining.length?'🌸 Discover another recipe':'Archive fully explored';}
     if(line){line.textContent=remaining.length
-      ?`The Archive now holds ${allIds.length} recipes: ${known.filter(id=>allIds.includes(id)).length} discovered, ${remaining.length} waiting. Testing mode allows unlimited discoveries.`
+      ?`The Archive now holds ${allIds.length} recipes: ${known.filter(id=>allIds.includes(id)).length} discovered, ${remaining.length} waiting. One recipe discovery is available per day.`
       :'Every recipe in the Archive has been recovered. Clover is delighted to see the complete collection!';}
     return {total:allIds.length,learned:allIds.length-remaining.length,remaining:remaining.length,ids:allIds.slice()};
   }

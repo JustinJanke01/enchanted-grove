@@ -9,7 +9,7 @@
   if(host&&typeof window.egRenderMarketplaceV1==='function')host.innerHTML=window.egRenderMarketplaceV1();
  };
  window.openMarketplaceShop=function(id){
-  if(id!=='hearthstead'&&id!=='emporium')return;
+  if(id!=='hearthstead')return;
   if(typeof activeArtisanShop!=='undefined')activeArtisanShop=id;
   window.renderHearthsteadMarketplace();
  };
