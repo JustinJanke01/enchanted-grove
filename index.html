@@ -6243,6 +6243,14 @@ const style=el('style','');style.textContent=`
 #expeditionDockDrawer .eg-exp-scene-heading{font:700 16px Georgia;margin:8px 0;color:#39513d}
 #expeditionDockDrawer .eg-exp-scene-activity{font-weight:700!important;text-align:center}
 #expeditionDockDrawer .eg-exp-scene-tier{text-align:center;color:#776746}
+#expeditionDockDrawer .eg-exp-full{grid-column:1/-1}
+#expeditionDockDrawer .eg-exp-team-slot .eg-exp-step{margin:7px 0 5px}
+#expeditionDockDrawer .eg-exp-team-choice{min-height:64px}
+#expeditionDockDrawer .eg-exp-team-choice img{width:38px;height:38px}
+#expeditionDockDrawer .eg-exp-destination{min-height:44px}
+#expeditionDockDrawer .eg-exp-board-card{box-sizing:border-box;min-width:0}
+#expeditionDockDrawer .eg-exp-difficulty{overflow-wrap:anywhere}
+@media(max-width:480px){#expeditionDockDrawer .eg-exp-board-card{padding:10px;margin:8px 0}#expeditionDockDrawer .eg-exp-team-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#expeditionDockDrawer .eg-exp-difficulty{padding:9px}#expeditionDockDrawer .eg-exp-step{margin-top:10px}}
 #expeditionDockDrawer [hidden]{display:none!important}
 `;document.head.append(style);
 drawer.querySelector('.intro').textContent='Choose two friends and a destination. Complete household quests to bring them home.';
@@ -6251,7 +6259,7 @@ const status=el('section','eg-exp-board-card');hub.prepend(status);status.append
 setup.classList.add('eg-exp-board-card');setup.prepend(el('h3','','Plan an Adventure'));
 const form=setup.querySelector('.expedition-form');const preview=el('div','eg-exp-pair');form.before(preview);form.before(el('div','eg-exp-step','1 · Choose your team'));
 const teamSelects=['expeditionFriendA','expeditionFriendB'].map(id=>document.getElementById(id));
-const teamCards=el('div','eg-exp-team-cards');teamSelects[0].before(teamCards);teamSelects.forEach(n=>n.hidden=true);
+const teamCards=el('div','eg-exp-team-cards');form.prepend(teamCards);teamSelects.forEach(n=>{n.hidden=true;const label=n.closest('label');if(label)label.hidden=true;});
 function renderTeamCards(){
  const ids=teamSelects.map(n=>n.value),opts=Array.from(teamSelects[0].options);
  const signature=JSON.stringify([ids,opts.map(o=>[o.value,o.textContent,o.disabled])]);
@@ -6273,8 +6281,8 @@ function renderTeamCards(){
 }
 const regionSelect=document.getElementById('expeditionRegion');
 const destinations=el('div','eg-exp-destinations');
-regionSelect.before(el('div','eg-exp-step','2 · Choose a destination'),destinations);
-regionSelect.hidden=true;
+form.append(el('div','eg-exp-step eg-exp-full','2 · Choose a destination'),destinations);
+regionSelect.hidden=true;const regionLabel=regionSelect.closest('label');if(regionLabel)regionLabel.hidden=true;
 const symbols={whispering:'🌿',moonpetal:'🌙',crystalbrook:'💧',suncrest:'🌻',frostfall:'❄️'};
 function renderDestinations(){
  const options=Array.from(regionSelect.options);
@@ -6302,22 +6310,22 @@ function renderDifficulty(){
  const btn=el('button','eg-exp-difficulty');btn.type='button';btn.disabled=challenge.disabled;
  btn.setAttribute('aria-pressed',String(challenge.value===d.tier));
  const icon={beginner:'🍃',standard:'🌿',advanced:'✨'}[d.tier]||'🧭';
- btn.append(el('strong','',icon+' '+d.name),el('span','eg-exp-difficulty-meta','3 completed quests · '+d.reward+' '+d.resource.replace(/([a-z])([A-Z])/g,'$1 $2')),el('span','eg-exp-difficulty-meta','100 Acorns · '+(d.tier==='advanced'?'4–6':'2–4')+' Sticks'));
- btn.append(el('span','eg-exp-difficulty-req',d.req.length?d.req.map(q=>q.stat[0].toUpperCase()+q.stat.slice(1)+' '+q.min+'+').join(' · ')+' (different companions)':'No attribute requirements'));
+ btn.append(el('strong','',icon+' '+d.name),el('span','eg-exp-difficulty-meta','3 completed quests · '+d.reward+' '+d.resource.replace(/([a-z])([A-Z])/g,'$1 $2')),el('span','eg-exp-difficulty-meta',(d.tier==='advanced'?'115':'100')+' Acorns · '+(d.tier==='advanced'?'4–6':'2–4')+' Sticks'));
+ btn.append(el('span','eg-exp-difficulty-meta',d.tier==='advanced'?'+5 friendship · +14 companion XP each':'+3 friendship · +8 companion XP each'));btn.append(el('span','eg-exp-difficulty-req',d.req.length?d.req.map(q=>q.stat[0].toUpperCase()+q.stat.slice(1)+' '+q.min+'+').join(' · ')+' (different companions)':'No attribute requirements'));
  btn.addEventListener('click',()=>{challenge.value=d.tier;challenge.dispatchEvent(new Event('change',{bubbles:true}));renderDifficulty()});difficultyCards.append(btn);
  });
 }
 const send=setup.querySelector('button[onclick*="startCompanionExpedition"]');if(send)setup.append(send);
 history.classList.add('eg-exp-report');drawer.querySelector('.drawer-head .close')?.setAttribute('aria-label','Close expeditions');
 function pair(host,ids,names){host.replaceChildren();ids.forEach((id,i)=>{if(!['pip','fern','clover','brook','tansy','marigold'].includes(id))return;const card=el('div','eg-exp-member'),img=el('img','');img.src='assets/characters/pixel/'+id+'-pixel.png';img.alt=names[i]||id;card.append(img,el('span','',names[i]||id));host.append(card)})}
-function refresh(){renderTeamCards();renderDestinations();renderDifficulty();const e=companionExpedition.active;statusBody.replaceChildren();if(e){const scene=el('div','eg-exp-pair eg-exp-away eg-exp-landscape');
+function refresh(){renderTeamCards();renderDestinations();renderDifficulty();const e=companionExpedition.active;status.hidden=!e;statusBody.replaceChildren();if(e){const scene=el('div','eg-exp-pair eg-exp-away eg-exp-landscape');
 const backgrounds={whispering:'whispering-woods-region.png',moonpetal:'moonpetal-meadow.png',crystalbrook:'crystalbrook-region.png',suncrest:'suncrest-gardens-region.png',frostfall:'frostfall-peaks-region.png'};
 const art=backgrounds[e.regionId];if(art)scene.style.backgroundImage='linear-gradient(0deg,rgba(25,39,28,.5),transparent 65%),url("assets/world-and-regions/'+art+'")';
 const stage=Math.max(0,Math.min(3,Number(e.progress)||0));
 scene.dataset.stage=String(stage);pair(scene,e.team||[],e.teamNames||[]);
 const heading=el('h4','eg-exp-scene-heading',e.regionName||'Exploring the Grove');
 const activity=el('p','eg-exp-scene-activity',['Setting off together','Exploring hidden trails','Gathering woodland treasures','Ready to come home!'][stage]);
-statusBody.append(heading,scene,activity,el('p','eg-exp-scene-tier',e.expeditionName||''));}else statusBody.append(el('p','','All companions are home. Ready for a new adventure?'));const selects=['expeditionFriendA','expeditionFriendB'].map(id=>document.getElementById(id));pair(preview,selects.map(x=>x.value),selects.map(x=>x.selectedOptions[0]?.textContent||''));if(send)setup.append(send);history.hidden=!!e;}
+statusBody.append(heading,scene,activity,el('p','eg-exp-scene-tier',e.expeditionName||''));}else statusBody.append(el('p','','All companions are home. Ready for a new adventure?'));const selects=['expeditionFriendA','expeditionFriendB'].map(id=>document.getElementById(id));pair(preview,selects.map(x=>x.value),selects.map(x=>x.selectedOptions[0]?.textContent||''));if(send)setup.append(send);history.hidden=!!e;const legacy=document.getElementById('egExpeditionRewardPreview');if(legacy)legacy.hidden=true;}
 const previous=window.renderCompanionExpedition;window.renderCompanionExpedition=function(){const result=previous.apply(this,arguments);refresh();return result};
 ['expeditionFriendA','expeditionFriendB','expeditionRegion','expeditionChallenge'].forEach(id=>document.getElementById(id)?.addEventListener('change',refresh));refresh();
 })();
