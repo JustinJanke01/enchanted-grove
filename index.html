@@ -9958,6 +9958,118 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
 .eg-friend-milestone{border:1px solid #b5a477;border-radius:10px;padding:12px;margin:12px 0;background:#f3ead4}.eg-friend-milestone p{margin:6px 0!important}
 #egChatReward{font-weight:700;font-size:1rem;color:#456b39!important;margin:12px 0;white-space:pre-wrap}.eg-talk-available{outline:2px solid #77955e;outline-offset:-2px}.eg-talk-complete{opacity:.78}
 </style>
+<script id="eg-friendship-heirloom-catalog">
+window.egFriendshipHeirlooms=Object.freeze([
+  {
+    "id": "friendship-pip-400",
+    "companion": "pip",
+    "threshold": 400,
+    "name": "Forest Scout's Treasure Chest",
+    "asset": "assets/decorations/friendship-heirlooms/pip-400.png",
+    "source": "friendship",
+    "artReady": false
+  },
+  {
+    "id": "friendship-pip-600",
+    "companion": "pip",
+    "threshold": 600,
+    "name": "Keeper's Woodland Armchair",
+    "asset": "assets/decorations/friendship-heirlooms/pip-600.png",
+    "source": "friendship",
+    "artReady": false
+  },
+  {
+    "id": "friendship-fern-400",
+    "companion": "fern",
+    "threshold": 400,
+    "name": "Miniature Moss Terrarium",
+    "asset": "assets/decorations/friendship-heirlooms/fern-400.png",
+    "source": "friendship",
+    "artReady": false
+  },
+  {
+    "id": "friendship-fern-600",
+    "companion": "fern",
+    "threshold": 600,
+    "name": "Enchanted Lily Pond",
+    "asset": "assets/decorations/friendship-heirlooms/fern-600.png",
+    "source": "friendship",
+    "artReady": false
+  },
+  {
+    "id": "friendship-clover-400",
+    "companion": "clover",
+    "threshold": 400,
+    "name": "Pressed Meadow Flower Frame",
+    "asset": "assets/decorations/friendship-heirlooms/clover-400.png",
+    "source": "friendship",
+    "artReady": false
+  },
+  {
+    "id": "friendship-clover-600",
+    "companion": "clover",
+    "threshold": 600,
+    "name": "Moonpetal Embroidery Settee",
+    "asset": "assets/decorations/friendship-heirlooms/clover-600.png",
+    "source": "friendship",
+    "artReady": false
+  },
+  {
+    "id": "friendship-brook-400",
+    "companion": "brook",
+    "threshold": 400,
+    "name": "Riverglass Tabletop Fountain",
+    "asset": "assets/decorations/friendship-heirlooms/brook-400.png",
+    "source": "friendship",
+    "artReady": false
+  },
+  {
+    "id": "friendship-brook-600",
+    "companion": "brook",
+    "threshold": 600,
+    "name": "Crystalbrook Reading Nook",
+    "asset": "assets/decorations/friendship-heirlooms/brook-600.png",
+    "source": "friendship",
+    "artReady": false
+  },
+  {
+    "id": "friendship-tansy-400",
+    "companion": "tansy",
+    "threshold": 400,
+    "name": "Mountain Keeper's Lantern",
+    "asset": "assets/decorations/friendship-heirlooms/tansy-400.png",
+    "source": "friendship",
+    "artReady": false
+  },
+  {
+    "id": "friendship-tansy-600",
+    "companion": "tansy",
+    "threshold": 600,
+    "name": "Frostfall Hearth Bench",
+    "asset": "assets/decorations/friendship-heirlooms/tansy-600.png",
+    "source": "friendship",
+    "artReady": false
+  },
+  {
+    "id": "friendship-marigold-400",
+    "companion": "marigold",
+    "threshold": 400,
+    "name": "Golden Blossom Arrangement",
+    "asset": "assets/decorations/friendship-heirlooms/marigold-400.png",
+    "source": "friendship",
+    "artReady": false
+  },
+  {
+    "id": "friendship-marigold-600",
+    "companion": "marigold",
+    "threshold": 600,
+    "name": "Suncrest Garden Arbor",
+    "asset": "assets/decorations/friendship-heirlooms/marigold-600.png",
+    "source": "friendship",
+    "artReady": false
+  }
+].map(Object.freeze));
+</script>
 <script id="eg-interactive-friend-chat">
 (function(){
  const stories={"pip":[["I found a leaf shaped like a tiny crown. Should I wear it?","Absolutely, Your Majesty!","Save it for your collection.","Let's find another one.","Every great adventure needs a little silliness."],["I love collecting acorns. Twenty-five would make quite a treasure!","I'll remember that.","What do you make with them?","You're quite the collector!","My satchel is always ready for a little treasure."]],"fern":[["A tiny seed is taking its time to sprout. What do you think?","Give it time.","Try a sunnier spot.","We can watch it together.","Growing things is even lovelier with a friend."],["Moonwood has such a lovely scent. I keep a little piece beside my journal.","That's lovely.","Tell me about your journal.","I'll remember that.","Little woodland treasures make me feel at home."]],"clover":[["I want to press a flower for every friend I meet.","What a lovely idea!","Which flower would you choose?","Let's make a collection.","Every blossom can hold a happy memory."],["Moonpetal Silk makes the prettiest little ribbons.","I'd love to see them.","What colors do you like?","I'll remember that.","A ribbon makes even an ordinary day feel special."]],"brook":[["The river carried a little feather past my window today.","Where might it have come from?","What a peaceful sight.","Let's follow the river sometime.","The river always has another story to tell."],["Riverglass catches the light like a tiny piece of the moon.","It's beautiful.","Do you collect it?","I'll remember that.","I keep my favorite pieces beside the water."]],"tansy":[["The snow was so quiet this morning that I could hear my lantern crackle.","That sounds peaceful.","Were you warm enough?","I'd love to visit.","There's always a warm seat waiting for you."],["Frostcrystal reminds me of the first snow of winter.","How beautiful.","Do you keep a collection?","I'll remember that.","Even the coldest mountain holds little treasures."]],"marigold":[["I sang to the seedlings this morning. Do you think they enjoyed it?","I'm sure they did!","Sing another song.","I'd love to listen.","A little music makes everything brighter."],["Sunpetal brings such a cheerful glow to my garden.","It sounds lovely.","Where do you keep it?","I'll remember that.","Sunshine is even better when shared."]]};
