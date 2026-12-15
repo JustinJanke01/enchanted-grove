@@ -1,4 +1,4 @@
-const CACHE='enchanted-grove-marketplace-48-v10';
+const CACHE='enchanted-grove-cottage-refresh-v11';
 const ASSETS=[
   "./",
   "./index.html",
@@ -230,6 +230,28 @@ const ASSETS=[
   "./assets/world-and-regions/suncrest-gardens-region.png",
   "./assets/world-and-regions/whispering-woods-region.png"
 ];
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS))));
-self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key))))));
-self.addEventListener('fetch',event=>{if(event.request.method!=='GET')return;event.respondWith(caches.match(event.request).then(cached=>cached||fetch(event.request).then(response=>{const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(event.request,copy));return response}).catch(()=>caches.match('./index.html'))))});
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const cache=await caches.open(CACHE);
+ await Promise.allSettled(ASSETS.map(asset=>cache.add(asset)));
+ await self.skipWaiting();
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ await Promise.all((await caches.keys()).filter(key=>key.startsWith('enchanted-grove-')&&key!==CACHE).map(key=>caches.delete(key)));
+ await self.clients.claim();
+})()));
+self.addEventListener('fetch',event=>{
+ const req=event.request;
+ if(req.method!=='GET'||new URL(req.url).origin!==self.location.origin)return;
+ const code=req.mode==='navigate'||/\.(html|js)$/.test(new URL(req.url).pathname);
+ event.respondWith((async()=>{
+  const cache=await caches.open(CACHE);
+  if(!code){const hit=await cache.match(req);if(hit)return hit;}
+  try{
+   const response=await fetch(req,code?{cache:'no-cache'}:undefined);
+   if(response.ok)await cache.put(req,response.clone());
+   return response;
+  }catch(error){
+   return (await cache.match(req))||(req.mode==='navigate'&&await cache.match('./index.html'))||Response.error();
+  }
+ })());
+});
