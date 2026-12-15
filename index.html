@@ -5507,7 +5507,7 @@ function egOpenLibraryArea(key){
  if(!group){group={id:'crafted',label:'Crafted',types:[]};spatialCategoryGroups.push(group);}else{group.label='Crafted';group.types=[];}
  migrate();syncDefs();
  window.renderSpatial=render;
- window.setSpatialCategory=function(id){spatialActiveCategory=id;render();};
+ window.setSpatialCategory=function(id){spatialActiveCategory=id;window.renderSpatial();};
  const oldOpen=window.openSpatialDecorator;
  window.openSpatialDecorator=function(){syncDefs();if(typeof oldOpen==='function')oldOpen.apply(this,arguments);render();};
  // Ensure the category refreshes immediately after recipe crafting, not only after reopening Decorate.
@@ -6621,7 +6621,7 @@ function egOpenLibraryArea(key){
   window.isCraftedDecorItem=owned;
   window.syncCraftedDecorDefs=syncDefs;
   window.renderSpatial=renderSpatialAll;
-  window.setSpatialCategory=function(id){spatialActiveCategory=id;renderSpatialAll();};
+  window.setSpatialCategory=function(id){spatialActiveCategory=id;window.renderSpatial();};
   const priorOpen=window.openSpatialDecorator;
   if(typeof priorOpen==='function'){
     window.openSpatialDecorator=function(){
@@ -8149,7 +8149,7 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
       if(img){
         img.style.width='100%';img.style.height='100%';
         img.style.objectFit='contain';img.style.objectPosition='center';
-        img.style.transform=o.flip?'scaleX(-1)':'none';
+        img.style.transform=(o.flip?'scaleX(-1) ':'')+'rotate('+(((Number(o.rotation)||0)%360+360)%360)+'deg)';
       }
     });
     const selected=spatialState.items.find(x=>x.uid===spatialState.selected);
@@ -9808,5 +9808,18 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
  window.addEventListener('pageshow',()=>{if(mapDrawer.classList.contains('open')){userMoved=false;centerRetries=0;centerWhenReady()}});
  new MutationObserver(()=>{if(mapDrawer.classList.contains('open')){userMoved=false;centerRetries=0;centerWhenReady()}}).observe(mapDrawer,{attributes:true,attributeFilter:['class']});
  if(mapDrawer.classList.contains('open'))centerWhenReady();
+})();
+</script>
+
+<script id="eg-category-stable-room">
+(function(){
+ const previous=window.setSpatialCategory;
+ if(typeof previous!=='function')return;
+ window.setSpatialCategory=function(id){
+  const layer=document.getElementById('spatialObjects');
+  const nodes=layer?Array.from(layer.childNodes):null;
+  try{return previous.apply(this,arguments);}
+  finally{if(layer&&nodes)layer.replaceChildren(...nodes);}
+ };
 })();
 </script>
