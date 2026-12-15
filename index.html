@@ -5625,11 +5625,11 @@ function egOpenLibraryArea(key){
 <script id="step212-force-workshop-recipe-art">
 (function(){
   const artwork = {
-    'moonflower lantern':'eg209-moonflower-lantern.png',
-    'petalwind chimes':'eg209-petalwind-chimes.png',
-    'moonpetal fountain':'eg209-mossbell-fountain.png',
-    'mossbell fountain':'eg209-mossbell-fountain.png',
-    'blossom arch':'eg209-blossom-arch.png'
+    'moonflower lantern':'decorations/moonpetal-meadow/eg209-moonflower-lantern.png',
+    'petalwind chimes':'decorations/moonpetal-meadow/eg209-petalwind-chimes.png',
+    'moonpetal fountain':'decorations/moonpetal-meadow/eg209-mossbell-fountain.png',
+    'mossbell fountain':'decorations/moonpetal-meadow/eg209-mossbell-fountain.png',
+    'blossom arch':'decorations/moonpetal-meadow/eg209-blossom-arch.png'
   };
   function applyWorkshopArt(){
     const host=document.getElementById('workshopContent');
@@ -9437,5 +9437,26 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
  let left=0;
  tabs.addEventListener('scroll',()=>{left=tabs.scrollLeft},{passive:true});
  tabs.addEventListener('click',()=>{const previous=left;requestAnimationFrame(()=>{tabs.scrollLeft=previous;catalog.scrollTop=0;});},true);
+})();
+</script>
+
+<script id="eg-final-workshop-artwork">
+(function(){
+ const paths={"blend-woods-meadow-1":"decorations/recipes/blend-woods-meadow-1.png","blend-woods-meadow-2":"decorations/recipes/blend-woods-meadow-2.png","blend-woods-meadow-3":"decorations/recipes/blend-woods-meadow-3.png","blend-woods-meadow-4":"decorations/recipes/blend-woods-meadow-4.png","blend-woods-meadow-5":"decorations/recipes/blend-woods-meadow-5.png","blend-woods-meadow-6":"decorations/recipes/blend-woods-meadow-6.png","blend-woods-brook-1":"decorations/recipes/riverroot-side-table.png","blend-woods-brook-2":"decorations/recipes/mossfall-cascade-lamp.png","blend-woods-brook-3":"decorations/recipes/brookstone-book-nook.png","blend-woods-brook-4":"decorations/recipes/willowcurrent-rocking-chair.png","blend-woods-brook-5":"decorations/recipes/fernwater-fountain.png","blend-woods-brook-6":"decorations/recipes/pebblebark-hearth-screen.png","blend-woods-gardens-1":"decorations/recipes/sunroot-conservatory-bench.png","blend-woods-gardens-2":"decorations/recipes/golden-acorn-planter.png","blend-woods-gardens-3":"decorations/recipes/orchard-lantern-tree.png","blend-woods-gardens-4":"decorations/recipes/wildwood-potting-table.png","blend-woods-gardens-5":"decorations/recipes/bloomkeeper-wardrobe.png","blend-woods-gardens-6":"decorations/recipes/sunmoss-garden-arch.png","blend-meadow-brook-1":"decorations/recipes/dewpetal-vanity.png","blend-meadow-brook-2":"decorations/recipes/moonstream-tea-table.png","blend-meadow-brook-3":"decorations/recipes/waterlily-reading-chair.png","blend-meadow-brook-4":"decorations/recipes/pearlbloom-pendant.png","blend-meadow-brook-5":"decorations/recipes/ripplepetal-fountain.png","blend-meadow-brook-6":"decorations/recipes/lakesong-display-cabinet.png","blend-meadow-peaks-1":"decorations/recipes/frostflower-canopy-bed.png","blend-meadow-peaks-2":"decorations/recipes/snowpetal-dressing-screen.png","blend-meadow-peaks-3":"decorations/recipes/winterbell-chandelier.png","blend-meadow-peaks-4":"decorations/recipes/glacierlace-chaise.png","blend-meadow-peaks-5":"decorations/recipes/moonfrost-keepsake-cabinet.png","blend-meadow-peaks-6":"decorations/recipes/petaldrift-hearth-rug.png","blend-meadow-gardens-1":"decorations/recipes/sunpetal-conservatory-chair.png","blend-meadow-gardens-2":"decorations/recipes/buttercup-glasshouse-table.png","blend-meadow-gardens-3":"decorations/recipes/marigold-tea-hutch.png","blend-meadow-gardens-4":"decorations/recipes/honeyblossom-vanity.png","blend-meadow-gardens-5":"decorations/recipes/golden-meadow-pergola.png","blend-meadow-gardens-6":"decorations/recipes/sunrise-petal-chandelier.png","blend-brook-peaks-1":"decorations/recipes/glacierfall-fountain.png","blend-brook-peaks-2":"decorations/recipes/snowglass-display-case.png","blend-brook-peaks-3":"decorations/recipes/frostcurrent-floor-lamp.png","blend-brook-peaks-4":"decorations/recipes/riversnow-reading-nook.png","blend-brook-peaks-5":"decorations/recipes/icebrook-tea-table.png","blend-brook-peaks-6":"decorations/recipes/aurora-cascade-screen.png","blend-brook-gardens-1":"decorations/recipes/sunstream-conservatory-fountain.png","blend-brook-gardens-2":"decorations/recipes/orchardglass-dining-table.png","blend-brook-gardens-3":"decorations/recipes/riverbloom-planter-wall.png","blend-brook-gardens-4":"decorations/recipes/golden-current-lantern.png","blend-brook-gardens-5":"decorations/recipes/watergarden-daybed.png","blend-brook-gardens-6":"decorations/recipes/sunlit-ripple-mirror.png","blend-peaks-gardens-1":"decorations/recipes/solstice-crystal-chandelier.png","blend-peaks-gardens-2":"decorations/recipes/everwinter-orchard-bench.png","blend-peaks-gardens-3":"decorations/recipes/frostsun-conservatory-bed.png","blend-peaks-gardens-4":"decorations/recipes/suncrystal-display-armoire.png","blend-peaks-gardens-5":"decorations/recipes/golden-snowfall-lantern.png","blend-peaks-gardens-6":"decorations/recipes/winter-solstice-garden-arch.png","blend-woods-peaks-1":"decorations/recipes/snowmoss-fireside-chair.png","blend-woods-peaks-2":"decorations/recipes/frostroot-lantern.png","blend-woods-peaks-3":"decorations/recipes/pinecone-winter-chest.png","blend-woods-peaks-4":"decorations/recipes/evergreen-snowglobe-table.png","blend-woods-peaks-5":"decorations/recipes/hearthpine-blanket-ladder.png","blend-woods-peaks-6":"decorations/recipes/icicle-hollow-bookcase.png","gem-wonder-1":"decorations/recipes/worldroot-crystal-throne.png","gem-wonder-2":"decorations/recipes/prismatic-worldtree-lantern.png","gem-wonder-3":"decorations/recipes/evermore-starfall-fountain.png","gem-wonder-4":"decorations/recipes/fivefold-aurora-canopy-bed.png","gem-wonder-5":"decorations/recipes/heart-of-the-grove-bookcase.png","gem-wonder-6":"decorations/recipes/celestial-rootglass-mirror.png","gem-wonder-7":"decorations/recipes/worldsong-chandelier.png","gem-wonder-8":"decorations/recipes/evergold-conservatory.png","gem-wonder-9":"decorations/recipes/prismheart-grand-piano.png","gem-wonder-10":"decorations/recipes/ancient-ward-fireplace.png","gem-wonder-11":"decorations/recipes/five-realms-tapestry.png","gem-wonder-12":"decorations/recipes/worldtree-sanctuary-seat.png"};
+ const host=document.getElementById('workshopContent');if(!host)return;
+ function repair(){
+ const recipes=window.egCrossRegionRecipeCatalog||[];
+ for(const card of host.querySelectorAll('.eg-workshop-card')){
+ const title=card.querySelector('h3'),art=card.querySelector('.eg-workshop-card-art');
+ if(!title||!art)continue;
+ const recipe=recipes.find(x=>x.name===title.textContent.trim());
+ const path=recipe&&paths[recipe.id];if(!path)continue;
+ const src='assets/'+path;
+ if(art.querySelector('img')?.getAttribute('src')===src)continue;
+ const img=document.createElement('img');img.src=src;img.alt=recipe.name;img.loading='eager';art.replaceChildren(img);
+ }
+ }
+ new MutationObserver(repair).observe(host,{childList:true,subtree:true});
+ repair();
 })();
 </script>
