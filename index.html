@@ -10309,15 +10309,25 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
   const title=document.getElementById('homeRoomTitle');if(title)title.textContent='The '+def[0];
   const heading=document.querySelector('#spatialDecor .spatial-head h2');if(heading)heading.textContent='Decorate '+def[0];
  }
- function syncRoom(){const room=activeHomeRoom||'hearth';if(loadedRoom!==room)window.egLoadRoomFurniture(room);syncArt();renderHomeSpatial();if(document.getElementById('spatialDecor')?.classList.contains('open'))renderSpatial();}
+ function syncRoom(){const room=activeHomeRoom||'hearth';if(loadedRoom!==room)window.egLoadRoomFurniture(room);syncArt();try{renderHomeSpatial();}catch(error){console.error('Cottage furniture rendering',error);}if(document.getElementById('spatialDecor')?.classList.contains('open'))renderSpatial();}
  const priorSwitch=window.switchHomeRoom;
  window.switchHomeRoom=function(room){
   if(!rooms[room])return;
   if(room!=='hearth'&&!groveItems.homeExpansion?.[room]){showToast('Complete the monthly cottage expansion to unlock this room.');return;}
   if(loadedRoom===activeHomeRoom&&room!==activeHomeRoom)window.egSaveRoomFurniture(loadedRoom);
   activeHomeRoom=room;window.egLoadRoomFurniture(room);
-  closeRoomPicker();renderHomeRoomTabs();renderRoomSlots();renderCloverHabitat();
+  syncArt();
+  const picker=document.getElementById('roomPicker');if(picker)picker.classList.remove('open');
+  const tabs=document.getElementById('homeRoomTabs');
+  if(tabs){
+   const select=document.createElement('select');select.id='egCottageRoomSelect';select.className='home-room-select';select.setAttribute('aria-label','Choose cottage room');
+   for(const [id,def] of Object.entries(rooms)){const option=document.createElement('option');option.value=id;option.disabled=id!=='hearth'&&!groveItems.homeExpansion?.[id];option.textContent=def[0]+(option.disabled?' (locked)':'');select.append(option);}
+   select.value=room;select.addEventListener('change',()=>window.switchHomeRoom(select.value));tabs.replaceChildren(select);
+  }
+  const slots=document.getElementById('roomSlotLayer');if(slots)slots.replaceChildren();
   syncRoom();
+  try{if(typeof renderCloverHabitat==='function')renderCloverHabitat();}catch(error){console.warn('Cottage habitat refresh',error);}
+
  };
  const open=window.openHomeInterior;window.openHomeInterior=function(){const result=open.apply(this,arguments);syncRoom();return result;};
  const decorate=window.openSpatialDecorator;window.openSpatialDecorator=function(){syncRoom();const result=decorate.apply(this,arguments);syncRoom();return result;};
