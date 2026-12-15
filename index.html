@@ -10396,3 +10396,39 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
 #spatialObjects .spatial-object.selected{outline:none!important;border-color:transparent!important;box-shadow:none!important;filter:drop-shadow(0 0 3px #ffe6a2) drop-shadow(0 0 5px #e6b95e)!important}
 #spatialObjects .spatial-object.selected:focus-visible{outline:none!important}
 </style>
+
+
+<style id="eg-pip-quest-feedback-style">
+#egPipQuestFeedback{position:fixed;z-index:2147483000;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(390px,calc(100% - 28px));box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:10px 13px;background:#fff5dc;color:#354b36;border:1px solid #c7a66b;border-radius:15px;box-shadow:0 5px 20px #18251c55;pointer-events:none;font:13px/1.4 Georgia,serif}
+#egPipQuestFeedback[hidden]{display:none!important}
+#egPipQuestFeedback img{width:48px;height:48px;object-fit:contain;flex:none;image-rendering:pixelated}
+#egPipQuestFeedback strong{display:block;font:700 10px Arial;letter-spacing:1px;color:#64754c;margin-bottom:3px}
+</style>
+<script id="eg-pip-quest-feedback">
+(function(){
+ const groups=[
+ [/dish|sink|dishwasher/i,['A sparkling kitchen makes for a happy cottage!','The dishes are done. Time for a well-earned cup of tea!','Look at that lovely clean sink!']],
+ [/laundry|linen|fold|clothes|bedding|sheets/i,['Fresh linens and a little woodland magic!','Every folded piece makes the cottage a little cozier.','A fresh start, one load at a time!']],
+ [/vacuum|sweep|mop|floor/i,['Not a dust bunny in sight! Clover will be pleased.','Those floors are looking wonderfully cared for.','A clear path for little woodland paws!']],
+ [/bathroom|toilet|shower|tub/i,['Even the smallest corners deserve a little care.','A fresh bathroom is a lovely little luxury.','You made that space shine!']],
+ [/declutter|organiz|tidy|put away|sort/i,['A little more room for wonderful things.','Everything has a cozy place to call home.','Less clutter, more room to breathe!']],
+ [/dust|wipe|counter|surface|polish/i,['A little sparkle goes a long way!','You brushed away the dust and brought back the shine.','The cottage is looking brighter already!']],
+ [/trash|garbage|recycl/i,['Out with the old, in with a fresh little breeze!','One less thing weighing down the cottage.']],
+ [/garden|plant|yard|outdoor/i,['The little green things thank you for your care!','A bit of tending makes the whole Grove happier.']],
+ [/bed|bedroom/i,['A cozy place to rest awaits you tonight.','You made a little haven of comfort!']],
+ [/kitchen|fridge|oven|pantry|meal/i,['The heart of the cottage feels warmer already.','A cared-for kitchen is a wonderful thing!']],
+ [/pet|litter|cat|dog/i,['Our furry friends are lucky to have you!','A little kindness for the paws that share your home.']],
+ [/window|mirror|glass/i,['A little more light for the cottage!','Look how brightly the world shines through now!']]
+ ];
+ const general=['Every little bit of care makes the Grove brighter.','Look what you accomplished! I am proud of you.','One small quest, one lovely difference.','Your cottage is a little cozier because of you.','That was time well spent, Keeper.','A wonderful little victory!'];
+ const el=document.createElement('div');el.id='egPipQuestFeedback';el.hidden=true;el.setAttribute('role','status');el.setAttribute('aria-live','polite');
+ const img=document.createElement('img');img.src=window.egCompanionPortrait('pip');img.alt='';const body=document.createElement('div'),heading=document.createElement('strong'),message=document.createElement('span');heading.textContent='PIP · QUEST COMPLETE';body.append(heading,message);el.append(img,body);document.body.append(el);
+ let timer,last='',queue=[];
+ function next(){if(!queue.length){el.hidden=true;timer=null;return;}message.textContent=queue.shift();el.hidden=false;timer=setTimeout(next,3500);}
+ function celebrate(q){const title=String(q.title||'Your quest');const pool=groups.find(([pattern])=>pattern.test(title))?.[1]||groups.find(([pattern])=>pattern.test(String(q.desc||'')))?.[1]||general;const choices=pool.filter(x=>x!==last);last=choices[Math.floor(Math.random()*choices.length)]||pool[0];queue.push(title+' — '+last);if(!timer)next();}
+ for(const [name,period] of [['completeDailyQuest','daily'],['completeBonusQuest','bonus'],['completeLongQuest',null]]){
+  const prior=window[name];if(typeof prior!=='function')continue;
+  window[name]=function(id,p){const key=period||p;const before=(questState.completed[key]||[]).length;const result=prior.apply(this,arguments);const completed=questState.completed[key]||[];if(completed.length>before){const q=completed.slice(before).find(x=>x.id===id);if(q)celebrate(q);}return result;};
+ }
+})();
+</script>
