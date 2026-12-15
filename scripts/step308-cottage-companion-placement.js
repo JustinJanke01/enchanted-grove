@@ -17,7 +17,7 @@
     type:'companion',w:1.5,h:1.7,x:50,y:65};
   });
   if(typeof spatialCategoryGroups!=='undefined'&&!spatialCategoryGroups.some(g=>g.id==='companions'))
-   spatialCategoryGroups.push({id:'companions',label:'Companions',types:['companion']});
+   spatialCategoryGroups.unshift({id:'companions',label:'🐾 Companions',types:['companion']});
  }
  window.egPlaceCottageCompanion=function(id){
   if(!companions.some(c=>c[0]===id)||!known(id)){showToast('Meet this companion first.');return;}
@@ -53,6 +53,9 @@
  const style=document.createElement('style');
  style.id='eg-cottage-companion-idle';
  style.textContent=`
+ #spatialCategoryTabs button[onclick*="companions"]{background:#e5efe1!important;color:#305b40!important;border:2px solid #80a88a!important;font-weight:800!important;box-shadow:0 2px 8px rgba(47,92,62,.13)!important;margin-right:8px!important}
+ #spatialCategoryTabs button[onclick*="companions"]:hover{background:#d3e8d1!important}
+ #spatialCategoryTabs button[onclick*="companions"].active{background:#477852!important;color:#fffdf3!important;border-color:#315c3c!important}
  .spatial-object[data-type="companion"] img{image-rendering:pixelated!important;animation:egCottageCompanionIdle 2.8s ease-in-out infinite;transform-origin:center bottom}
  .spatial-object[data-type="companion"]{background:transparent!important;box-shadow:none!important}
  #spatialCatalog button:disabled{opacity:.5;cursor:default}
