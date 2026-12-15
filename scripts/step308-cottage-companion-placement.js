@@ -40,10 +40,20 @@
    const available=companions.filter(([id])=>known(id));
    cat.innerHTML=available.length?available.map(([id,name])=>
     '<button type="button" '+(placed(id)?'disabled title="Already placed"':'onclick="egPlaceCottageCompanion(\''+id+'\')"')+
-    '>＋ '+name+(placed(id)?' <small>Already in cottage</small>':' <small>Place animated companion</small>')+'</button>').join('')
+    '><img src="assets/characters/pixel/'+id+'-pixel.png" alt="" style="width:42px;height:42px;object-fit:contain;image-rendering:pixelated;vertical-align:middle"> ＋ '+name+(placed(id)?' <small>Already in cottage</small>':' <small>Place animated companion</small>')+'</button>').join('')
     :'<p>Meet companions in the regions to invite them into your cottage.</p>';
   }
   return result;
+ };
+ // The category handler must call the current renderer, not a closed-over older renderer.
+ const previousCategory=window.setSpatialCategory;
+ window.setSpatialCategory=function(id){
+  if(id==='companions'){
+   register();
+   spatialActiveCategory=id;
+   return window.renderSpatial();
+  }
+  return previousCategory?.apply(this,arguments);
  };
  // Refresh unlocked availability each time Decorate opens, even after later renderer wrappers.
  const previousOpen=window.openSpatialDecorator;
