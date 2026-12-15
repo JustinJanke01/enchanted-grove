@@ -2102,7 +2102,7 @@ function loadSpatial(){
 }
 function openSpatialDecorator(){closeHomeDecorMenu();loadSpatial();document.getElementById('spatialDecor').classList.add('open');renderSpatial()}
 function closeSpatialDecorator(){document.getElementById('spatialDecor').classList.remove('open')}
-function spatialOwned(id){return groveItems.crafted.includes(id)||['hearth-sofa-moss','hearth-chair-oak','hearth-rug-bloom','hearth-light-pendant','hearth-table-oak','hearth-lamp-amber','hearth-mirror-brass','hearth-bookcase','hearth-chair-rose','hearth-lamp-cream','hearth-table-round'].includes(id)}
+function spatialOwned(id){return Array.isArray(groveItems?.crafted)&&groveItems.crafted.includes(id)}
 function renderSpatial(){const layer=document.getElementById('spatialObjects');if(!layer)return;layer.innerHTML=spatialState.items.map(o=>{const d=spatialDefs[o.id];if(!d)return '';const selected=o.uid===spatialState.selected;const sc=Math.max(.7,Math.min(2.1,o.scale||1.55)),lightScale=['lamp','floorlamp','ceiling','kitchen-light','loft-lighting'].includes(d.type)?.68:1,w=d.w*3.2*sc*lightScale,h=d.h*5.0*sc*lightScale;return `<button class="spatial-object ${selected?'selected':''} ${o.parent?'surface-child':''}" data-type="${d.type}" data-uid="${o.uid}" style="left:${o.x}%;top:${o.y}%;width:${w}%;height:${h}%;z-index:${d.type==='rug'?1:d.type==='lamp'?9:d.type==='wall'||d.type==='ceiling'?2:5};transform:translate(-50%,-50%)" onpointerdown="beginSpatialDrag(event,'${o.uid}')" onclick="selectSpatialItem('${o.uid}')"><img draggable="false" src="assets/${d.asset}" alt="${d.name}" style="transform:${o.flip?'scaleX(-1)':'none'}"><span class="spatial-tag">${d.name}</span></button>`}).join('');const cat=document.getElementById('spatialCatalog');cat.innerHTML=Object.entries(spatialDefs).filter(([id,d])=>!d.child&&spatialOwned(id)).map(([id,d])=>`<button onclick="addSpatialItem('${id}')">＋ ${d.name}<small style="display:block;font-weight:400">${d.w} × ${d.h} tiles</small></button>`).join('');const o=spatialState.items.find(x=>x.uid===spatialState.selected);const def=o&&spatialDefs[o.id];document.getElementById('spatialSelectedName').textContent=def?def.name+(o.parent?' · placed on table':''):'Select a furnishing in the room.';document.getElementById('spatialFootprint').textContent=def?`Footprint: ${def.w} × ${def.h} tiles · ${o.flip?'Flipped':'Original'}`:''}
 function addSpatialItem(id,parentId){const d=spatialDefs[id];if(!d)return;let parent=parentId?spatialState.items.find(x=>x.id===parentId):null;if(d.child){parent=parent||spatialState.items.find(x=>spatialDefs[x.id]?.type==='table');if(!parent){showToast('Place a table first.');return}}const uid='sp'+Date.now()+Math.floor(Math.random()*1000);const o={uid,id,x:parent?parent.x:50,y:parent?parent.y-5:60,scale:1.55,flip:false};if(parent)o.parent=parent.uid;spatialState.items.push(o);spatialState.selected=uid;renderSpatial()}
 function selectSpatialItem(uid){spatialState.selected=uid;renderSpatial()}
@@ -2284,7 +2284,7 @@ function renderSpatial(){
  const foot=document.getElementById('spatialFootprint');if(foot)foot.textContent=def?`Footprint: ${def.w} × ${def.h} tiles · ${o.flip?'Flipped':'Original'}`:'';
  const read=document.getElementById('spatialSizeReadout');if(read)read.textContent=o?`Size: ${Math.round((Number(o.scale)||1.55)*100)}% · Use Bigger and Smaller to adjust`:'Choose an item to adjust its size.';
 }
-function setSpatialCategory(id){spatialActiveCategory=id;renderSpatial();}
+function setSpatialCategory(id){spatialActiveCategory=spatialCategoryGroups.some(g=>g.id===id)?id:'sofa';renderSpatial();}
 function chooseSpatialCatalogItem(id){
  const d=spatialDefs[id];if(!d)return;
  if(d.child){const parent=spatialState.items.find(x=>spatialDefs[x.id]?.type==='table');if(!parent){showToast('Add a table first, then choose a lamp.');spatialActiveCategory='table';renderSpatial();return;}addSpatialItem(id,parent.id);return;}
@@ -3865,14 +3865,14 @@ function egOpenLibraryArea(key){
   };
   Object.assign(spatialDefs,kitchenPieces);
   const kitchenGroup={id:'kitchen',label:'Kitchen Pieces',types:['kitchen-storage','kitchen-table','kitchen-seat','kitchen-decor','kitchen-light']};
-  if(!spatialCategoryGroups.some(g=>g.id==='kitchen'))spatialCategoryGroups.unshift(kitchenGroup);
+  /* Legacy room-specific catalog removed; room and existing placement support retained. */
   const previousSpatialOwned=spatialOwned;
-  spatialOwned=function(id){return Object.prototype.hasOwnProperty.call(kitchenPieces,id)||previousSpatialOwned(id)};
+  spatialOwned=function(id){return previousSpatialOwned(id)};
   const previousKitchenSwitch=switchHomeRoom;
   switchHomeRoom=function(room){
     previousKitchenSwitch(room);
     if(activeHomeRoom===room){
-      spatialActiveCategory=room==='kitchen'?'kitchen':'sofa';
+      spatialActiveCategory='sofa';
     }
   };
   const previousKitchenOpenDecorator=openSpatialDecorator;
@@ -3958,9 +3958,9 @@ function egOpenLibraryArea(key){
   };
   Object.assign(spatialDefs,sunroomPieces);
   const sunroomGroup={id:'sunroom',label:'Sunroom Pieces',types:['sunroom-seating','sunroom-plant','sunroom-rug']};
-  if(!spatialCategoryGroups.some(g=>g.id==='sunroom'))spatialCategoryGroups.unshift(sunroomGroup);
+  /* Legacy room-specific catalog removed; room and existing placement support retained. */
   const oldOwned=spatialOwned;
-  spatialOwned=function(id){return Object.prototype.hasOwnProperty.call(sunroomPieces,id)||oldOwned(id)};
+  spatialOwned=function(id){return oldOwned(id)};
   const oldSlots=currentRoomSlots;
   currentRoomSlots=function(){return activeHomeRoom==='sunroom'?[]:oldSlots()};
   const oldEquipped=currentRoomEquipped;
@@ -4040,9 +4040,9 @@ function egOpenLibraryArea(key){
   };
   Object.assign(spatialDefs,loftPieces);
   const loftGroup={id:'loft',label:'Reading Loft Pieces',types:['loft-storage','loft-seating','loft-lighting','loft-workspace','loft-rug']};
-  if(!spatialCategoryGroups.some(g=>g.id==='loft'))spatialCategoryGroups.unshift(loftGroup);
+  /* Legacy room-specific catalog removed; room and existing placement support retained. */
   const oldOwned=spatialOwned;
-  spatialOwned=function(id){return Object.prototype.hasOwnProperty.call(loftPieces,id)||oldOwned(id)};
+  spatialOwned=function(id){return oldOwned(id)};
   const oldSlots=currentRoomSlots;
   currentRoomSlots=function(){return activeHomeRoom==='sunroom'||activeHomeRoom==='loft'?[]:oldSlots()};
   const oldEquipped=currentRoomEquipped;
@@ -4125,9 +4125,9 @@ function egOpenLibraryArea(key){
   };
   Object.assign(spatialDefs,gardenPieces);
   const gardenGroup={id:'gardenroom',label:'Garden Room Pieces',types:['gardenroom-structure','gardenroom-seating','gardenroom-workspace','gardenroom-plant','gardenroom-water','gardenroom-wildlife']};
-  if(!spatialCategoryGroups.some(g=>g.id==='gardenroom'))spatialCategoryGroups.unshift(gardenGroup);
+  /* Legacy room-specific catalog removed; room and existing placement support retained. */
   const oldOwned=spatialOwned;
-  spatialOwned=function(id){return Object.prototype.hasOwnProperty.call(gardenPieces,id)||oldOwned(id)};
+  spatialOwned=function(id){return oldOwned(id)};
   const oldSlots=currentRoomSlots;
   currentRoomSlots=function(){return activeHomeRoom==='gardenroom'?[]:oldSlots()};
   const oldEquipped=currentRoomEquipped;
