@@ -1527,9 +1527,9 @@ function giftBrook(){const today=new Date().toDateString();if(brookFriend.lastGi
 let fernFriend={welcomed:false,affection:0,gifts:0,lastTalkDay:'',lastGiftDay:'',storySeen:false,storyStep:0};
 try{const savedFern=JSON.parse(localStorage.getItem('enchantedGroveFernV1')||'null');if(savedFern&&typeof savedFern==='object')fernFriend={...fernFriend,...savedFern}}catch(e){}
 const fernScenes=[
- {text:'A warm pinprick of lantern light glows beneath the ferns along the Whispering Woods path. Beside an old tree root, a small red squirrel is carefully tucking moss around a sleepy mushroom. “Oh! I didn’t hear you arrive. I’m Fern. I was making sure this little home stayed dry.”'},
+ {text:'A warm pinprick of lantern light glows beneath the ferns along the Whispering Woods path. Beside a rain-dappled pool, a little green frog is carefully tucking moss around a sleepy mushroom. She blinks her bright eyes and gives a tiny, surprised hop. “Oh! I didn’t hear you arrive. I’m Fern. I was making sure this little home stayed dry.”'},
  {text:'Fern opens a tiny journal filled with sketches of seedlings, hidden burrows, and old woodland paths. “The woods have been so quiet since the Blight came. I stayed to look after the small things. They are easy to miss, but they matter.”'},
- {text:'A firefly settles on Fern’s acorn clasp. “Your ward is reaching the roots again. Perhaps it is time I visited Hearthstead and helped the paths feel welcoming.” Fern offers you a little moss-wrapped acorn. “For a pocket, or a windowsill. It likes a gentle place.”'}
+ {text:'A firefly settles on the lily-pad clasp of Fern’s little satchel. “Your ward is reaching the roots again. Perhaps it is time I visited Hearthstead and helped the paths feel welcoming.” Fern offers you a smooth, moss-wrapped river pebble. “For a pocket, or a windowsill. I found it beside my favorite lily pad.”'}
 ];
 let fernSceneIndex=0;
 function saveFern(){try{localStorage.setItem('enchantedGroveFernV1',JSON.stringify(fernFriend))}catch(e){}}
