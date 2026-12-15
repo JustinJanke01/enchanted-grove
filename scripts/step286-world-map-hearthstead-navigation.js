@@ -15,10 +15,11 @@
  function apply(){inner.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`;}
  function fitWorld(){
   const w=viewport.clientWidth,h=viewport.clientHeight;
-  scale=1;tx=0;ty=0;apply();
+  if(w<1||h<1)return;
+  scale=Math.min(w/1536,h/1024);tx=(w-1536*scale)/2;ty=(h-1024*scale)/2;apply();
  }
  function zoomAt(next,cx=viewport.clientWidth/2,cy=viewport.clientHeight/2){
-  next=clamp(next,.65,2.2);
+  next=clamp(next,.12,2.5);
   const wx=(cx-tx)/scale,wy=(cy-ty)/scale;
   scale=next;tx=cx-wx*scale;ty=cy-wy*scale;apply();
  }
@@ -48,7 +49,15 @@
  #worldMapDrawer .map-legend{position:absolute!important;left:50%!important;bottom:8px!important;transform:translateX(-50%)!important;z-index:5!important;white-space:nowrap!important;padding:4px 10px!important;border-radius:12px!important;background:#1e392bd9!important;color:#fff2cf!important;font-size:10px!important}
  @media(max-width:700px){#worldMapDrawer .world-map-content{inset:58px 0 0!important;padding:6px 54px 28px 6px!important}#worldMapDrawer .kingdom-art-wrap{width:min(100%,calc((100dvh - 94px)*1.5))!important;height:min(calc(100dvh - 94px),calc((100vw - 66px)/1.5))!important}#worldMapDrawer .world-map-zoom{right:7px!important;gap:7px!important}#worldMapDrawer .world-map-zoom button{width:34px!important;height:34px!important;font-size:18px!important}#worldMapDrawer .map-legend{max-width:calc(100% - 70px)!important;overflow:hidden!important;text-overflow:ellipsis!important}}
  `;
+ style.textContent += `
+ #worldMapDrawer .world-map-content{padding:0!important;display:block!important}
+ #worldMapDrawer #kingdomArtWrap{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;aspect-ratio:auto!important}
+ #worldMapDrawer #kingdomArtWrap .kingdom-map-inner{inset:auto!important;left:0!important;top:0!important;width:1536px!important;height:1024px!important}
+ #worldMapDrawer #kingdomArtWrap .kingdom-art,#worldMapDrawer #kingdomArtWrap #kingdomPins{inset:0!important;width:1536px!important;height:1024px!important}
+ #worldMapDrawer .world-map-zoom{z-index:60!important}
+ `;
  document.head.appendChild(style);
+ if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(document.getElementById('worldMapDrawer')?.classList.contains('open'))fitWorld();}).observe(viewport);
  viewport.addEventListener('pointerdown',e=>{
   if(e.target.closest('.kingdom-pin')||e.target.closest('button'))return;
   viewport.setPointerCapture(e.pointerId);
@@ -65,8 +74,8 @@
  ['pointerup','pointercancel','lostpointercapture'].forEach(type=>viewport.addEventListener(type,e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinchStart=null;if(!pointers.size)drag=null;}));
  viewport.addEventListener('wheel',e=>{e.preventDefault();const rect=viewport.getBoundingClientRect();zoomAt(scale*(e.deltaY<0?1.12:.89),e.clientX-rect.left,e.clientY-rect.top);},{passive:false});
  const priorOpen=window.openWorldMap;
- window.openWorldMap=function(){if(typeof priorOpen==='function')priorOpen.apply(this,arguments);requestAnimationFrame(fitWorld);};
+ window.openWorldMap=function(){if(typeof priorOpen==='function')priorOpen.apply(this,arguments);requestAnimationFrame(()=>requestAnimationFrame(fitWorld));};
  window.addEventListener('resize',()=>{if(document.getElementById('worldMapDrawer')?.classList.contains('open'))fitWorld();});
  fitWorld();
- window.egWorldMapCamera={mode:'hearthstead-match',minZoom:.65,maxZoom:2.2,drag:true,pinch:true,wheel:true,zoomButtons:true,centered:true,rightSideControls:true};
+ window.egWorldMapCamera={mode:'hearthstead-match',minZoom:.12,maxZoom:2.5,drag:true,pinch:true,wheel:true,zoomButtons:true,centered:true,rightSideControls:true};
 })();
