@@ -4762,7 +4762,7 @@ function egOpenLibraryArea(key){
  window.closeCloverArchive=function(){modal.classList.remove('open');};
  function getRecipePool(){const ids=window.egMoonpetalAllowedRecipeIds||[];return [...(typeof recipes!=='undefined'?recipes:[]),...(typeof decorCatalog!=='undefined'?decorCatalog:[])].filter(x=>ids.includes(x.id));}
  function refresh(){
-   const last=localStorage.getItem(KEY)||'';const today=new Date().toLocaleDateString('en-CA');
+   const last=localStorage.getItem(KEY)||'';const today=localDayKey();
    const btn=document.getElementById('egSendClover');const status=document.getElementById('egArchiveStatus');const result=document.getElementById('egArchiveResult');
    result.hidden=true;
    if(typeof keeperLevel==='function'&&keeperLevel()<5){btn.disabled=true;btn.textContent='Unlock at Keeper Level 5';status.textContent='The Archive opens when Moonpetal Meadow becomes available at Keeper Level 5.';return;}
@@ -4770,7 +4770,7 @@ function egOpenLibraryArea(key){
    btn.disabled=false;btn.textContent='🌸 Send Clover exploring';status.textContent='Clover is ready to search for one recipe you have not learned yet.';
  }
  document.getElementById('egSendClover').addEventListener('click',function(){
-   const today=new Date().toLocaleDateString('en-CA');if(localStorage.getItem(KEY)===today)return refresh();
+   const today=localDayKey();if(localStorage.getItem(KEY)===today)return refresh();
    if(typeof keeperLevel==='function'&&keeperLevel()<5)return refresh();
    const all=getRecipePool();let known=[];try{known=JSON.parse(localStorage.getItem(knownKey)||'[]')}catch(e){}
    if(!Array.isArray(known))known=[];
@@ -9616,5 +9616,46 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
   if(added.length){for(const o of added)o.scale=defaultSize(o.id);renderSpatial();saveSpatialSilently();}
   return result;
  };
+})();
+</script>
+
+
+<script id="eg-local-midnight-daily-refresh">
+(function(){
+ const key='egCloverArchiveExpeditionV1';
+ let lastDay='';
+ function normalizeArchiveDate(){
+  const raw=localStorage.getItem(key);
+  if(!raw||/^\d{4}-\d{2}-\d{2}$/.test(raw))return;
+  const d=new Date(raw);if(!Number.isNaN(d.getTime()))localStorage.setItem(key,d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));
+ }
+ function archiveStatus(){
+  const b=document.getElementById('egSendClover'),line=document.getElementById('egArchiveStatus');if(!b||!line)return;
+  normalizeArchiveDate();
+  const info=window.egRefreshFullArchive?.();
+  const locked=typeof keeperLevel==='function'&&keeperLevel()<5,used=localStorage.getItem(key)===localDayKey();
+  b.disabled=locked||used||info?.remaining===0;
+  if(locked){b.textContent='Unlock at Keeper Level 5';line.textContent='The Archive opens at Keeper Level 5.';}
+  else if(info?.remaining===0){b.textContent='Archive fully explored';}
+  else if(used){b.textContent='Clover has explored today';line.textContent='Clover has already searched today. Come back tomorrow for another discovery.';}
+  else{b.textContent='🌸 Send Clover exploring';}
+ }
+ function refresh(){
+  const today=localDayKey();if(today===lastDay)return;
+  lastDay=today;normalizeArchiveDate();
+  ensureDailyQuests();
+  if(document.getElementById('questDrawer')?.classList.contains('open'))renderQuests();
+  window.egRenderWoodsBerrySeeds?.();
+  if(document.getElementById('egCloverArchiveScreen')?.classList.contains('open')){
+   const result=document.getElementById('egArchiveResult');if(result)result.hidden=true;archiveStatus();
+  }
+ }
+ const garden=document.getElementById('woodsBerryGarden'),archive=document.getElementById('egCloverArchiveScreen');
+ if(garden)new MutationObserver(()=>{if(garden.classList.contains('open')){refresh();window.egRenderWoodsBerrySeeds?.();}}).observe(garden,{attributes:true,attributeFilter:['class']});
+ if(archive)new MutationObserver(()=>{if(archive.classList.contains('open')){refresh();archiveStatus();}}).observe(archive,{attributes:true,attributeFilter:['class']});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
+ window.addEventListener('pageshow',refresh);window.addEventListener('focus',refresh);
+ setInterval(refresh,15000);
+ refresh();
 })();
 </script>
