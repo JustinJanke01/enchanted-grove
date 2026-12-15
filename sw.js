@@ -1,4 +1,4 @@
-const CACHE='enchanted-grove-cottage-refresh-v12';
+const CACHE='enchanted-grove-map-camera-v13';
 const ASSETS=[
   "./",
   "./index.html",
