@@ -2938,9 +2938,31 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
  }));
  const mapDrawer=document.getElementById('worldMapDrawer');
  const oldOpen=window.openWorldMap;
- window.openWorldMap=function(){if(typeof oldOpen==='function')oldOpen.apply(this,arguments);requestAnimationFrame(fitWorld)};
- window.addEventListener('resize',()=>{if(mapDrawer.classList.contains('open'))fitWorld()});
- fitWorld();
+ let centerFrame=0,centerRetries=0,lastWidth=0,lastHeight=0,userMoved=false;
+ function centerWhenReady(){
+   cancelAnimationFrame(centerFrame);
+   centerFrame=requestAnimationFrame(()=>{
+     if(!mapDrawer.classList.contains('open')||userMoved||pointers.size)return;
+     const w=viewport.clientWidth,h=viewport.clientHeight;
+     if(w<=0||h<=0){if(centerRetries++<30)centerFrame=requestAnimationFrame(centerWhenReady);return}
+     const changed=w!==lastWidth||h!==lastHeight;
+     lastWidth=w;lastHeight=h;
+     fitWorld();
+     if(changed&&centerRetries++<30)centerFrame=requestAnimationFrame(centerWhenReady);
+   });
+ }
+ // Each entry starts from a centered map, even after navigation or a layout change.
+ window.openWorldMap=function(){
+   userMoved=false;centerRetries=0;lastWidth=0;lastHeight=0;
+   if(typeof oldOpen==='function')oldOpen.apply(this,arguments);
+   centerWhenReady();
+ };
+ viewport.addEventListener('pointerdown',()=>{userMoved=true},{passive:true});
+ viewport.addEventListener('wheel',()=>{userMoved=true},{passive:true});
+ if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(mapDrawer.classList.contains('open')&&!userMoved)centerWhenReady()}).observe(viewport);
+ window.addEventListener('resize',()=>{if(mapDrawer.classList.contains('open')){userMoved=false;centerRetries=0;centerWhenReady()}});
+ window.addEventListener('pageshow',()=>{if(mapDrawer.classList.contains('open')){userMoved=false;centerRetries=0;centerWhenReady()}});
+ if(mapDrawer.classList.contains('open'))centerWhenReady();
 })();
 </script>
 
