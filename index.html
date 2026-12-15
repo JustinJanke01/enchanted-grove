@@ -2913,7 +2913,7 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
    const width=inner.offsetWidth||1536,height=inner.offsetHeight||1024;
    if(w<10||h<10)return;
    const fitScale=Math.min(w/width,h/height);
-   scale=clamp(Math.min(w/width*1.55,h/height*1.35),.12,2.5);
+   scale=clamp(Math.max(w/width,h/height)*1.25,.12,2.5);
    tx=(w-width*scale)/2;ty=(h-height*scale)/2;apply();
  }
  function zoomAt(next,cx=viewport.clientWidth/2,cy=viewport.clientHeight/2){
