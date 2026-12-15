@@ -3357,12 +3357,13 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
     {id:'standard',label:'Trail Expedition',reward:2},
     {id:'advanced',label:'Deep Exploration',reward:4}
   ];
+  // Final thresholds: Standard 4–13, Advanced 16–30, no overlap.
   const pairs={
-    whispering:{standard:[['strength',8],['agility',10]],advanced:[['intelligence',12],['endurance',14]]},
-    moonpetal:{standard:[['intelligence',15],['magic',17]],advanced:[['agility',22],['magic',24]]},
-    crystalbrook:{standard:[['endurance',25],['agility',27]],advanced:[['strength',32],['intelligence',34]]},
-    frostfall:{standard:[['strength',35],['magic',37]],advanced:[['endurance',42],['magic',44]]},
-    suncrest:{standard:[['intelligence',45],['endurance',47]],advanced:[['strength',52],['agility',54]]}
+    whispering:{standard:[['strength',4],['agility',5]],advanced:[['intelligence',16],['endurance',17]]},
+    moonpetal:{standard:[['intelligence',6],['magic',7]],advanced:[['agility',19],['magic',20]]},
+    crystalbrook:{standard:[['endurance',8],['agility',9]],advanced:[['strength',22],['intelligence',23]]},
+    frostfall:{standard:[['strength',10],['magic',11]],advanced:[['endurance',25],['magic',26]]},
+    suncrest:{standard:[['intelligence',12],['endurance',13]],advanced:[['strength',28],['agility',30]]}
   };
   const story={
     whispering:['The companions followed a moonlit trail and gathered Moonwood beneath an ancient oak.','A hidden hollow revealed a rare cache of Moonwood and old woodland markings.'],
@@ -6098,11 +6099,11 @@ function egOpenLibraryArea(key){
 <script src="scripts/step286-world-map-hearthstead-navigation.js"></script>
 <script id="eg-expedition-tier-balance-and-stats">
 (function(){
-  // Standard expeditions use half the Advanced resource reward and half
-  // their previously configured attribute thresholds (rounded up).
+  // Standard expeditions retain half the Advanced resource reward.
+  // Attribute thresholds are defined in the regional catalog.
   const defs=window.egRegionalExpeditionDefs||[];
   defs.filter(x=>x.tier==='standard').forEach(def=>{
-    def.req.forEach(q=>{q.min=Math.ceil(q.min/2);q.label=q.label.replace(/\d+\+$/,q.min+'+');});
+    // Thresholds are now defined directly in the regional expedition catalog.
     def.reward=2;
   });
   const setup=document.getElementById('expeditionSetup');
