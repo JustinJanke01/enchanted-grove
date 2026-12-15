@@ -9537,3 +9537,58 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
  render();offer();
 })();
 </script>
+
+
+<style id="eg-cottage-camera-style">
+.eg-cottage-camera{transform-origin:0 0!important;touch-action:none;user-select:none;cursor:grab}
+.eg-cottage-camera.eg-panning{cursor:grabbing}
+.eg-cottage-camera-controls{position:absolute;display:flex;flex-direction:column;gap:6px;z-index:2147483000;transform-origin:0 0;touch-action:none}
+.eg-cottage-camera-controls button{width:36px;height:36px;border:1px solid #b99b60;border-radius:9px;background:#f8edcf;color:#334b38;font:bold 21px Arial;cursor:pointer;box-shadow:0 2px 6px #0003}
+.eg-cottage-camera-controls button:disabled{opacity:.5;cursor:default}
+</style>
+<script id="eg-cottage-camera">
+(function(){
+ function install(canvas,screen){
+  if(!canvas||!screen)return;
+  let z=1,x=0,y=0;const points=new Map();
+  canvas.classList.add('eg-cottage-camera');
+  const controls=document.createElement('div');controls.className='eg-cottage-camera-controls';controls.setAttribute('aria-label','Room camera');
+  const buttons=[['+','Zoom in',()=>zoom(z*1.25)],['−','Zoom out',()=>zoom(z/1.25)],['⌂','Reset room view',reset]].map(([label,name,action])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-label',name);b.title=name;b.onclick=action;controls.appendChild(b);return b;});
+  canvas.appendChild(controls);
+  function apply(){
+   const w=canvas.offsetWidth,h=canvas.offsetHeight;if(!w||!h)return;
+   x=Math.min(0,Math.max(w*(1-z),x));y=Math.min(0,Math.max(h*(1-z),y));
+   canvas.style.transform='translate('+x+'px,'+y+'px) scale('+z+')';
+   canvas.style.clipPath='inset('+(-y/z)+'px '+Math.max(0,(w*z+x-w)/z)+'px '+Math.max(0,(h*z+y-h)/z)+'px '+(-x/z)+'px)';
+   controls.style.left=((w-46-x)/z)+'px';controls.style.top=((10-y)/z)+'px';controls.style.transform='scale('+1/z+')';
+   buttons[0].disabled=z>=2.5;buttons[1].disabled=z<=1;
+  }
+  function reset(){z=1;x=0;y=0;points.clear();canvas.classList.remove('eg-panning');apply();}
+  function zoom(next,cx=canvas.offsetWidth/2,cy=canvas.offsetHeight/2){
+   next=Math.max(1,Math.min(2.5,next));x=cx-(cx-x)*next/z;y=cy-(cy-y)*next/z;z=next;apply();
+  }
+  function local(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left+x,y:e.clientY-r.top+y};}
+  canvas.addEventListener('wheel',e=>{if(e.target.closest('.eg-cottage-camera-controls'))return;e.preventDefault();const p=local(e);zoom(z*Math.exp(-e.deltaY*.002),p.x,p.y);},{passive:false});
+  canvas.addEventListener('pointerdown',e=>{
+   if(e.button!==0||e.target.closest('button,.spatial-object,.room-slot,.eg-cottage-camera-controls'))return;
+   if(typeof spatialState!=='undefined'&&spatialState.drag)return;
+   e.preventDefault();points.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.setPointerCapture(e.pointerId);canvas.classList.add('eg-panning');
+  });
+  canvas.addEventListener('pointermove',e=>{
+   if(!points.has(e.pointerId))return;
+   const old=points.get(e.pointerId),p={x:e.clientX,y:e.clientY};const other=[...points.entries()].find(([id])=>id!==e.pointerId)?.[1];
+   points.set(e.pointerId,p);
+   if(other){const before=Math.hypot(old.x-other.x,old.y-other.y),after=Math.hypot(p.x-other.x,p.y-other.y);const r=canvas.getBoundingClientRect();if(before>0)zoom(z*after/before,(old.x+other.x)/2-r.left+x,(old.y+other.y)/2-r.top+y);x+=(p.x-old.x)/2;y+=(p.y-old.y)/2;}
+   else{x+=p.x-old.x;y+=p.y-old.y;}apply();
+  });
+  function end(e){points.delete(e.pointerId);if(!points.size)canvas.classList.remove('eg-panning');}
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,end);
+  new ResizeObserver(apply).observe(canvas);
+  new MutationObserver(reset).observe(screen,{attributes:true,attributeFilter:['class']});
+  const art=canvas.querySelector('img');if(art)new MutationObserver(reset).observe(art,{attributes:true,attributeFilter:['src']});
+  apply();
+ }
+ install(document.querySelector('.room-canvas'),document.getElementById('homeInteriorScreen'));
+ install(document.getElementById('spatialStage'),document.getElementById('spatialDecor'));
+})();
+</script>
