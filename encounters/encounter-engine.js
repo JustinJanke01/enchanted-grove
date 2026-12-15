@@ -4,8 +4,9 @@
  const api=g.EGEncounters=g.EGEncounters||{};
  const KEY='eg_companion_encounters_v1';
  api.config={enabled:true,encounterChance:0.20,chanceStep:0.10,duoChance:0.25,historyLimit:100,recentWindow:8,rarityWeights:{common:75,rare:20,legendary:5}};
- let state={history:[],pending:null,questChance:0};
+ let state={history:[],discovered:[],pending:null,questChance:0};
  try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&typeof saved==='object')state={...state,...saved}}catch(e){}
+ state.discovered=Array.from(new Set([...(Array.isArray(state.discovered)?state.discovered:[]),...state.history.map(x=>x.eventId)]));
  state.questChance=Math.max(0,Math.min(1,Number(state.questChance)||0));
  const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
  const known=id=>id==='pip'||!!(typeof egWorld!=='undefined'&&egWorld.creatures&&egWorld.creatures[id]&&egWorld.creatures[id].welcomed)||
@@ -37,6 +38,7 @@
   if(matching.length)pool=matching;
   const event=weightedPick(pool);
   state.pending={instanceId:'enc-'+Date.now()+'-'+Math.floor(Math.random()*1000000),eventId:event.id,createdAt:Date.now(),claimed:false};
+  if(!state.discovered.includes(event.id))state.discovered.push(event.id);
   state.questChance=0; // Reset immediately when an encounter triggers, not when rewards are claimed.
   persist();return api.pending();
  };
@@ -47,6 +49,7 @@
   state.history=state.history.slice(-api.config.historyLimit);
   state.pending=null;persist();return instance;
  };
+ api.discovered=function(){return Array.from(new Set([...state.discovered,...(state.pending?[state.pending.eventId]:[])]))};
  api.history=function(){return state.history.slice()};
  api.currentChance=function(){return Math.round(api.config.encounterChance*100)};
  api.onQuestCompleted=function(){
