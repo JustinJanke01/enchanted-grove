@@ -2615,7 +2615,7 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
 </style>
 <script>
 (function(){
-  const ids=['questDrawer','creatureDrawer','progressDrawer','workshopDrawer','restorationDrawer','settingsDrawer','locationPanel'];
+  const ids=['questDrawer','creatureDrawer','progressDrawer','workshopDrawer','restorationDrawer','settingsDrawer','locationPanel','marketplaceDrawer'];
   function hidePanels(except){
     ids.forEach(id=>{const el=document.getElementById(id);if(el&&id!==except)el.classList.remove('open')});
     const back=document.getElementById('backdrop');if(back)back.classList.toggle('open',!!except);
@@ -2792,7 +2792,7 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
 </style>
 <script>
 (function(){
- const panelIds=['locationPanel','questDrawer','creatureDrawer','progressDrawer','workshopDrawer','restorationDrawer','settingsDrawer'];
+ const panelIds=['locationPanel','questDrawer','creatureDrawer','progressDrawer','workshopDrawer','restorationDrawer','settingsDrawer','marketplaceDrawer'];
  function setPanel(id){
    panelIds.forEach(k=>{const e=document.getElementById(k);if(e)e.classList.toggle('open',k===id)});
    const b=document.getElementById('backdrop');if(b)b.classList.toggle('open',!!id);
@@ -2963,7 +2963,7 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
 </style>
 <script id="step87-world-journal-fern-fixes">
 (function(){
-  const panelIds=['locationPanel','questDrawer','creatureDrawer','progressDrawer','workshopDrawer','restorationDrawer','settingsDrawer'];
+  const panelIds=['locationPanel','questDrawer','creatureDrawer','progressDrawer','workshopDrawer','restorationDrawer','settingsDrawer','marketplaceDrawer'];
   const journal=document.getElementById('restorationDrawer');
   // A single journal node is mounted directly under body, outside any transformed scene.
   if(journal && journal.parentElement!==document.body) document.body.appendChild(journal);
@@ -7054,7 +7054,7 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
 </style>
 <script id="step88-single-panel-system">
 (function(){
-  const ids=['locationPanel','questDrawer','creatureDrawer','progressDrawer','workshopDrawer','restorationDrawer','settingsDrawer'];
+  const ids=['locationPanel','questDrawer','creatureDrawer','progressDrawer','workshopDrawer','restorationDrawer','settingsDrawer','marketplaceDrawer'];
   const journal=document.getElementById('restorationDrawer');
   if(journal && journal.parentElement!==document.body)document.body.appendChild(journal);
   const backdrop=document.getElementById('backdrop');
@@ -7147,7 +7147,7 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
   old.replaceWith(root);
   document.body.appendChild(root);
 
-  const panelIds=['locationPanel','questDrawer','creatureDrawer','progressDrawer','workshopDrawer','settingsDrawer'];
+  const panelIds=['locationPanel','questDrawer','creatureDrawer','progressDrawer','workshopDrawer','settingsDrawer','marketplaceDrawer'];
   const backdrop=document.getElementById('backdrop');
   let isOpen=false;
   function closeEverything(){
