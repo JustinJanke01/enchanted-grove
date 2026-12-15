@@ -24,11 +24,14 @@
   if(!options.force&&Math.random()>=api.config.encounterChance)return null;
   let pool=api.eligible();if(!pool.length)return null;
   // Choose rarity first, then choose a solo/duo encounter within that tier.
-  // If a tier has no unlocked encounters, renormalize among eligible tiers.
+  // Unavailable rarity tiers remain unavailable; do not renormalize their odds.
   const rarityWeights=api.config.rarityWeights;
-  const tiers=['common','rare','legendary'].filter(t=>pool.some(e=>(e.rarity||'common')===t));
-  const selectedTier=weightedPick(tiers.map(t=>({tier:t,weight:rarityWeights[t]}))).tier;
+  // Roll against the full rarity distribution, even when a tier has no
+  // eligible encounters. An unavailable tier means no encounter this quest;
+  // its probability must not be redistributed to other rarity tiers.
+  const selectedTier=weightedPick(['common','rare','legendary'].map(t=>({tier:t,weight:rarityWeights[t]}))).tier;
   pool=pool.filter(e=>(e.rarity||'common')===selectedTier);
+  if(!pool.length)return null;
   const wantDuo=Math.random()<api.config.duoChance;
   const matching=pool.filter(e=>(e.companions.length===2)===wantDuo);
   if(matching.length)pool=matching;
