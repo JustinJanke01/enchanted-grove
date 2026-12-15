@@ -12,6 +12,7 @@
     return [...new Map(source.filter(x=>x&&x.id&&x.name&&ids.includes(x.id)).map(x=>[x.id,x])).values()];
   }
   function refresh(){
+    if(!window.egForgottenArchiveUnlimitedDiscoveries)return;
     const btn=document.getElementById('egSendClover');
     const status=document.getElementById('egArchiveStatus');
     if(!btn||!status)return;
