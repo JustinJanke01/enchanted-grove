@@ -7,12 +7,12 @@
  style.id='eg-pip-personality-idle';
  style.textContent=`
  /* Target Pip's pixel artwork in either cottage renderer. */
- .spatial-object[data-type="companion"]:has(img[src*="pixel-pip.png"]) img{
+ .spatial-object[data-type="companion"]:has(img[src*="pip-pixel.png"]) img{
    animation:egPipCuriousIdle 12s linear infinite!important;
    transform-origin:50% 90%!important;
    image-rendering:pixelated!important;
  }
- .spatial-object[data-type="companion"]:has(img[src*="pixel-pip.png"])::after{
+ .spatial-object[data-type="companion"]:has(img[src*="pip-pixel.png"])::after{
    content:'✦';
    position:absolute;
    top:-12%;right:-8%;
@@ -47,8 +47,8 @@
    72%,80%{opacity:1;translate:0 -4px;scale:1.15}
  }
  @media(prefers-reduced-motion:reduce){
-   .spatial-object[data-type="companion"]:has(img[src*="pixel-pip.png"]) img,
-   .spatial-object[data-type="companion"]:has(img[src*="pixel-pip.png"])::after{
+   .spatial-object[data-type="companion"]:has(img[src*="pip-pixel.png"]) img,
+   .spatial-object[data-type="companion"]:has(img[src*="pip-pixel.png"])::after{
      animation:none!important;
    }
  }
