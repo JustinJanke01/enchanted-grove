@@ -128,6 +128,8 @@
    state.lastMilestone=n;save();
    if(eligible.length){say(eligible.map(x=>milestones[x]).join(' '));return}
   }
+  // Ordinary return greetings are occasional; first-time guidance and unlock notices are guaranteed.
+  if(Math.random()>=0.25)return;
   const available=greetings.map((_,i)=>i).filter(i=>i!==lastGreeting && !(state.recentGreetings||[]).includes(i));
   const pool=available.length?available:greetings.map((_,i)=>i).filter(i=>i!==lastGreeting);
   lastGreeting=pool[Math.floor(Math.random()*pool.length)];
