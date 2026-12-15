@@ -15,9 +15,9 @@
   #egEncounterOverlay{position:fixed;inset:0;z-index:2147483647!important;isolation:isolate;background:#111d19c9;display:none;align-items:center;justify-content:center;padding:18px}
   #egEncounterOverlay.open{display:flex}
   .eg-enc-card{width:min(540px,100%);max-height:95vh;overflow:auto;background:#fff8e9;border:3px solid #ba995c;border-radius:22px;box-shadow:0 22px 70px #08181099;padding:20px;text-align:center;color:#334c38}
-  .eg-enc-rarity{display:inline-block;margin:8px 0 2px;padding:5px 12px;border-radius:20px;font:700 11px Arial;letter-spacing:1.5px;background:#e6e5d9;color:#51644e}
-  .eg-enc-rarity.rare{background:#dbe8f4;color:#305f83}
-  .eg-enc-rarity.legendary{background:#f6e2ad;color:#835522;border:1px solid #cfab55}
+  .eg-enc-rarity{display:inline-flex;align-items:center;justify-content:center;margin:12px 0 5px;padding:9px 20px;border-radius:999px;font:800 13px Arial,sans-serif;letter-spacing:1.7px;background:#dcebd6;color:#285f38;border:2px solid #7cab79;box-shadow:0 3px 9px #213a2520}
+  .eg-enc-rarity.rare{background:#dcefff;color:#245a91;border-color:#73a9d6;box-shadow:0 0 14px #7dbde866}
+  .eg-enc-rarity.legendary{background:linear-gradient(120deg,#f5d27b,#fff4c5,#edbf5d);color:#75460d;border-color:#bd8a2d;box-shadow:0 0 18px #e9b74488}
   .eg-enc-card h2{font:700 27px Georgia,serif;margin:8px 0}.eg-enc-card p{font:15px/1.6 Georgia,serif;margin:12px 0}
   .eg-enc-art{width:100%;aspect-ratio:16/10;object-fit:contain;image-rendering:pixelated;background:#e9e6ce;border-radius:14px}
   .eg-enc-fallback{display:none;min-height:190px;align-items:center;justify-content:center;font-size:64px;background:#e9e6ce;border-radius:14px}
@@ -44,7 +44,7 @@
  api.showPending=function(){
   mount();const v=api.getViewModel();if(!v)return false;
   document.getElementById('egEncTitle').textContent=v.title;
-  const rarity=document.getElementById('egEncRarity');rarity.className='eg-enc-rarity '+v.rarity;rarity.textContent=v.rarity==='legendary'?'✦ LEGENDARY ENCOUNTER ✦':v.rarity==='rare'?'✧ RARE ENCOUNTER ✧':'COMMON ENCOUNTER';
+  const rarity=document.getElementById('egEncRarity');rarity.className='eg-enc-rarity '+v.rarity;rarity.textContent=v.rarity==='legendary'?'✦ LEGENDARY ENCOUNTER ✦':v.rarity==='rare'?'✧ RARE ENCOUNTER ✧':'✿ COMMON ENCOUNTER ✿';
   document.getElementById('egEncParticipants').textContent=v.companions.map(id=>names[id]||id).join(' & ');
   document.getElementById('egEncStory').textContent=v.text;
   document.getElementById('egEncRewards').innerHTML=v.rewards.map(r=>'<span>'+escape(r.kind==='acorns'?'🌰 '+r.amount+' Acorns':'🎁 '+r.amount+' '+r.label)+'</span>').join('');
