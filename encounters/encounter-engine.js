@@ -3,11 +3,13 @@
  'use strict';
  const api=g.EGEncounters=g.EGEncounters||{};
  const KEY='eg_companion_encounters_v1';
- api.config={enabled:true,encounterChance:0.20,chanceStep:0.10,duoChance:0.25,historyLimit:100,recentWindow:8,rarityWeights:{common:75,rare:20,legendary:5}};
+ api.config={enabled:true,encounterChance:0.05,chanceStep:0.05,duoChance:0.25,historyLimit:100,recentWindow:8,rarityWeights:{common:75,rare:20,legendary:5}};
  let state={history:[],discovered:[],pending:null,questChance:0};
  try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&typeof saved==='object')state={...state,...saved}}catch(e){}
  state.discovered=Array.from(new Set([...(Array.isArray(state.discovered)?state.discovered:[]),...state.history.map(x=>x.eventId)]));
  state.questChance=Math.max(0,Math.min(1,Number(state.questChance)||0));
+ // Discard the unused counter accumulated under the previous flat-chance system.
+ if(state.chanceVersion!==2){state.questChance=0;state.chanceVersion=2;}
  const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
  const known=id=>id==='pip'||!!(typeof egWorld!=='undefined'&&egWorld.creatures&&egWorld.creatures[id]&&egWorld.creatures[id].welcomed)||
    (typeof egCreatureKnown==='function'&&!!egCreatureKnown(id));
@@ -22,7 +24,7 @@
   options=options||{};
   if(state.pending)return api.pending();
   if(!options.force&&!api.config.enabled)return null;
-  if(!options.force&&Math.random()>=api.config.encounterChance)return null;
+  if(!options.force&&Math.random()>=state.questChance)return null;
   let pool=api.eligible();if(!pool.length)return null;
   // Choose rarity first, then choose a solo/duo encounter within that tier.
   // Unavailable rarity tiers remain unavailable; do not renormalize their odds.
@@ -51,7 +53,7 @@
  };
  api.discovered=function(){return Array.from(new Set([...state.discovered,...(state.pending?[state.pending.eventId]:[])]))};
  api.history=function(){return state.history.slice()};
- api.currentChance=function(){return Math.round(api.config.encounterChance*100)};
+ api.currentChance=function(){return Math.round(state.questChance*100)};
  api.onQuestCompleted=function(){
   if(!api.config.enabled||state.pending)return api.pending();
   state.questChance=Math.min(1,Math.round((state.questChance+api.config.chanceStep)*100)/100);
