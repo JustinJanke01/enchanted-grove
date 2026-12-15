@@ -91,7 +91,14 @@ function wire(){
  const ids=['frostfallCompetition','step189FrostCompetition'];
  ids.forEach(id=>{const b=byId(id);if(!b)return;if(b.disabled)b.disabled=false;if(b.hasAttribute('aria-disabled'))b.removeAttribute('aria-disabled');if(!b.dataset.mgReady){b.dataset.mgReady='1';b.innerHTML='🏅 Enter Mountain Games';}b.onclick=open});
 }
-// Frostfall builds its HUD dynamically, sometimes after the first scene opening.\n// Observe new buttons rather than relying on a one-time DOM lookup.\nlet wirePending=false;\nconst observer=new MutationObserver(()=>{if(wirePending)return;wirePending=true;queueMicrotask(()=>{wirePending=false;wire()})});\nobserver.observe(document.documentElement,{childList:true,subtree:true});\n// Capture clicks so old 'coming soon' listeners cannot override this action.\ndocument.addEventListener('click',e=>{const b=e.target.closest?.('#frostfallCompetition,#step189FrostCompetition');if(!b)return;e.preventDefault();e.stopImmediatePropagation();open()},true);\nwindow.openFrostfallMountainGames=open;
+// Frostfall builds its HUD dynamically, sometimes after the first scene opening.
+// Observe new buttons rather than relying on a one-time DOM lookup.
+let wirePending=false;
+const observer=new MutationObserver(()=>{if(wirePending)return;wirePending=true;queueMicrotask(()=>{wirePending=false;wire()})});
+observer.observe(document.documentElement,{childList:true,subtree:true});
+// Capture clicks so old 'coming soon' listeners cannot override this action.
+document.addEventListener('click',e=>{const b=e.target.closest?.('#frostfallCompetition,#step189FrostCompetition');if(!b)return;e.preventDefault();e.stopImmediatePropagation();open()},true);
+window.openFrostfallMountainGames=open;
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{init();wire()});else{init();wire()}
 const old=window.openFrostfallScene;if(typeof old==='function')window.openFrostfallScene=function(){const result=old.apply(this,arguments);wire();return result};
 })();
