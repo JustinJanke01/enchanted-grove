@@ -909,7 +909,7 @@ function buyKitchenExpansion(){if(cottageExpanded()){closeExpansionPanel();switc
 function openLocation(title,desc,icon,action){activeLocation={title,desc,icon,action};document.getElementById('locationTitle').textContent=icon+' '+title;document.getElementById('locationDesc').textContent=desc;document.getElementById('locationAction').textContent=action;document.getElementById('locationPanel').classList.add('open');document.getElementById('backdrop').classList.add('open')}
 function locationAction(){if(!activeLocation)return;showToast(activeLocation.title+' will become interactive in a later milestone.');closePanels()}
 function openPip(){openCreatures()}
-function openDrawer(which){closePanels();if(which==='quests'){ensureDailyQuests();document.getElementById('questDrawer').classList.add('open');document.getElementById('backdrop').classList.add('open')}}
+function openDrawer(which){closePanels();if(which==='quests'){ensureDailyQuests();document.getElementById('questDrawer').classList.add('open');document.getElementById('backdrop').classList.add('open');try{renderQuests()}catch(error){console.error('Quest log rendering failed:',error);const el=document.getElementById('questList');if(el)el.innerHTML='<div class="empty-note">The quest board could not load. Please refresh the page and try again.</div>'}}}
 
 function renderCreatureJournal(){
  const el=document.getElementById('creatureJournal');if(!el)return;
