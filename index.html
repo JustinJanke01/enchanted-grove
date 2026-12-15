@@ -9661,3 +9661,30 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
  refresh();
 })();
 </script>
+
+<script id="eg-rolling-save-backups">
+(function(){
+ 'use strict';
+ const KEY='groveRecoveryDailyV1';
+ function dayKey(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+ function read(){const raw=localStorage.getItem(KEY);if(!raw)return [];const list=JSON.parse(raw);if(!Array.isArray(list))throw new Error('Invalid recovery history');return list.filter(x=>x&&typeof x.day==='string'&&x.data&&typeof x.data==='object'&&!Array.isArray(x.data))}
+ function capture(){
+  try{
+   const data=Object.create(null);
+   for(const key of egCurrentGroveSaveKeys()){const raw=localStorage.getItem(key);if(raw!==null)data[key]=raw}
+   if(!Object.keys(data).length)return false;
+   const day=dayKey(),history=read(),snapshot={day,savedAt:new Date().toISOString(),data};
+   const next=[snapshot,...history.filter(x=>x.day!==day)].sort((a,b)=>b.day.localeCompare(a.day)).slice(0,7);
+   localStorage.setItem(KEY,JSON.stringify(next));
+   return true;
+  }catch(error){console.warn('Grove automatic backup unavailable',error);return false}
+ }
+ let lastAttempt=0;
+ function tick(force=false){if(!force&&Date.now()-lastAttempt<60000)return;lastAttempt=Date.now();capture()}
+ window.egDailyRecovery={list:()=>{try{return read()}catch(e){return []}},capture};
+ function start(){tick(true);setInterval(()=>{if(!document.hidden)tick()},60000)}
+ if(document.readyState==='complete')start();else window.addEventListener('load',start,{once:true});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)tick(true);else tick()});
+ window.addEventListener('pagehide',()=>tick(true));
+})();
+</script>
