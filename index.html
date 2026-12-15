@@ -9738,7 +9738,7 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
    const width=inner.offsetWidth||1536,height=inner.offsetHeight||1024;
    if(w<10||h<10)return;
    const fitScale=Math.min(w/width,h/height);
-   scale=Math.max(.85,Math.max(w/width,h/height)*1.65);
+   scale=Math.max(.68,Math.max(w/width,h/height)*1.32);
    const focusX=width*.5112,focusY=height*.4104;
    tx=w/2-focusX*scale;ty=h/2-focusY*scale;apply();
  }
