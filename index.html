@@ -3394,7 +3394,7 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
   function teamStats(ids){return ids.map(id=>({id,name:availableExpeditionFriends().find(x=>x.id===id)?.name||id,stats:egWorld.creatures[id]?.stats||{}}))}
   function requirementStatus(ids,req){const team=teamStats(ids),used=new Set();return req.map(q=>{const match=team.find(t=>!used.has(t.id)&&(Number(t.stats[q.stat])||0)>=q.min);if(match)used.add(match.id);return {...q,met:!!match,who:match?.name||''}})}
   function chosenIds(){return [document.getElementById('expeditionFriendA')?.value,document.getElementById('expeditionFriendB')?.value].filter(Boolean)}
-  function requirementsHtml(ids,rid){const req=reqFor(rid),status=requirementStatus(ids,req),tier=challengeSelect?.value||'beginner';const heading=tier==='beginner'?'🍃 First Steps · Beginner':tier==='advanced'?'✨ Deep Exploration requirements':'🌿 Trail Expedition requirements';const body=tier==='beginner'?'<p class="eg-beginner-note">A gentle first outing. No companion stat requirements—just choose two available friends.</p>':status.map(q=>`<div class="eg-req-line ${q.met?'met':'unmet'}"><span>${q.met?'✓':'○'} ${q.label}</span>${q.met?`<small>${q.who}</small>`:''}</div>`).join('')+'<small class="eg-tier-note">Each requirement must be met by a different companion.</small>';return '<div class="eg-expedition-req"><b>'+heading+'</b>'+body+'</div>'}
+  function requirementsHtml(ids,rid){const req=reqFor(rid),status=requirementStatus(ids,req),tier=challengeSelect?.value||'beginner';const heading=tier==='beginner'?'🍃 First Steps · Beginner':tier==='advanced'?'✨ Deep Exploration requirements':'🌿 Trail Expedition requirements';const body=tier==='beginner'?'<p class="eg-beginner-note">A gentle first outing. No companion stat requirements—just choose two available friends.</p>':status.map(q=>`<div class="eg-req-line ${q.met?'met':'unmet'}"><span>${q.met?'✓':'○'} ${q.label.replace(/\d+\+$/,q.min+'+')}</span>${q.met?`<small>${q.who}</small>`:''}</div>`).join('')+'<small class="eg-tier-note">Each requirement must be met by a different companion.</small>';return '<div class="eg-expedition-req"><b>'+heading+'</b>'+body+'</div>'}
   function refreshRequirementPreview(){const host=document.getElementById('egExpeditionRequirements');if(host&&!companionExpedition.active)host.innerHTML=requirementsHtml(chosenIds(),regionSelect?.value||'')}
   if(setup&&!document.getElementById('egExpeditionRequirements')){const box=document.createElement('div');box.id='egExpeditionRequirements';box.className='eg-expedition-requirements';setup.appendChild(box)}
   ['expeditionFriendA','expeditionFriendB','expeditionRegion','expeditionChallenge'].forEach(id=>document.getElementById(id)?.addEventListener('change',refreshRequirementPreview));
@@ -6102,7 +6102,7 @@ function egOpenLibraryArea(key){
   // their previously configured attribute thresholds (rounded up).
   const defs=window.egRegionalExpeditionDefs||[];
   defs.filter(x=>x.tier==='standard').forEach(def=>{
-    def.req.forEach(q=>{q.min=Math.ceil(q.min/2);q.label=q.label.replace(/\\d+\\+$/,q.min+'+');});
+    def.req.forEach(q=>{q.min=Math.ceil(q.min/2);q.label=q.label.replace(/\d+\+$/,q.min+'+');});
     def.reward=2;
   });
   const setup=document.getElementById('expeditionSetup');
