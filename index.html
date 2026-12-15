@@ -859,7 +859,7 @@ button{font:inherit;cursor:pointer;border:0}
 <section id="spatialDecor" class="spatial-decor" aria-label="Isometric room decorating">
  <header class="spatial-head"><div><small>HEARTHSTEAD · ROOM DECORATING</small><h2>Decorate your Hearthroom</h2><p>Invisible measurements, isometric presentation. Choose a piece to add it, then drag, resize, or flip it. Rooms begin empty.</p></div><button onclick="closeSpatialDecorator()">✕</button></header>
  <div class="spatial-workspace"><div class="spatial-stage" id="spatialStage"><img src="assets/buildings-and-interiors/hearthroom-architecture.png" alt="Isometric Hearthroom" class="spatial-room-art"><div id="spatialObjects" class="spatial-objects"></div></div>
- <aside class="spatial-tools"><div class="spatial-section"><b>Furniture collection</b><p>Choose a piece, then drag it into place. Select it to resize, turn, or remove it.</p><div id="spatialCategoryTabs" class="spatial-category-tabs" aria-label="Furniture categories"></div><div id="spatialCatalog" class="spatial-catalog"></div></div><div class="spatial-section" id="spatialSelectedPanel"><b>Selected item</b><p id="spatialSelectedName">Select a furnishing in the room.</p><div class="spatial-size-readout" id="spatialSizeReadout">Choose an item to adjust its size.</div><div class="spatial-actions"><button type="button" onclick="flipSpatialItem()" aria-label="Flip selected item">↶ Flip</button><button type="button" class="spatial-remove" onclick="removeSpatialItem()">✕ Remove item</button></div><label class="spatial-zoom-label" for="spatialZoom">Size <output id="spatialZoomValue">100%</output></label><input id="spatialZoom" class="spatial-zoom" type="range" min="50" max="200" step="5" value="100" oninput="setSpatialZoom(this.value)"><small id="spatialFootprint"></small></div><div class="spatial-actions"><button onclick="resetSpatialLayout()">Reset arrangement</button><button class="spatial-save" onclick="saveSpatialLayout()">Save arrangement</button><button onclick="finishSpatialDesign()">Done · View room</button></div><small class="spatial-note">Your furniture stays in the room when you finish. Reopen design mode any time to make changes.</small></aside></div>
+ <aside class="spatial-tools"><div class="spatial-section"><b>Furniture collection</b><p>Choose a piece, then drag it into place. Select it to resize, turn, or remove it.</p><div id="spatialCategoryTabs" class="spatial-category-tabs" aria-label="Furniture categories"></div><div id="spatialCatalog" class="spatial-catalog"></div></div><div class="spatial-section" id="spatialSelectedPanel"><b>Selected item</b><p id="spatialSelectedName">Select a furnishing in the room.</p><div class="spatial-size-readout" id="spatialSizeReadout">Choose an item to adjust its size.</div><div class="spatial-actions"><button type="button" onclick="flipSpatialItem()" aria-label="Flip selected item">↶ Flip</button><button type="button" class="spatial-remove" onclick="removeSpatialItem()">✕ Remove item</button></div><label class="spatial-zoom-label" for="spatialZoom">Size <output id="spatialZoomValue">100%</output></label><input id="spatialZoom" class="spatial-zoom" type="range" min="25" max="200" step="5" value="100" oninput="setSpatialZoom(this.value)"><small id="spatialFootprint"></small></div><div class="spatial-actions"><button onclick="resetSpatialLayout()">Reset arrangement</button><button class="spatial-save" onclick="saveSpatialLayout()">Save arrangement</button><button onclick="finishSpatialDesign()">Done · View room</button></div><small class="spatial-note">Your furniture stays in the room when you finish. Reopen design mode any time to make changes.</small></aside></div>
  </section>
 <section class="expansion-panel" id="expansionPanel" aria-label="Cottage expansion"><div class="expansion-card"><small style="font:700 10px Arial;letter-spacing:1.5px;color:#87916a">A NEW CHAPTER AT HOME</small><h3 id="expansionTitle">Make room for more memories</h3><p id="expansionDescription">Your cottage can grow one room at a time. The first addition is a cozy kitchen, with its own furnishing spots and room to gather.</p><div class="expansion-cost"><span>🌰 180 acorns</span></div><p id="expansionStatus">A one-time cottage improvement. Once built, the room is yours permanently.</p>
 <div class="expansion-roadmap">
@@ -2469,7 +2469,7 @@ function openSpatialDecorator(){closeHomeDecorMenu();loadSpatial();const root=do
 /* Sprite artwork is rendered at 3x the previous base dimensions. User zoom is now 100% by default. */
 const SPATIAL_BASE_W=9.6;   // previous 3.2 × 3
 const SPATIAL_BASE_H=15;    // previous 5 × 3
-const SPATIAL_MIN_ZOOM=.5;
+const SPATIAL_MIN_ZOOM=.25;
 const SPATIAL_MAX_ZOOM=2;
 function spatialZoomOf(o){return Math.max(SPATIAL_MIN_ZOOM,Math.min(SPATIAL_MAX_ZOOM,Number(o.scale)||1));}
 function spatialObjectMarkup(o,interactive){
@@ -2492,7 +2492,7 @@ function renderSpatial(){
  const name=document.getElementById('spatialSelectedName');if(name)name.textContent=d?d.name:'Select a furnishing in the room.';
  const foot=document.getElementById('spatialFootprint');if(foot)foot.textContent=d?`Footprint: ${d.w} × ${d.h} · ${o.flip?'Flipped':'Original'}`:'';
  const read=document.getElementById('spatialSizeReadout');if(read)read.textContent=o?`Size: ${Math.round(spatialZoomOf(o)*100)}%`:'Choose an item to adjust its size.';
- const zoom=document.getElementById('spatialZoom'),out=document.getElementById('spatialZoomValue');if(zoom){zoom.min='50';zoom.max='200';zoom.step='5';zoom.value=o?String(Math.round(spatialZoomOf(o)*100)):'100';zoom.disabled=!o;}if(out)out.textContent=o?`${Math.round(spatialZoomOf(o)*100)}%`:'100%';
+ const zoom=document.getElementById('spatialZoom'),out=document.getElementById('spatialZoomValue');if(zoom){zoom.min='25';zoom.max='200';zoom.step='5';zoom.value=o?String(Math.round(spatialZoomOf(o)*100)):'100';zoom.disabled=!o;}if(out)out.textContent=o?`${Math.round(spatialZoomOf(o)*100)}%`:'100%';
  const panel=document.getElementById('spatialSelectedPanel');if(panel)panel.style.opacity=o?'1':'.78';
 }
 function renderHomeSpatial(){const layer=document.getElementById('roomSpatialObjects');if(!layer)return;layer.innerHTML=spatialState.items.map(o=>spatialObjectMarkup(o,false)).join('');}
@@ -8189,7 +8189,7 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
       if(!d)return;
       const scale=typeof spatialZoomOf==='function'
         ? spatialZoomOf(o)
-        : Math.max(.5,Math.min(2,Number(o.scale)||1));
+        : Math.max(.25,Math.min(2,Number(o.scale)||1));
       o.scale=scale;
       const baseW=typeof SPATIAL_BASE_W!=='undefined'?SPATIAL_BASE_W:9.6;
       const baseH=typeof SPATIAL_BASE_H!=='undefined'?SPATIAL_BASE_H:15;
@@ -8207,7 +8207,7 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
     const zoom=document.getElementById('spatialZoom');
     const out=document.getElementById('spatialZoomValue');
     if(zoom){
-      zoom.min='50';zoom.max='200';zoom.step='5';
+      zoom.min='25';zoom.max='200';zoom.step='5';
       zoom.disabled=!selected;
       if(selected)zoom.value=String(Math.round((typeof spatialZoomOf==='function'?spatialZoomOf(selected):selected.scale)*100));
     }
@@ -8230,7 +8230,7 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
     if(typeof spatialState!=='undefined'){
       const o=spatialState.items.find(x=>x.uid===spatialState.selected);
       if(o && typeof spatialZoomOf==='function'){
-        o.scale=Math.max(.5,Math.min(2,Number(value)/100));
+        o.scale=Math.max(.25,Math.min(2,Number(value)/100));
       }
     }
     if(typeof previousZoom==='function')previousZoom.call(this,value);
