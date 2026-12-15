@@ -632,14 +632,14 @@ button{font:inherit;cursor:pointer;border:0}
   <button class="hotspot workshop" onclick="openWorkshop('craft')"><span>🔨</span>Workshop</button>
   <button class="hotspot pip creature-circle-hotspot" onclick="openCreatures()" aria-label="Open Creature Circle"><span>🐾</span>Creature Circle</button>
   <button class="hotspot square" onclick="showToast('The Village Square is awaiting its next chapter. 🌳')"><span>🌳</span>Village Square</button>
-  <button class="hotspot library" onclick="openGreatLibrary()"><span>📚</span>Library</button>
+  <button id="egLibraryEntrance" class="hotspot library" onclick="openGreatLibrary()" aria-label="Open the Great Library"><span>📚</span>Library</button>
   <button class="hotspot carnival-entry" onclick="openMoonlitCarnival()"><span>🎪</span>Carnival</button>
   <button class="hotspot market" onclick="openHearthsteadMarket()"><span>🧺</span>Marketplace</button>
   <button class="hotspot dock" onclick="openCreatureExpeditions()"><span>🛶</span>Creature Expeditions</button>
   <button class="hotspot eg-world-travel-sign" onclick="openWorldMap()" aria-label="Travel to World Map"><span aria-hidden="true">🗺️</span><strong>World Map</strong><span class="eg-travel-arrow" aria-hidden="true">↓</span></button>
  </div>
 
- <div class="map-tools"><button onclick="zoomBy(1.18)" aria-label="Zoom in">+</button><button onclick="zoomBy(.84)" aria-label="Zoom out">−</button><button onclick="resetView()" aria-label="Reset map">⌂</button></div>
+ <div class="map-tools"><button type="button" aria-label="Open the Great Library" title="Library" onclick="openGreatLibrary()">📚</button><button onclick="zoomBy(1.18)" aria-label="Zoom in">+</button><button onclick="zoomBy(.84)" aria-label="Zoom out">−</button><button onclick="resetView()" aria-label="Reset map">⌂</button></div>
  <div class="footer-hint">Drag to explore · Pinch or use + / − to zoom</div>
 
  
@@ -10082,5 +10082,7 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
 <script>window.egInitFriendshipHeirloomShelf();</script>
 <style>.eg-heirloom-shelf-row{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid #ddcfaa;border-radius:8px;margin:5px 0}.eg-heirloom-shelf-row img{width:42px;height:42px;object-fit:contain;image-rendering:pixelated}.eg-heirloom-shelf-row small{display:block;color:#657b69}</style>
 
-<link rel="stylesheet" href="scripts/library/library.css">
-<script src="scripts/library/library.js"></script>
+<link rel="stylesheet" href="scripts/library/library.css?v=entrance-2">
+<script src="scripts/library/library.js?v=entrance-2"></script>
+
+<style>#world #egLibraryEntrance{display:flex!important;visibility:visible!important;opacity:1!important;z-index:5;left:57%!important;top:25%!important}</style>
