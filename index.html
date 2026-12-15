@@ -6251,29 +6251,34 @@ const style=el('style','');style.textContent=`
 #expeditionDockDrawer .eg-exp-board-card{box-sizing:border-box;min-width:0}
 #expeditionDockDrawer .eg-exp-difficulty{overflow-wrap:anywhere}
 @media(max-width:480px){#expeditionDockDrawer .eg-exp-board-card{padding:10px;margin:8px 0}#expeditionDockDrawer .eg-exp-team-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#expeditionDockDrawer .eg-exp-difficulty{padding:9px}#expeditionDockDrawer .eg-exp-step{margin-top:10px}}
+#expeditionDockDrawer .eg-exp-team-choice.eg-exp-qualified:not(:disabled){border-color:#789568;background:#eef4e6}
+#expeditionDockDrawer .eg-exp-team-choice[aria-pressed="true"]:not(:disabled){border:2px solid #456b4a;background:#dbe9d2}
+#expeditionDockDrawer .eg-exp-team-choice:disabled{opacity:.4}
+#expeditionDockDrawer .eg-exp-stat-value{font-size:10px}
+#expeditionDockDrawer .expedition-btn:disabled{opacity:.55;cursor:not-allowed}
 #expeditionDockDrawer [hidden]{display:none!important}
 `;document.head.append(style);
 drawer.querySelector('.intro').textContent='Choose two friends and a destination. Complete household quests to bring them home.';
 hub.querySelector(':scope > h3')?.remove();hub.querySelector(':scope > p')?.remove();
 const status=el('section','eg-exp-board-card');hub.prepend(status);status.append(el('h3','','Active Expedition'));const statusBody=el('div','');status.append(statusBody,active);
 setup.classList.add('eg-exp-board-card');setup.prepend(el('h3','','Plan an Adventure'));
-const form=setup.querySelector('.expedition-form');const preview=el('div','eg-exp-pair');form.before(preview);form.before(el('div','eg-exp-step','1 · Choose your team'));
+const form=setup.querySelector('.expedition-form');const preview=el('div','eg-exp-pair');
 const teamSelects=['expeditionFriendA','expeditionFriendB'].map(id=>document.getElementById(id));
-const teamCards=el('div','eg-exp-team-cards');form.prepend(teamCards);teamSelects.forEach(n=>{n.hidden=true;const label=n.closest('label');if(label)label.hidden=true;});
+const teamCards=el('div','eg-exp-team-cards');teamSelects.forEach(n=>{n.hidden=true;const label=n.closest('label');if(label)label.hidden=true;});
 function renderTeamCards(){
  const ids=teamSelects.map(n=>n.value),opts=Array.from(teamSelects[0].options);
- const signature=JSON.stringify([ids,opts.map(o=>[o.value,o.textContent,o.disabled])]);
+ const req=currentRequirements();const signature=JSON.stringify([ids,req,opts.map(o=>[o.value,o.textContent,o.disabled,egWorld.creatures[o.value]?.stats])]);
  if(teamCards.dataset.signature===signature)return;
  teamCards.dataset.signature=signature;teamCards.replaceChildren();
  teamSelects.forEach((select,slot)=>{
- const group=el('div','eg-exp-team-slot');group.append(el('div','eg-exp-step','Companion '+(slot+1)));
+ const group=el('div','eg-exp-team-slot');const q=req[slot];group.append(el('div','eg-exp-step',q?'Companion '+(slot+1)+' · '+q.stat+' '+q.min+'+':'Companion '+(slot+1)));
  const choices=el('div','eg-exp-team-grid');
  Array.from(select.options).forEach(o=>{
  if(!['pip','fern','clover','brook','tansy','marigold'].includes(o.value))return;
- const btn=el('button','eg-exp-team-choice');btn.type='button';btn.disabled=o.disabled||ids[1-slot]===o.value;
+ const btn=el('button','eg-exp-team-choice');btn.type='button';const eligible=qualifies(o.value,slot);btn.disabled=o.disabled||!eligible||ids[1-slot]===o.value;btn.classList.toggle('eg-exp-qualified',eligible&&!o.disabled);
  btn.setAttribute('aria-pressed',String(ids[slot]===o.value));
  const img=el('img','');img.src='assets/characters/pixel/'+o.value+'-pixel.png';img.alt='';
- btn.append(img,el('span','',o.textContent));
+ btn.append(img,el('span','',o.textContent));if(q)btn.append(el('span','eg-exp-stat-value',String(Number(egWorld.creatures[o.value]?.stats?.[q.stat])||0)+' / '+q.min));
  btn.addEventListener('click',()=>{select.value=o.value;select.dispatchEvent(new Event('change',{bubbles:true}));renderTeamCards()});
  choices.append(btn);
  });group.append(choices);teamCards.append(group);
@@ -6281,7 +6286,7 @@ function renderTeamCards(){
 }
 const regionSelect=document.getElementById('expeditionRegion');
 const destinations=el('div','eg-exp-destinations');
-form.append(el('div','eg-exp-step eg-exp-full','2 · Choose a destination'),destinations);
+form.append(el('div','eg-exp-step eg-exp-full','1 · Choose a destination'),destinations);
 regionSelect.hidden=true;const regionLabel=regionSelect.closest('label');if(regionLabel)regionLabel.hidden=true;
 const symbols={whispering:'🌿',moonpetal:'🌙',crystalbrook:'💧',suncrest:'🌻',frostfall:'❄️'};
 function renderDestinations(){
@@ -6299,7 +6304,12 @@ function renderDestinations(){
 }
 const challenge=document.getElementById('expeditionChallenge');
 const difficultyCards=el('div','eg-exp-difficulty-cards');
-if(challenge){const wrap=challenge.closest('.eg-challenge-wrap')||challenge.parentElement;wrap.before(el('div','eg-exp-step','3 · Choose difficulty'),difficultyCards);wrap.hidden=true;}
+if(challenge){const wrap=challenge.closest('.eg-challenge-wrap')||challenge.parentElement;wrap.before(el('div','eg-exp-step','2 · Choose difficulty'),difficultyCards);wrap.hidden=true;} 
+const teamHeading=el('div','eg-exp-step','3 · Choose your team');difficultyCards.after(teamHeading,teamCards,preview);
+function currentRequirements(){return (window.egRegionalExpeditionDefs||[]).find(d=>d.regionId===regionSelect.value&&d.tier===challenge?.value)?.req||[];}
+function qualifies(id,slot){const q=currentRequirements()[slot];return !!id&&(!q||(Number(egWorld.creatures[id]?.stats?.[q.stat])||0)>=q.min);}
+function teamEligible(){const ids=teamSelects.map(n=>n.value);return ids.every(Boolean)&&ids[0]!==ids[1]&&ids.every((id,i)=>qualifies(id,i))&&!regionSelect.selectedOptions[0]?.disabled;}
+
 function renderDifficulty(){
  if(!challenge)return;
  const defs=(window.egRegionalExpeditionDefs||[]).filter(d=>d.regionId===regionSelect.value);
@@ -6318,7 +6328,7 @@ function renderDifficulty(){
 const send=setup.querySelector('button[onclick*="startCompanionExpedition"]');if(send)setup.append(send);
 history.classList.add('eg-exp-report');drawer.querySelector('.drawer-head .close')?.setAttribute('aria-label','Close expeditions');
 function pair(host,ids,names){host.replaceChildren();ids.forEach((id,i)=>{if(!['pip','fern','clover','brook','tansy','marigold'].includes(id))return;const card=el('div','eg-exp-member'),img=el('img','');img.src='assets/characters/pixel/'+id+'-pixel.png';img.alt=names[i]||id;card.append(img,el('span','',names[i]||id));host.append(card)})}
-function refresh(){renderTeamCards();renderDestinations();renderDifficulty();const e=companionExpedition.active;status.hidden=!e;statusBody.replaceChildren();if(e){const scene=el('div','eg-exp-pair eg-exp-away eg-exp-landscape');
+function refresh(){renderDestinations();renderDifficulty();renderTeamCards();if(send){send.disabled=!teamEligible();send.textContent=send.disabled?'Choose two qualifying companions':'🌿 Send them exploring';}const e=companionExpedition.active;status.hidden=!e;statusBody.replaceChildren();if(e){const scene=el('div','eg-exp-pair eg-exp-away eg-exp-landscape');
 const backgrounds={whispering:'whispering-woods-region.png',moonpetal:'moonpetal-meadow.png',crystalbrook:'crystalbrook-region.png',suncrest:'suncrest-gardens-region.png',frostfall:'frostfall-peaks-region.png'};
 const art=backgrounds[e.regionId];if(art)scene.style.backgroundImage='linear-gradient(0deg,rgba(25,39,28,.5),transparent 65%),url("assets/world-and-regions/'+art+'")';
 const stage=Math.max(0,Math.min(3,Number(e.progress)||0));
