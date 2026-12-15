@@ -4404,21 +4404,28 @@ function egOpenLibraryArea(key){
     button.type='button';button.className='eg-woods-shop-button';
     button.textContent='🧵 Fern’s Woodland Weavery';
     button.setAttribute('aria-label',"Visit Fern's Woodland Weavery");
-    button.onclick=window.openWoodsShop;
+    button.onclick=()=>window.openWoodsShop();
     const fernButton=actions.querySelector('button[onclick="visitFernWoods()"]');
     if(fernButton)fernButton.insertAdjacentElement('afterend',button);
     else actions.insertBefore(button,actions.firstChild);
   }
   window.openWoodsShop=function(){
-    if(typeof artisanShopUnlocked==='function'&&!artisanShopUnlocked(artisanShops.find(s=>s.id==='woods'))){
+    if(keeperLevel()<3){
       showToast('The Woodland Weavery will open when Whispering Woods is available.');
       return;
     }
     // Open the shared drawer first, then select the regional storefront.
     // Opening the drawer may reset its default market to Hearthstead.
-    if(typeof openWorkshop==='function')openWorkshop('market');
-    if(typeof selectArtisanShop==='function')selectArtisanShop('woods');
-    else if(typeof renderWorkshop==='function')renderWorkshop('market');
+    // Select Woods before any marketplace rendering; never render the previous shop first.
+    activeArtisanShop='woods';
+    closePanels();
+    document.getElementById('woodsScene').classList.add('open');
+    document.getElementById('workshopDrawer').classList.add('open');
+    document.getElementById('backdrop').classList.add('open');
+    document.getElementById('workshopTitle').textContent=artisanShops.find(s=>s.id==='woods').name;
+    document.getElementById('workshopIntro').textContent='Browse woodland furnishings and spend Moonwood.';
+    document.querySelectorAll('.custom-tab').forEach(b=>b.classList.toggle('active',b.dataset.view==='market'));
+    renderWorkshop('market');
   };
   const oldRenderWorkshop=window.renderWorkshop;
   if(typeof oldRenderWorkshop==='function'){
