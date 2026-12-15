@@ -9331,3 +9331,51 @@ function closeMoonlitCarnival(){
  window.addEventListener('pageshow',()=>{if(home?.classList.contains('open'))refreshRoom();});
 })();
 </script>
+
+<style id="eg-mobile-decor-layout">
+.eg-mobile-only{display:none}
+@media(max-width:760px),(max-height:550px) and (pointer:coarse){
+ #spatialDecor:not(.viewing) .spatial-head{padding:4px 0;flex:none}
+ #spatialDecor .spatial-head p,#spatialDecor .spatial-head small{display:none}
+ #spatialDecor .spatial-head h2{font-size:16px;margin:0}
+ #spatialDecor:not(.viewing) .spatial-workspace{display:flex!important;flex-direction:column!important;align-items:stretch!important;overflow:hidden!important;gap:6px!important;padding:4px 0!important}
+ #spatialDecor:not(.viewing) .spatial-stage{flex:1 1 auto!important;min-height:0!important;max-height:none!important;width:100%!important;aspect-ratio:auto!important}
+ #spatialDecor .spatial-room-art{object-fit:fill!important}
+ #spatialDecor .spatial-tools{flex:none!important;display:flex!important;flex-direction:column!important;gap:4px!important;padding:6px!important;max-height:48dvh!important;overflow:auto!important;box-sizing:border-box}
+ #spatialDecor .spatial-tools>.spatial-section:first-child{display:none;order:3;max-height:28dvh;overflow:auto;margin:0;padding:4px}
+ #spatialDecor.eg-browsing .spatial-tools>.spatial-section:first-child{display:block}
+ #spatialDecor .spatial-tools>.spatial-actions,#spatialDecor .spatial-note{display:none!important}
+ #spatialSelectedPanel{order:1;margin:0!important;padding:0!important;border:0!important;display:grid;grid-template-columns:1fr 1fr;gap:3px 8px}
+ #spatialSelectedPanel>b,#spatialSizeReadout,#spatialFootprint,#spatialSelectedPanel .eg-decorate-rotation small{display:none!important}
+ #spatialSelectedName{grid-column:1/-1;margin:0!important;font-weight:bold}
+ #spatialSelectedPanel .spatial-actions{grid-column:1/-1;display:flex;gap:4px}
+ #spatialSelectedPanel .spatial-actions button{flex:1;min-height:34px;padding:4px;font-size:11px}
+ #spatialSelectedPanel .spatial-zoom-label{grid-column:1;grid-row:auto;margin:0}
+ #spatialSelectedPanel #spatialZoom{grid-column:1;width:100%;margin:0;min-height:26px}
+ #spatialSelectedPanel .eg-decorate-rotation{grid-column:2;grid-row:3 / span 2;padding:0;gap:0}
+ #spatialSelectedPanel .spatial-layer-control{grid-column:1/-1;margin:0;padding:0}
+ #spatialDecor .eg-mobile-only{display:block}
+ #egMobileBrowse{order:2;min-height:36px;border:0;border-radius:8px;background:#526b49;color:#fff;font-weight:bold}
+ #egMobileDone{width:auto;border-radius:10px;padding:0 12px}
+ #spatialDecor .spatial-head>button:not(#egMobileDone){display:none}
+}
+@media(max-height:550px) and (orientation:landscape) and (pointer:coarse){
+ #spatialDecor:not(.viewing) .spatial-workspace{flex-direction:row!important}
+ #spatialDecor:not(.viewing) .spatial-stage{width:auto!important;flex:1!important}
+ #spatialDecor .spatial-tools{width:min(42%,330px)!important;max-height:100%!important}
+}
+</style>
+<script id="eg-mobile-decor-controls">
+(function(){
+ const root=document.getElementById('spatialDecor'),tools=root?.querySelector('.spatial-tools'),head=root?.querySelector('.spatial-head');
+ if(!tools||!head)return;
+ const browse=document.createElement('button');browse.id='egMobileBrowse';browse.className='eg-mobile-only';browse.type='button';browse.textContent='Browse furniture ▴';tools.appendChild(browse);
+ function setBrowse(open){root.classList.toggle('eg-browsing',open);browse.textContent=open?'Hide furniture ▾':'Browse furniture ▴';browse.setAttribute('aria-expanded',String(open));}
+ browse.onclick=()=>setBrowse(!root.classList.contains('eg-browsing'));
+ const done=document.createElement('button');done.id='egMobileDone';done.className='eg-mobile-only';done.type='button';done.textContent='✓ Done';done.onclick=()=>finishSpatialDesign();head.appendChild(done);
+ const priorAdd=window.addSpatialItem;if(typeof priorAdd==='function')window.addSpatialItem=function(){const result=priorAdd.apply(this,arguments);setBrowse(false);return result;};
+ const priorOpen=window.openSpatialDecorator;if(typeof priorOpen==='function')window.openSpatialDecorator=function(){setBrowse(false);return priorOpen.apply(this,arguments);};
+ const actions=document.querySelector('#spatialSelectedPanel .spatial-actions');
+ if(actions)for(const delta of [-15,15]){const b=document.createElement('button');b.type='button';b.className='eg-mobile-only';b.textContent=delta<0?'↶ 15°':'↷ 15°';b.onclick=()=>{const item=spatialState.items.find(o=>o.uid===spatialState.selected);if(!item)return;item.rotation=((Number(item.rotation)||0)+delta+360)%360;renderSpatial();saveSpatialSilently();};actions.insertBefore(b,actions.lastElementChild);}
+})();
+</script>
