@@ -611,7 +611,7 @@ button{font:inherit;cursor:pointer;border:0}
  <div class="backdrop" id="backdrop" onclick="closePanels()"></div>
  <section class="location-panel" id="locationPanel"><div class="panel-head"><h2 id="locationTitle">Location</h2><button class="close" onclick="closePanels()">✕</button></div><p id="locationDesc"></p><div class="panel-actions"><button class="primary" id="locationAction" onclick="locationAction()">Explore</button><button class="secondary" onclick="closePanels()">Back to village</button></div></section>
  <aside class="settings-drawer" id="calendarDrawer" aria-label="Grove calendar"><div class="drawer-head"><div><div class="eyebrow">HEARTHSTEAD · THE PASSING SEASONS</div><h2>Grove Calendar</h2></div><button class="close" onclick="closePanels()" aria-label="Close calendar">✕</button></div><p class="intro">A gentle look at today and the week ahead. There are no attendance streaks or missed-day penalties here.</p><div class="settings-card"><h3 id="groveCalendarMonth">This month</h3><div id="groveCalendarGrid" class="grove-calendar-grid" aria-label="Calendar dates"></div><p class="save-status" id="groveCalendarToday"></p></div><div class="settings-card"><h3>🌿 Weekly quest board</h3><p>The weekly board turns over on Monday. Daily quests are there whenever you return; taking a break never makes the Grove lose progress.</p></div></aside>
- <aside class="settings-drawer" id="settingsDrawer"><div class="drawer-head"><div><div class="eyebrow">KEEPER’S OPTIONS</div><h2>Settings & Saves</h2></div><button class="close" onclick="closePanels()">✕</button></div><p class="intro">Your Grove is saved in this browser. Make a backup before changing devices or clearing browser data.</p><div class="settings-card"><h3>🌿 Your save</h3><p id="saveStatus">Checking your local save…</p><div class="settings-actions"><button onclick="exportGroveSave()">↓ Export save backup</button><label class="file-label">↑ Import backup<input id="importSaveFile" type="file" accept="application/json,.json" hidden onchange="importGroveSave(event)"></label></div><div class="save-status" id="saveFeedback" role="status" aria-live="polite">Autosaving progress on this device.</div></div><div class="settings-card"><h3>📱 Playing on another device?</h3><p>Export your backup here, send the file to your other device, then import it there. Automatic cloud sync is not connected in this prototype.</p></div><div class="settings-card"><h3>✨ A gentler Grove</h3><p>No streaks, no decay, and no penalty for taking a break. Your progress will be waiting when you return.</p></div></aside>
+ <aside class="settings-drawer" id="settingsDrawer"><div class="drawer-head"><div><div class="eyebrow">KEEPER’S OPTIONS</div><h2>Settings & Saves</h2></div><button class="close" onclick="closePanels()">✕</button></div><p class="intro">Your Grove is saved in this browser. Make a backup before changing devices or clearing browser data.</p><div class="settings-card"><h3>🌿 Your save</h3><p id="saveStatus">Checking your local save…</p><div class="settings-actions"><button onclick="exportGroveSave()">↓ Export save backup</button><label class="file-label">↑ Import backup<input id="importSaveFile" type="file" accept="application/json,.json" hidden onchange="importGroveSave(event)"></label></div><div class="save-status" id="saveFeedback" role="status" aria-live="polite">Autosaving progress on this device.</div></div><div class="settings-card"><h3>🌿 Recovery History</h3><p>Up to seven daily backups on this device. Restoring replaces your current progress; a separate recovery copy is kept first.</p><div id="egRecoveryList"></div><div id="egRecoveryFeedback" role="status" aria-live="polite"></div></div><div class="settings-card"><h3>📱 Playing on another device?</h3><p>Export your backup here, send the file to your other device, then import it there. Automatic cloud sync is not connected in this prototype.</p></div><div class="settings-card"><h3>✨ A gentler Grove</h3><p>No streaks, no decay, and no penalty for taking a break. Your progress will be waiting when you return.</p></div></aside>
  <aside class="drawer" id="questDrawer"><div class="drawer-head"><div><div class="eyebrow">HEARTHSTEAD REQUESTS</div><h2>Quest Log</h2></div><button class="close" onclick="closePanels()">✕</button></div><p class="intro">Small acts of care help Hearthstead flourish. Completed quests grant experience and satchel rewards. Choose a quest that fits the time and energy you have today.</p><div class="quest-tabs" role="tablist" aria-label="Quest timeframe"><button class="quest-tab active" data-tab="daily" onclick="selectQuestTab('daily')">☀ Daily</button><button class="quest-tab" data-tab="bonus" onclick="selectQuestTab('bonus')">✨ Bonus</button><button class="quest-tab" data-tab="weekly" onclick="selectQuestTab('weekly')">🌿 Weekly</button><button class="quest-tab" data-tab="monthly" onclick="selectQuestTab('monthly')">🌙 Monthly</button></div><div id="questList"></div></aside>
  <aside class="creature-drawer" id="creatureDrawer"><div class="drawer-head"><div><div class="eyebrow">YOUR COMPANIONS</div><h2>Creature Circle</h2></div><button class="close" onclick="closePanels()">✕</button></div><p class="intro">Friends of the Grove have their own personalities, talents, and little adventures. Their affection never fades while you are away.</p>
  <div class="gathering-launch"><div><b>🌿 Friends at Hearthstead</b><small>Invite your companions to share a little moment together.</small></div><button onclick="openGroveGathering()">Gather friends</button></div>
@@ -9669,6 +9669,7 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
  function dayKey(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
  function read(){const raw=localStorage.getItem(KEY);if(!raw)return [];const list=JSON.parse(raw);if(!Array.isArray(list))throw new Error('Invalid recovery history');return list.filter(x=>x&&typeof x.day==='string'&&x.data&&typeof x.data==='object'&&!Array.isArray(x.data))}
  function capture(){
+  if(window.egRecoveryRestoring)return false;
   try{
    const data=Object.create(null);
    for(const key of egCurrentGroveSaveKeys()){const raw=localStorage.getItem(key);if(raw!==null)data[key]=raw}
@@ -9686,5 +9687,56 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
  if(document.readyState==='complete')start();else window.addEventListener('load',start,{once:true});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)tick(true);else tick()});
  window.addEventListener('pagehide',()=>tick(true));
+})();
+</script>
+
+<script id="eg-recovery-interface">
+(function(){
+ const SAFETY='groveRecoveryBeforeRestoreV1';
+ const list=document.getElementById('egRecoveryList'),feedback=document.getElementById('egRecoveryFeedback');
+ if(!list||!feedback)return;
+ function current(){const data=Object.create(null);for(const key of egCurrentGroveSaveKeys()){const raw=localStorage.getItem(key);if(raw!==null)data[key]=raw}return {savedAt:new Date().toISOString(),data}}
+ function safety(){const raw=localStorage.getItem(SAFETY);return raw?JSON.parse(raw):null}
+ function valid(snapshot){return snapshot&&snapshot.data&&typeof snapshot.data==='object'&&!Array.isArray(snapshot.data)&&Object.keys(snapshot.data).length>0&&Object.entries(snapshot.data).every(([k,v])=>egIsGroveSaveKey(k)&&typeof v==='string')}
+ function download(snapshot){
+  try{if(!valid(snapshot))throw Error('Invalid recovery snapshot.');
+   const data=Object.create(null);for(const [k,v] of Object.entries(snapshot.data)){try{data[k]=JSON.parse(v)}catch(e){data[k]=v}}
+   const blob=new Blob([JSON.stringify({app:'The Enchanted Grove',format:1,exportedAt:snapshot.savedAt,data},null,2)],{type:'application/json'});
+   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='enchanted-grove-recovery-'+snapshot.savedAt.slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }catch(e){feedback.textContent=e.message}
+ }
+ function restore(snapshot){
+  if(!valid(snapshot)){feedback.textContent='This backup is invalid.';return}
+  if(!confirm('Restore this backup? Current progress will be replaced.'))return;
+  let before;
+  try{before=current();localStorage.setItem(SAFETY,JSON.stringify(before))}
+  catch(e){feedback.textContent='Could not protect your current save. Restore cancelled.';return}
+  try{
+   for(const [k,v] of Object.entries(snapshot.data))localStorage.setItem(k,v);
+   for(const k of egCurrentGroveSaveKeys())if(!Object.prototype.hasOwnProperty.call(snapshot.data,k))localStorage.removeItem(k);
+  }catch(e){
+   try{for(const [k,v] of Object.entries(before.data))localStorage.setItem(k,v);for(const k of egCurrentGroveSaveKeys())if(!Object.prototype.hasOwnProperty.call(before.data,k))localStorage.removeItem(k);feedback.textContent='Restore failed. Your previous save was restored.'}
+   catch(err){feedback.textContent='Restore interrupted. Download the pre-restore recovery copy before reloading.'}
+   render();return;
+  }
+  window.egRecoveryRestoring=true;
+  location.reload();
+ }
+ function render(){
+  list.replaceChildren();
+  const entries=(window.egDailyRecovery?.list()||[]).filter(valid).map(x=>({snapshot:x,label:'Daily backup'}));
+  try{const x=safety();if(valid(x))entries.unshift({snapshot:x,label:'Before last restore'})}catch(e){}
+  if(!entries.length){list.textContent='No recovery backups yet. Keep playing to create one.';return}
+  for(const {snapshot,label} of entries){
+   const item=document.createElement('div');item.style.margin='12px 0';
+   const title=document.createElement('p');title.textContent=label+' · '+new Date(snapshot.savedAt).toLocaleString();item.appendChild(title);
+   const actions=document.createElement('div');actions.className='settings-actions';
+   for(const [name,fn] of [['Restore',()=>restore(snapshot)],['Download',()=>download(snapshot)]]){const b=document.createElement('button');b.type='button';b.textContent=name;b.addEventListener('click',fn);actions.appendChild(b)}
+   item.appendChild(actions);list.appendChild(item);
+  }
+ }
+ const drawer=document.getElementById('settingsDrawer');
+ new MutationObserver(()=>{if(drawer.classList.contains('open'))render()}).observe(drawer,{attributes:true,attributeFilter:['class']});
+ render();
 })();
 </script>
