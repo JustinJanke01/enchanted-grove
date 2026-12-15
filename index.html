@@ -1850,6 +1850,23 @@ function taskListFor(period){return period==='daily'?questPool:period==='bonus'?
 function persistTaskLibrary(){try{localStorage.setItem(TASK_CUSTOM_KEY,JSON.stringify({daily:questPool,bonus:bonusQuestPool,weekly:weeklyQuests,monthly:monthlyQuests}))}catch(e){showToast('Could not save task changes in this browser.')}}
 function restoreTaskLibrary(){try{const d=JSON.parse(localStorage.getItem(TASK_CUSTOM_KEY)||'null');if(!d)return;for(const [key,target] of [['daily',questPool],['bonus',bonusQuestPool],['weekly',weeklyQuests],['monthly',monthlyQuests]]){if(Array.isArray(d[key])&&d[key].length){target.splice(0,target.length,...d[key])}}}catch(e){}}
 restoreTaskLibrary();
+// Built-in monthly expansion quests are mandatory until earned. Older saved task
+// libraries may contain gemstone-only copies from an earlier refresh.
+for(const base of egMonthlyBaseTemplates.slice(0,4)){
+ const index=monthlyQuests.findIndex(q=>q.id===base.id);
+ if(index<0)monthlyQuests.push({...base});
+ else{
+  const existing=monthlyQuests[index];
+  monthlyQuests[index]={...existing,expansion:base.expansion,rewardName:base.rewardName,rewardIcon:'🏠'};
+ }
+}
+// A new game must not inherit the prior game's monthly gemstone-refresh setting.
+if(localStorage.getItem('eg_fresh_start_reset_v1')==='done'){
+ localStorage.removeItem('eg_monthly_gemstone_refresh_v1');
+ localStorage.removeItem('eg_monthly_expansions_earned_v1');
+ localStorage.removeItem('eg_fresh_start_reset_v1');
+ egMonthlyEarned={};
+}
 // Temporary reward policy: daily/weekly quests award Acorns + XP only.
 // Normalize persisted custom templates and existing active quests too.
 // Apply the new acorn economy once per quest instance, including saved custom quests.
