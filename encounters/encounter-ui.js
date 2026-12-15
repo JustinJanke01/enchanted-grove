@@ -56,5 +56,18 @@
   document.getElementById('egEncounterOverlay').classList.add('open');
   return true;
  };
+ api.showMemory=function(id){
+  const e=(api.catalog||[]).find(x=>x.id===id);
+  const seen=api.discovered?api.discovered():(api.history?api.history().map(x=>x.eventId):[]);
+  if(!e||!seen.includes(id))return false;
+  mount();document.getElementById('egEncounterMemory')?.remove();
+  const overlay=document.createElement('div');overlay.id='egEncounterMemory';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Encounter memory');
+  overlay.style.cssText='position:fixed;inset:0;z-index:2147483646;background:#111d19c9;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box';
+  const tier=e.rarity||'common';
+  overlay.innerHTML='<div class="eg-enc-card"><div class="eg-enc-kicker">A REMEMBERED GROVE ENCOUNTER</div><div class="eg-enc-rarity '+escape(tier)+'">'+escape(tier.toUpperCase())+' ENCOUNTER</div><h2>'+escape(e.title)+'</h2><img class="eg-enc-art" alt="'+escape(e.title)+'"><p>'+escape(e.companions.map(id=>names[id]||id).join(' & '))+'</p><p>'+escape(e.text)+'</p><button type="button" class="eg-enc-claim">Close</button></div>';
+  const img=overlay.querySelector('img');img.onerror=()=>{img.hidden=true};img.src=e.art;
+  const previous=document.activeElement;const close=()=>{overlay.remove();previous?.focus();};const btn=overlay.querySelector('button');btn.onclick=close;overlay.onclick=ev=>{if(ev.target===overlay)close()};overlay.onkeydown=ev=>{if(ev.key==='Escape')close();if(ev.key==='Tab'){ev.preventDefault();btn.focus()}};
+  document.documentElement.appendChild(overlay);btn.focus();return true;
+ };
  api.preview=function(){const result=api.test&&api.test();return result?api.showPending():false};
 })(window);
