@@ -6192,6 +6192,44 @@ function egOpenLibraryArea(key){
   });
 })();
 </script>
+<script id="eg-expedition-board-v1">
+(function(){
+const drawer=document.getElementById('expeditionDockDrawer'),hub=document.getElementById('companionExpeditionHub'),setup=document.getElementById('expeditionSetup'),active=document.getElementById('expeditionActive'),history=document.getElementById('expeditionHistory');
+if(!drawer||!hub||!setup||!active)return;
+const el=(tag,cls,txt)=>{const n=document.createElement(tag);n.className=cls;if(txt)n.textContent=txt;return n};
+const style=el('style','');style.textContent=`
+#expeditionDockDrawer #companionExpeditionHub{background:transparent;border:0;padding:0;box-shadow:none}
+#expeditionDockDrawer .eg-exp-board-card{background:#fffaf0;border:1px solid #d5c5a3;border-radius:16px;padding:14px;margin:12px 0;color:#39513d}
+#expeditionDockDrawer .eg-exp-board-card h3{font:700 18px Georgia;margin:0 0 10px}
+#expeditionDockDrawer .eg-exp-pair{display:flex;align-items:center;justify-content:center;gap:18px;padding:12px 4px;background:linear-gradient(160deg,#e5eddb,#f7e9c9);border-radius:12px;margin:10px 0}
+#expeditionDockDrawer .eg-exp-member{display:flex;flex-direction:column;align-items:center;gap:4px;font:700 12px Arial}
+#expeditionDockDrawer .eg-exp-member img{width:76px;height:76px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 4px 3px #344d3833)}
+#expeditionDockDrawer .eg-exp-away .eg-exp-member img{animation:egExpBob 2.8s ease-in-out infinite}
+#expeditionDockDrawer .eg-exp-away .eg-exp-member:nth-child(2) img{animation-delay:-1.4s}
+@keyframes egExpBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){#expeditionDockDrawer .eg-exp-member img{animation:none!important}}
+#expeditionDockDrawer .eg-exp-board-card p{font:13px/1.5 Arial;margin:7px 0}
+#expeditionDockDrawer .expedition-form{gap:10px}
+#expeditionDockDrawer select{width:100%;min-height:40px;box-sizing:border-box}
+#expeditionDockDrawer .expedition-btn{width:100%;margin-top:10px;min-height:42px}
+#expeditionDockDrawer .eg-exp-step{font:700 11px Arial;letter-spacing:1px;text-transform:uppercase;color:#776746;margin:14px 0 6px}
+#expeditionDockDrawer .eg-exp-report{font:12px/1.5 Arial;color:#746b58;margin:12px 0}
+#expeditionDockDrawer [hidden]{display:none!important}
+`;document.head.append(style);
+drawer.querySelector('.intro').textContent='Choose two friends and a destination. Complete household quests to bring them home.';
+hub.querySelector(':scope > h3')?.remove();hub.querySelector(':scope > p')?.remove();
+const status=el('section','eg-exp-board-card');hub.prepend(status);status.append(el('h3','','Active Expedition'));const statusBody=el('div','');status.append(statusBody,active);
+setup.classList.add('eg-exp-board-card');setup.prepend(el('h3','','Plan an Adventure'));
+const form=setup.querySelector('.expedition-form');const preview=el('div','eg-exp-pair');form.before(preview);form.before(el('div','eg-exp-step','1 · Choose your team and destination'));
+const challenge=document.getElementById('expeditionChallenge');if(challenge){const wrap=challenge.closest('.eg-challenge-wrap')||challenge.parentElement;wrap.before(el('div','eg-exp-step','2 · Choose difficulty'))}
+const send=setup.querySelector('button[onclick*="startCompanionExpedition"]');if(send)setup.append(send);
+history.classList.add('eg-exp-report');drawer.querySelector('.drawer-head .close')?.setAttribute('aria-label','Close expeditions');
+function pair(host,ids,names){host.replaceChildren();ids.forEach((id,i)=>{if(!['pip','fern','clover','brook','tansy','marigold'].includes(id))return;const card=el('div','eg-exp-member'),img=el('img','');img.src='assets/characters/pixel/'+id+'-pixel.png';img.alt=names[i]||id;card.append(img,el('span','',names[i]||id));host.append(card)})}
+function refresh(){const e=companionExpedition.active;statusBody.replaceChildren();if(e){const scene=el('div','eg-exp-pair eg-exp-away');pair(scene,e.team||[],e.teamNames||[]);statusBody.append(scene,el('p','',e.expeditionName||e.regionName));}else statusBody.append(el('p','','All companions are home. Ready for a new adventure?'));const selects=['expeditionFriendA','expeditionFriendB'].map(id=>document.getElementById(id));pair(preview,selects.map(x=>x.value),selects.map(x=>x.selectedOptions[0]?.textContent||''));if(send)setup.append(send);history.hidden=!!e;}
+const previous=window.renderCompanionExpedition;window.renderCompanionExpedition=function(){const result=previous.apply(this,arguments);refresh();return result};
+['expeditionFriendA','expeditionFriendB','expeditionRegion','expeditionChallenge'].forEach(id=>document.getElementById(id)?.addEventListener('change',refresh));refresh();
+})();
+</script>
 </body>
 <script id="step140-regional-shop-experience-polish">
 /* Step 140 — unify regional shop presentation and show collection progress. */
