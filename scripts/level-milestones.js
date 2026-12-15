@@ -21,7 +21,9 @@
  }
  function showNext(){
   if(showing||!queue.length)return;
-  showing=true;const n=queue.shift(),newThings=unlocks[n]||[];
+  showing=true;const n=queue.shift(),newThings=[...(unlocks[n]||[])];
+  // Read the same region definitions used by the World Map, so unlock notices stay in sync.
+  if(typeof regions!=='undefined'&&Array.isArray(regions))regions.filter(r=>Number(r.unlockLevel)===n&&r.id!=='hearthstead').forEach(r=>newThings.push([r.icon||'🗺️',r.name+' — New World Map area']));
   const overlay=document.createElement('div');overlay.className='eg-level-modal';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Level '+n+' reached');
   const card=document.createElement('div');card.className='eg-level-card';
   const heading=document.createElement('h2');heading.textContent='✨ Level '+n+'! ✨';
