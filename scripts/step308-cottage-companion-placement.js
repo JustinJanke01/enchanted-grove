@@ -13,7 +13,7 @@
  function register(){
   if(typeof spatialDefs==='undefined')return;
   companions.forEach(([id,name])=>{
-   spatialDefs[prefix+id]={name,asset:'characters/pixel-'+id+'.png',
+   spatialDefs[prefix+id]={name,asset:'characters/pixel/'+id+'-pixel.png',
     type:'companion',w:1.5,h:1.7,x:50,y:65};
   });
   if(typeof spatialCategoryGroups!=='undefined'&&!spatialCategoryGroups.some(g=>g.id==='companions'))
