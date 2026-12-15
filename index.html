@@ -8741,32 +8741,39 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
 <style id="eg-tansy-creature-visibility">#tansyFriendCard:not([data-recruited="true"]){display:none!important}</style>
 <script id="eg-tansy-creature-final-gate">(function(){function sync(){const card=document.getElementById("tansyFriendCard");if(!card)return;const recruited=typeof egWorld!=="undefined"&&!!egWorld.creatures?.tansy?.welcomed;card.dataset.recruited=String(recruited);card.hidden=!recruited;}window.egSyncTansyCircleVisibility=sync;const prior=window.openCreatures;if(typeof prior==="function")window.openCreatures=function(){const out=prior.apply(this,arguments);sync();return out};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",sync);else sync();})();</script>
 <script id="eg-fresh-start-reset">
-/* Explicit, local-browser fresh start. Keeps custom task library and settings intact. */
+/* Fresh start is delegated so Hearthstead activity rerenders cannot detach its handler. */
 (function(){
- const key='eg_fresh_start_reset_v1';
+ const resetKey='eg_fresh_start_reset_v1';
+ const preserved=['eg_editable_task_library_v1','eg_household_custom_tasks_v1',resetKey];
+ function resetGame(){
+  if(!window.confirm('Start a new game at Level 1? This clears saved XP, Acorns, resources, companions, decorations, discovered recipes, quests and region progress in this browser. This cannot be undone. Your custom task library will be kept.'))return;
+  try{
+   const keep=new Set(preserved);
+   if(typeof TASK_CUSTOM_KEY==='string')keep.add(TASK_CUSTOM_KEY);
+   const names=new Set(typeof GROVE_SAVE_KEYS!=='undefined'?GROVE_SAVE_KEYS:[]);
+   ['enchantedGroveProgressionV2','eg_step48_test_satchel','eg_step61_hearth_furniture','eg_step62_hearth_starter_choices','egPipHearthsteadWelcomeV1','eg_monthly_expansions_earned_v1'].forEach(k=>names.add(k));
+   for(let i=0;i<localStorage.length;i++){const name=localStorage.key(i);if(name&&/^(enchantedGrove|eg_|egPip)/.test(name))names.add(name)}
+   names.forEach(name=>{if(!keep.has(name))localStorage.removeItem(name)});
+   localStorage.setItem(resetKey,'done');
+   window.location.reload();
+  }catch(err){console.error('Start Fresh failed:',err);alert('The game could not clear its saved progress. Please check browser storage permissions and try again.')}
+ }
  function install(){
   const board=document.querySelector('#egHearthActivity .eg-ha-grid');
   if(!board||document.getElementById('egStartFresh'))return;
   const btn=document.createElement('button');btn.type='button';btn.id='egStartFresh';btn.className='eg-ha-item';
   btn.innerHTML='<span>↻</span><strong>Start Fresh</strong><small>Reset game progress</small>';
   btn.style.cssText='background:#f2eee7;border-color:#c5b9a9';
-  btn.addEventListener('click',function(){
-   if(!confirm('Start a new game at Level 1? This clears your saved XP, Acorns, resources, companions, decorations, discovered recipes, quests and region progress in this browser. This cannot be undone. Your custom task library will be kept.'))return;
-   const keys=typeof GROVE_SAVE_KEYS!=='undefined'?GROVE_SAVE_KEYS:[];
-   const extra=['enchantedGroveProgressionV2','eg_step48_test_satchel','eg_step61_hearth_furniture','eg_step62_hearth_starter_choices','egPipHearthsteadWelcomeV1'];
-   const preserve=new Set(['eg_editable_task_library_v1',key]);
-   const all=new Set([...keys,...extra]);
-   for(let i=0;i<localStorage.length;i++){
-    const name=localStorage.key(i);
-    if(name&&(/^(enchantedGrove|eg_)/.test(name))&&!preserve.has(name))all.add(name);
-   }
-   all.forEach(name=>{if(!preserve.has(name))localStorage.removeItem(name)});
-   localStorage.setItem(key,'done');
-   location.reload();
-  });
   board.appendChild(btn);
  }
+ document.addEventListener('click',function(e){
+  const button=e.target.closest?.('#egStartFresh');
+  if(!button)return;
+  e.preventDefault();e.stopPropagation();resetGame();
+ },true);
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
+ const board=document.getElementById('egHearthActivity');
+ if(board&&typeof MutationObserver!=='undefined')new MutationObserver(()=>{if(!document.getElementById('egStartFresh'))install()}).observe(board,{childList:true,subtree:true});
 })();
 </script>
 
