@@ -9002,3 +9002,62 @@ function closeMoonlitCarnival(){
 <script src="scripts/pip-hearthstead-greetings.js"></script>
 
 <style id="eg-hide-legacy-restoration-ui">#restorationDrawer,.world-map-living-launcher{display:none!important}</style>
+
+<!-- Quest refresh and cottage room-lock consistency -->
+<style id="eg-quest-refresh-room-locks">
+#egCottageRoomSelect option:disabled{color:#929292;background:#e7e7e7}
+.eg-quest-refresh-action{margin-left:auto;padding:5px 10px;border:1px solid #b6c6a1;border-radius:10px;background:#f8f3df;color:#496b45;font:700 11px Arial;cursor:pointer}
+</style>
+<script id="eg-quest-refresh-room-locks-logic">
+(function(){
+  // Wrap the final quest renderer, so subsequent tab switches keep the controls.
+  const priorRender=window.renderQuests;
+  if(typeof priorRender==='function'){
+    window.renderQuests=function(){
+      const result=priorRender.apply(this,arguments);
+      if(!['bonus','weekly','monthly'].includes(activeTab))return result;
+      const list=document.getElementById('questList');
+      const heading=list?.querySelector('.quest-section-title');
+      if(heading&&!list.querySelector('.eg-quest-refresh-action')){
+        const button=document.createElement('button');
+        button.type='button';
+        button.className='eg-quest-refresh-action';
+        button.textContent='↻ Refresh';
+        button.addEventListener('click',()=>egRefreshQuestPeriod(activeTab));
+        heading.appendChild(button);
+      }
+      return result;
+    };
+  }
+  const previousSwitch=window.switchHomeRoom;
+  if(typeof previousSwitch==='function'){
+    window.switchHomeRoom=function(room){
+      const required={kitchen:'kitchen',sunroom:'sunroom',loft:'loft',gardenroom:'gardenroom'};
+      const expansion=required[room];
+      if(expansion&&!groveItems.homeExpansion?.[expansion]){
+        if(typeof showToast==='function')showToast('Earn this cottage expansion from its monthly quest to unlock the room.');
+        if(typeof renderHomeRoomTabs==='function')renderHomeRoomTabs();
+        return;
+      }
+      return previousSwitch.apply(this,arguments);
+    };
+  }
+  const previousTabs=window.renderHomeRoomTabs;
+  if(typeof previousTabs==='function'){
+    window.renderHomeRoomTabs=function(){
+      const result=previousTabs.apply(this,arguments);
+      const select=document.getElementById('egCottageRoomSelect');
+      if(select){
+        const locks={kitchen:'kitchen',sunroom:'sunroom',loft:'loft',gardenroom:'gardenroom'};
+        for(const [room,expansion] of Object.entries(locks)){
+          const option=Array.from(select.options).find(o=>o.value===room);
+          if(option){option.disabled=!groveItems.homeExpansion?.[expansion];option.textContent=option.disabled?({kitchen:'Kitchen',sunroom:'Sunroom',loft:'Reading Loft',gardenroom:'Garden Room'}[room]+' (locked)'):({kitchen:'Kitchen',sunroom:'Sunroom',loft:'Reading Loft',gardenroom:'Garden Room'}[room]);}
+        }
+      }
+      return result;
+    };
+  }
+  if(typeof window.renderQuests==='function')window.renderQuests();
+  if(typeof window.renderHomeRoomTabs==='function')window.renderHomeRoomTabs();
+})();
+</script>
