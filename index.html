@@ -1028,7 +1028,7 @@ const egMonthlyBaseTemplates=monthlyQuests.map(q=>({...q}));
 const EG_MONTHLY_EARNED_KEY='eg_monthly_expansions_earned_v1';
 let egMonthlyEarned={};try{egMonthlyEarned=JSON.parse(localStorage.getItem(EG_MONTHLY_EARNED_KEY)||'{}')||{}}catch(e){}
 function egSaveMonthlyEarned(){localStorage.setItem(EG_MONTHLY_EARNED_KEY,JSON.stringify(egMonthlyEarned))}
-function egMonthlyReward(q){const original=egMonthlyBaseTemplates.find(x=>x.id===q.id);const expansion=original?.expansion||q.expansion;const refreshed=localStorage.getItem('eg_monthly_gemstone_refresh_v1')==='true';const earned=!!egMonthlyEarned[q.id]||(expansion&&!!(typeof groveItems!=='undefined'&&groveItems.homeExpansion?.[expansion]));if(expansion&&!earned&&!refreshed){q.expansion=expansion;q.rewardName=original.rewardName;q.rewardIcon='🏠';delete q.gemstoneReward;delete q.postExpansionGemstone}else{delete q.expansion;q.gemstoneReward=3;q.rewardName='3 Gemstones';q.rewardIcon='💎';q.postExpansionGemstone=true}return q}
+function egMonthlyReward(q){const original=egMonthlyBaseTemplates.find(x=>x.id===q.id);const expansion=original?.expansion||q.expansion;const refreshed=false;const earned=!!egMonthlyEarned[q.id]||(expansion&&!!(typeof groveItems!=='undefined'&&groveItems.homeExpansion?.[expansion]));if(expansion&&!earned&&!refreshed){q.expansion=expansion;q.rewardName=original.rewardName;q.rewardIcon='🏠';delete q.gemstoneReward;delete q.postExpansionGemstone}else{delete q.expansion;q.gemstoneReward=3;q.rewardName='3 Gemstones';q.rewardIcon='💎';q.postExpansionGemstone=true}return q}
 let activeTab='daily';let questState={active:[],completed:{daily:[],bonus:[],weekly:[],monthly:[]},progress:{},dailyDate:'',weeklySelected:[]};
 try{const saved=JSON.parse(localStorage.getItem('enchantedGroveQuestStateV5')||'null');if(saved&&Array.isArray(saved.active)&&saved.completed)questState={...questState,...saved,weeklySelected:Array.isArray(saved.weeklySelected)?saved.weeklySelected:[],completed:{...questState.completed,...saved.completed}}}catch(e){}
 function saveQuestState(){try{localStorage.setItem('enchantedGroveQuestStateV5',JSON.stringify(questState))}catch(e){}}
@@ -1074,7 +1074,8 @@ function renderQuests(){const el=document.getElementById('questList');let html='
  html+='<div class="quest-section-title"><span>Completed this week</span><span class="quest-count">'+questState.completed.weekly.length+'</span></div>';
  html+='<details class="eg-journal-completed"><summary>✓ View completed quests ('+questState.completed.weekly.length+')</summary>'+(questState.completed.weekly.length?questState.completed.weekly.slice().reverse().map(q=>questCard(q,true,'weekly')).join(''):'<div class="empty-note">No weekly quests completed yet.</div>')+'</details>';
  }else{
- const list=monthlyQuests.filter(q=>!questState.completed.monthly.some(done=>done.id===q.id)).map(egMonthlyReward).sort((a,b)=>Number(!!b.expansion)-Number(!!a.expansion));
+ const pendingExpansions=egMonthlyBaseTemplates.slice(0,4).some(q=>!groveItems.homeExpansion?.[q.expansion]);
+ const list=monthlyQuests.filter(q=>!questState.completed.monthly.some(done=>done.id===q.id)).map(egMonthlyReward).filter(q=>!pendingExpansions||!!q.expansion).sort((a,b)=>Number(!!b.expansion)-Number(!!a.expansion));
  html+='<div class="empty-note"><b>🏡 Grow your cottage first!</b> Complete monthly projects to unlock your home expansions. Once an expansion has been earned, repeating its project awards Gemstones and XP instead.</div>';
  html+=`<div class="quest-section-title"><span>Monthly cottage projects</span><span class="quest-count">${list.length} available</span></div>`;
  html+=list.map(q=>questCard(q,false,'monthly')).join('');
@@ -1115,7 +1116,7 @@ function countPipQuest(){/* Paused: random post-quest appearances will be redesi
 function completeDailyQuest(id){const i=questState.active.findIndex(q=>q.id===id);if(i<0)return;const [q]=questState.active.splice(i,1);egNormalizeQuestCurrencyRewards(q,'daily');questState.completed.daily.push(q);saveQuestState();grantQuestRewards(q);advanceCompanionExpedition();renderQuests();showToast('Quest complete! +'+q.xp+' XP · '+q.rewardName+' Pip is proud of you!');countPipQuest()}
 function addQuestProgress(id,period){const list=period==='weekly'?weeklyQuests:monthlyQuests;const q=list.find(x=>x.id===id);if(!q)return;const current=questState.progress[id]??q.progress??0;questState.progress[id]=Math.min(q.goal,current+1);saveQuestState();renderQuests();if(questState.progress[id]>=q.goal)showToast('Project milestone reached! Your reward is ready.')}
 function selectWeeklyProject(id){if(!weeklyQuests.some(q=>q.id===id)||questState.weeklySelected.includes(id))return;questState.weeklySelected.push(id);saveQuestState();renderQuests();showToast('Added to your weekly plan. Choose what fits your week. 🌿')}
-function completeLongQuest(id,period){const list=period==='weekly'?weeklyQuests:monthlyQuests;const i=list.findIndex(x=>x.id===id);if(i<0)return;const q=list[i];if((questState.progress[id]??q.progress??0)<q.goal)return;questState.completed[period].push({...q});if(period==='weekly'){questState.weeklySelected=questState.weeklySelected.filter(x=>x!==id)}else{egMonthlyReward(q);if(q.expansion){egMonthlyEarned[q.id]=true;egSaveMonthlyEarned();groveItems.homeExpansion={...(groveItems.homeExpansion||{}),[q.expansion]:true};saveItems()}else{egWorld.resources.Gemstones=(Number(egWorld.resources.Gemstones)||0)+(Number(q.gemstoneReward)||3);egSave()}}list.splice(i,1);saveQuestState();grantQuestRewards(q);advanceCompanionExpedition();renderQuests();showToast(period==='weekly'?'Weekly quest complete! +'+q.xp+' XP · '+q.rewardName:'Monthly quest complete! +'+q.xp+' XP · '+q.rewardName);countPipQuest();}
+function completeLongQuest(id,period){const list=period==='weekly'?weeklyQuests:monthlyQuests;const i=list.findIndex(x=>x.id===id);if(i<0)return;const q=list[i];if((questState.progress[id]??q.progress??0)<q.goal)return;if(period==='monthly')egMonthlyReward(q);questState.completed[period].push({...q});if(period==='weekly'){questState.weeklySelected=questState.weeklySelected.filter(x=>x!==id)}else{egMonthlyReward(q);if(q.expansion){egMonthlyEarned[q.id]=true;egSaveMonthlyEarned();groveItems.homeExpansion={...(groveItems.homeExpansion||{}),[q.expansion]:true};saveItems()}else{egWorld.resources.Gemstones=(Number(egWorld.resources.Gemstones)||0)+(Number(q.gemstoneReward)||3);egSave()}}list.splice(i,1);saveQuestState();grantQuestRewards(q);advanceCompanionExpedition();renderQuests();showToast(period==='weekly'?'Weekly quest complete! +'+q.xp+' XP · '+q.rewardName:'Monthly quest complete! +'+q.xp+' XP · '+q.rewardName);countPipQuest();}
 // Restoration is cumulative and permanent. Quest completion adds points to Hearthstead.
 const restorationDefaults={hearthstead:8,woods:0,meadow:0,brook:0,peaks:0,gardens:0,caverns:0,emberwood:0,kingdom:0,shadowlands:0,ruins:0,ward:8};
 let restoration={...restorationDefaults};
@@ -4277,29 +4278,25 @@ function egOpenLibraryArea(key){
 </script>
 
 
-<script id="step129-preview-unlock-all-cottage-rooms">
-/* Temporary preview mode: make every currently built cottage room available for inspection. */
+<script id="step129-cottage-expansion-migration">
 (function(){
-  function unlockAllBuiltCottageRooms(){
-    groveItems.homeExpansion={
-      ...(groveItems.homeExpansion||{}),
-      kitchen:true,
-      sunroom:true,
-      loft:true,
-      gardenroom:true
-    };
-    if(typeof saveItems==='function')saveItems();
-    if(typeof saveKeeper==='function')saveKeeper();
-    if(typeof renderHomeRoomTabs==='function')renderHomeRoomTabs();
+ const keys={ 'm-kitchen':'kitchen','m-bath':'sunroom','m-closets':'loft','m-wholehome':'gardenroom' };
+ const earned=groveItems.homeExpansion||{};
+ for(const [id,key] of Object.entries(keys)){
+  const completed=questState.completed.monthly.find(q=>q.id===id&&q.expansion===key);
+  earned[key]=!!(egMonthlyEarned[id]||completed);
+  if(earned[key])egMonthlyEarned[id]=true;
+  else {
+   const base=egMonthlyBaseTemplates.find(q=>q.id===id);
+   if(!monthlyQuests.some(q=>q.id===id))monthlyQuests.push({...base});
+   questState.completed.monthly=questState.completed.monthly.filter(q=>q.id!==id);
   }
-  unlockAllBuiltCottageRooms();
-  const previousOpenHome=window.openHomeInterior;
-  window.openHomeInterior=function(){
-    unlockAllBuiltCottageRooms();
-    previousOpenHome();
-    renderHomeRoomTabs();
-  };
-  window.egUnlockAllBuiltCottageRooms=unlockAllBuiltCottageRooms;
+ }
+ groveItems.homeExpansion=earned;
+ localStorage.removeItem('eg_monthly_gemstone_refresh_v1');
+ monthlyQuests.forEach(egMonthlyReward);
+ egSaveMonthlyEarned();saveItems();saveQuestState();persistTaskLibrary();
+ if(typeof renderHomeRoomTabs==='function')renderHomeRoomTabs();
 })();
 </script>
 
@@ -5884,7 +5881,7 @@ function egOpenLibraryArea(key){
 /* Step 243 — recurring monthly gemstone project after all cottage expansions. */
 (function(){
   'use strict';
-  const EXPANSIONS=['kitchen','sunroom','loft','gardenroom','upperfloor'];
+  const EXPANSIONS=['kitchen','sunroom','loft','gardenroom'];
   const MONTHLY_GOAL=8;
   function allCottageExpansionsComplete(){
     const e=groveItems?.homeExpansion||{};
@@ -5910,7 +5907,9 @@ function egOpenLibraryArea(key){
   if(typeof oldRender==='function')window.renderQuests=function(){ensureGemstoneProject();return oldRender.apply(this,arguments)};
   const oldComplete=window.completeLongQuest;
   if(typeof oldComplete==='function')window.completeLongQuest=function(id,period){
-    const q=period==='monthly'?monthlyQuests.find(x=>x.id===id&&x.postExpansionGemstone):null;
+    const candidate=period==='monthly'?monthlyQuests.find(x=>x.id===id):null;
+    if(candidate)egMonthlyReward(candidate);
+    const q=candidate?.postExpansionGemstone?candidate:null;
     if(!q)return oldComplete.apply(this,arguments);
     const progress=Number(questState?.progress?.[id]??0);
     if(progress<q.goal)return;
