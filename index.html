@@ -1810,6 +1810,7 @@ function egNormalizeQuestCurrencyRewards(q,period){
 questPool.forEach(q=>egNormalizeQuestCurrencyRewards(q,'daily'));
 weeklyQuests.forEach(q=>egNormalizeQuestCurrencyRewards(q,'weekly'));
 bonusQuestPool.forEach(q=>{if(!/\d+\s*acorns?/i.test(String(q.rewardName||''))){q.rewardName='20 acorns';q.rewardIcon='🌰'}q.xp=Number(q.xp)||25});
+monthlyQuests.forEach(q=>{q.gemstoneReward=Number(q.gemstoneReward)||3;q.rewardName=q.gemstoneReward+' Gemstones';q.rewardIcon='💎';delete q.expansion});
 questState.active.forEach(q=>egNormalizeQuestCurrencyRewards(q,'daily'));
 questState.completed.daily.forEach(q=>egNormalizeQuestCurrencyRewards(q,'daily'));
 if(questState.weeklySelected)questState.weeklySelected.forEach(id=>{const q=weeklyQuests.find(x=>x.id===id);if(q)egNormalizeQuestCurrencyRewards(q,'weekly')});
