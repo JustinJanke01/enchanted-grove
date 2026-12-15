@@ -1,4 +1,4 @@
-const CACHE='enchanted-grove-pip-quest-feedback-v1';
+const CACHE='enchanted-grove-quest-refresh-cleanup-v1';
 const ASSETS=[
   "./",
   "./index.html",
