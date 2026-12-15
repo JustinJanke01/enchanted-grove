@@ -6516,6 +6516,43 @@ const previous=window.renderCompanionExpedition;window.renderCompanionExpedition
 </script>
 
 
+<script id="eg-expedition-return-celebration">
+(function(){
+ const prior=window.returnCompanionExpedition;
+ window.returnCompanionExpedition=function(){
+  const e=companionExpedition.active;
+  if(!e)return prior.apply(this,arguments);
+  const before={...(egWorld.resources||{})},acorns=Number(keeper.acorns)||0;
+  const result=prior.apply(this,arguments);
+  if(companionExpedition.active)return result;
+  const overlay=document.getElementById('egExpeditionCompletion'),rewards=document.getElementById('egExpeditionCompleteRewards'),story=document.getElementById('egExpeditionCompleteStory');
+  if(!overlay||!rewards||!story)return result;
+  const section=overlay.querySelector('section');
+  section.style.boxSizing='border-box';section.style.maxHeight='85dvh';section.style.padding='18px';
+  let scene=document.getElementById('egExpeditionHomeScene');
+  if(!scene){scene=document.createElement('div');scene.id='egExpeditionHomeScene';story.before(scene);}
+  scene.style.cssText='display:flex;justify-content:center;align-items:flex-end;gap:22px;min-height:135px;padding:12px;border-radius:14px;background:linear-gradient(0deg,#263e2d99,transparent),url("assets/world-and-regions/hearthstead-world.png") center/cover;box-sizing:border-box';
+  scene.replaceChildren();
+  (e.team||[]).forEach((id,i)=>{
+   if(!['pip','fern','clover','brook','tansy','marigold'].includes(id))return;
+   const member=document.createElement('div'),img=document.createElement('img'),name=document.createElement('div');
+   img.src='assets/characters/pixel/'+id+'-pixel.png';img.alt='';img.style.cssText='width:76px;height:76px;object-fit:contain;image-rendering:pixelated';
+   name.textContent=e.teamNames?.[i]||id;name.style.cssText='color:white;font-weight:bold;text-shadow:0 1px 4px #14251b';
+   member.append(img,name);scene.append(member);
+  });
+  const title=document.getElementById('egExpeditionCompleteTitle');title.textContent='Welcome Home!';
+  let heading=document.getElementById('egExpeditionLootHeading');
+  if(!heading){heading=document.createElement('h3');heading.id='egExpeditionLootHeading';heading.textContent='Treasures brought home';heading.style.cssText='font:700 17px Georgia;margin:16px 0 4px';rewards.before(heading);}
+  rewards.replaceChildren();rewards.style.margin='10px 0 18px';
+  const chip=(label,amount,icon)=>{if(amount<=0)return;const n=document.createElement('span');n.textContent=icon+' +'+amount+' '+label;n.style.cssText='background:#e5ecd9;padding:10px 12px;border-radius:12px;font:700 13px Arial';rewards.append(n);};
+  chip('Acorns',(Number(keeper.acorns)||0)-acorns,'🌰');
+  Object.entries(egWorld.resources||{}).forEach(([key,value])=>{const delta=(Number(value)||0)-(Number(before[key])||0);if(delta>0)chip(typeof regionalResourceLabel==='function'?regionalResourceLabel(key):key,delta,key==='Sticks'?'🪵':'🎒');});
+  const close=document.getElementById('egExpeditionCompleteClose');close.textContent='Welcome them home';close.focus();
+  return result;
+ };
+})();
+</script>
+
 <script id="step176-crystalbrook-training-access">
 (function(){
  const panel=document.getElementById('brookTrainingPanel');
