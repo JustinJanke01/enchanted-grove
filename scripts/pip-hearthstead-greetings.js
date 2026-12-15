@@ -126,7 +126,7 @@
    Frostcrystal:["A tiny piece of winter, just for you! Don't worry, it won't melt in your pocket."],
    Sunpetal:["I found a petal that looks like a little piece of sunshine. Here, brighten your day with it!"],
    Sticks:["I found a particularly splendid stick. Straight, sturdy, and absolutely worthy of the Workshop."],
-   Gemstones:["Something sparkled beneath the moss! I think this little treasure belongs with you."],
+   Gemstones:["Oh, Keeper! Look what I found tucked beneath the roots of an ancient oak! A rare gemstone! I nearly kept it in my little treasure box, but I think it belongs in something wonderful you’ll make."],
    Brambleberry:["I picked a Brambleberry for you. It looks like a very brave little berry, doesn't it?"],
    Swiftberry:["I found a Swiftberry! I carried it home as quickly as my little legs could manage."],
    Moonberry:["I found this little berry glowing beneath the moonlight last night. I saved it especially for you!"],
@@ -134,7 +134,7 @@
    Starberry:["I found a berry that looks as though it swallowed a star. Isn't it wonderful?"]
   };
   const specific=tailored[key]||[];
-  const lines=specific.length&&Math.random()<0.75?specific:general;
+  const lines=key==='Gemstones'?specific:specific.length&&Math.random()<0.75?specific:general;
   say(lines[Math.floor(Math.random()*lines.length)]+' 🎁 '+amount+' '+label);
   const btn=panel.querySelector('.eg-pip-action');
   btn.textContent='🎁 Claim Gift';
