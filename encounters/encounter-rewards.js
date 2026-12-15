@@ -14,12 +14,12 @@
   const rarity=event?.rarity||'common';
   if(rarity==='legendary'){
    return [
-    {kind:'acorns',amount:500,label:'Acorns'},
-    {kind:'resource',key:'Moonwood',amount:10,label:'Moonwood'},
-    {kind:'resource',key:'MoonpetalSilk',amount:10,label:'Moonpetal Silk'},
-    {kind:'resource',key:'Riverglass',amount:10,label:'Riverglass'},
-    {kind:'resource',key:'Frostcrystal',amount:10,label:'Frostcrystal'},
-    {kind:'resource',key:'Sunpetal',amount:10,label:'Sunpetal'}
+    {kind:'acorns',amount:250,label:'Acorns'},
+    {kind:'resource',key:'Moonwood',amount:5,label:'Moonwood'},
+    {kind:'resource',key:'MoonpetalSilk',amount:5,label:'Moonpetal Silk'},
+    {kind:'resource',key:'Riverglass',amount:5,label:'Riverglass'},
+    {kind:'resource',key:'Frostcrystal',amount:5,label:'Frostcrystal'},
+    {kind:'resource',key:'Sunpetal',amount:5,label:'Sunpetal'}
    ];
   }
   if(rarity==='rare'){
