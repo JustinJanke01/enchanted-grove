@@ -1379,12 +1379,7 @@ const kitchenRoomSlots=[
  {id:'kitchen-keepsake',name:'Kitchen keepsake',icon:'✨',x:87,y:49,kinds:['magical','home']}
 ];
 if(!groveItems.roomSlots)groveItems.roomSlots={};if(!groveItems.roomSlotsByRoom)groveItems.roomSlotsByRoom={};
-// Step 61 starter furniture migration: preserve all prior items and add the entrance-room collection once.
-try{if(!localStorage.getItem('eg_step61_hearth_furniture')){hearthFurniture.forEach(item=>{if(!groveItems.crafted.includes(item.id))groveItems.crafted.push(item.id)});saveItems();localStorage.setItem('eg_step61_hearth_furniture','true')}}catch(e){}
-// Step 48 test satchel: add two free sample furnishings for every home slot, once.
-try{if(!localStorage.getItem('eg_step48_test_satchel')){const allSlots=[...hearthRoomSlots,...kitchenRoomSlots];allSlots.forEach(slot=>{const matches=decorCatalog.filter(item=>slot.kinds.includes(item.kind));matches.slice(0,2).forEach(item=>{if(!groveItems.crafted.includes(item.id))groveItems.crafted.push(item.id)})});saveItems();localStorage.setItem('eg_step48_test_satchel','true')}}catch(e){}
-// Step 62 starter collection migration: add the new paired choices once without touching equipped items.
-try{if(!localStorage.getItem('eg_step62_hearth_starter_choices')){const starterIds=['hearth-chair-rose','hearth-rug-willow','hearth-light-willow','hearth-table-round','hearth-lamp-cream','hearth-wall-wreath','hearth-accent-bookstack'];starterIds.forEach(id=>{if(!groveItems.crafted.includes(id))groveItems.crafted.push(id)});saveItems();localStorage.setItem('eg_step62_hearth_starter_choices','true')}}catch(e){}
+// Legacy starter/test furniture grants retired: new games begin with empty ownership.
 let activeRoomSlot=null;
 function currentRoomSlots(){return activeHomeRoom==='kitchen'?kitchenRoomSlots:hearthRoomSlots}
 function currentRoomEquipped(){if(activeHomeRoom==='kitchen')return groveItems.roomSlotsByRoom.kitchen||(groveItems.roomSlotsByRoom.kitchen={});return groveItems.roomSlots}
