@@ -6221,6 +6221,12 @@ const style=el('style','');style.textContent=`
 #expeditionDockDrawer .eg-exp-dest-icon{font-size:20px}
 #expeditionDockDrawer .eg-exp-dest-name{flex:1}
 #expeditionDockDrawer .eg-exp-dest-state{font-size:10px}
+#expeditionDockDrawer .eg-exp-team-cards{grid-column:1/-1;width:100%}
+#expeditionDockDrawer .eg-exp-team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px}
+#expeditionDockDrawer .eg-exp-team-choice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:78px;padding:6px 3px;border:1px solid #d5c5a3;border-radius:10px;background:#faf6ec;color:#39513d;font:600 11px Arial;overflow-wrap:anywhere}
+#expeditionDockDrawer .eg-exp-team-choice img{width:44px;height:44px;object-fit:contain;image-rendering:pixelated}
+#expeditionDockDrawer .eg-exp-team-choice[aria-pressed="true"]{border:2px solid #66845b;background:#e7efdf}
+#expeditionDockDrawer .eg-exp-team-choice:disabled{opacity:.4}
 #expeditionDockDrawer [hidden]{display:none!important}
 `;document.head.append(style);
 drawer.querySelector('.intro').textContent='Choose two friends and a destination. Complete household quests to bring them home.';
@@ -6228,6 +6234,27 @@ hub.querySelector(':scope > h3')?.remove();hub.querySelector(':scope > p')?.remo
 const status=el('section','eg-exp-board-card');hub.prepend(status);status.append(el('h3','','Active Expedition'));const statusBody=el('div','');status.append(statusBody,active);
 setup.classList.add('eg-exp-board-card');setup.prepend(el('h3','','Plan an Adventure'));
 const form=setup.querySelector('.expedition-form');const preview=el('div','eg-exp-pair');form.before(preview);form.before(el('div','eg-exp-step','1 · Choose your team'));
+const teamSelects=['expeditionFriendA','expeditionFriendB'].map(id=>document.getElementById(id));
+const teamCards=el('div','eg-exp-team-cards');teamSelects[0].before(teamCards);teamSelects.forEach(n=>n.hidden=true);
+function renderTeamCards(){
+ const ids=teamSelects.map(n=>n.value),opts=Array.from(teamSelects[0].options);
+ const signature=JSON.stringify([ids,opts.map(o=>[o.value,o.textContent,o.disabled])]);
+ if(teamCards.dataset.signature===signature)return;
+ teamCards.dataset.signature=signature;teamCards.replaceChildren();
+ teamSelects.forEach((select,slot)=>{
+ const group=el('div','eg-exp-team-slot');group.append(el('div','eg-exp-step','Companion '+(slot+1)));
+ const choices=el('div','eg-exp-team-grid');
+ Array.from(select.options).forEach(o=>{
+ if(!['pip','fern','clover','brook','tansy','marigold'].includes(o.value))return;
+ const btn=el('button','eg-exp-team-choice');btn.type='button';btn.disabled=o.disabled||ids[1-slot]===o.value;
+ btn.setAttribute('aria-pressed',String(ids[slot]===o.value));
+ const img=el('img','');img.src='assets/characters/pixel/'+o.value+'-pixel.png';img.alt='';
+ btn.append(img,el('span','',o.textContent));
+ btn.addEventListener('click',()=>{select.value=o.value;select.dispatchEvent(new Event('change',{bubbles:true}));renderTeamCards()});
+ choices.append(btn);
+ });group.append(choices);teamCards.append(group);
+ });
+}
 const regionSelect=document.getElementById('expeditionRegion');
 const destinations=el('div','eg-exp-destinations');
 regionSelect.before(el('div','eg-exp-step','2 · Choose a destination'),destinations);
@@ -6250,7 +6277,7 @@ const challenge=document.getElementById('expeditionChallenge');if(challenge){con
 const send=setup.querySelector('button[onclick*="startCompanionExpedition"]');if(send)setup.append(send);
 history.classList.add('eg-exp-report');drawer.querySelector('.drawer-head .close')?.setAttribute('aria-label','Close expeditions');
 function pair(host,ids,names){host.replaceChildren();ids.forEach((id,i)=>{if(!['pip','fern','clover','brook','tansy','marigold'].includes(id))return;const card=el('div','eg-exp-member'),img=el('img','');img.src='assets/characters/pixel/'+id+'-pixel.png';img.alt=names[i]||id;card.append(img,el('span','',names[i]||id));host.append(card)})}
-function refresh(){renderDestinations();const e=companionExpedition.active;statusBody.replaceChildren();if(e){const scene=el('div','eg-exp-pair eg-exp-away');pair(scene,e.team||[],e.teamNames||[]);statusBody.append(scene,el('p','',e.expeditionName||e.regionName));}else statusBody.append(el('p','','All companions are home. Ready for a new adventure?'));const selects=['expeditionFriendA','expeditionFriendB'].map(id=>document.getElementById(id));pair(preview,selects.map(x=>x.value),selects.map(x=>x.selectedOptions[0]?.textContent||''));if(send)setup.append(send);history.hidden=!!e;}
+function refresh(){renderTeamCards();renderDestinations();const e=companionExpedition.active;statusBody.replaceChildren();if(e){const scene=el('div','eg-exp-pair eg-exp-away');pair(scene,e.team||[],e.teamNames||[]);statusBody.append(scene,el('p','',e.expeditionName||e.regionName));}else statusBody.append(el('p','','All companions are home. Ready for a new adventure?'));const selects=['expeditionFriendA','expeditionFriendB'].map(id=>document.getElementById(id));pair(preview,selects.map(x=>x.value),selects.map(x=>x.selectedOptions[0]?.textContent||''));if(send)setup.append(send);history.hidden=!!e;}
 const previous=window.renderCompanionExpedition;window.renderCompanionExpedition=function(){const result=previous.apply(this,arguments);refresh();return result};
 ['expeditionFriendA','expeditionFriendB','expeditionRegion','expeditionChallenge'].forEach(id=>document.getElementById(id)?.addEventListener('change',refresh));refresh();
 })();
