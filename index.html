@@ -2913,10 +2913,10 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
    const width=inner.offsetWidth||1536,height=inner.offsetHeight||1024;
    if(w<10||h<10)return;
    const fitScale=Math.min(w/width,h/height);
-   scale=clamp(Math.max(w/width,h/height)*1.65,.12,2.5);
+   scale=clamp(Math.max(w/width,h/height)*1.65,.62,2.5);
    const pin=inner.querySelector('.kingdom-pin[aria-label^="Hearthstead:"]');
    const [px,py]=mapPinPositions.hearthstead;
-   const focusX=pin?pin.offsetLeft:width*px/100,focusY=pin?pin.offsetTop:height*py/100;
+   const layer=inner.querySelector('#kingdomPins');const matrix=layer?getComputedStyle(layer).transform:'none';const factor=matrix==='none'?1:(Number(matrix.match(/^matrix\(([^,]+)/)?.[1])||1);const focusX=width*(.5+(px/100-.5)*factor),focusY=height*(.5+(py/100-.5)*factor);
    tx=w/2-focusX*scale;ty=h/2-focusY*scale;apply();
  }
  function zoomAt(next,cx=viewport.clientWidth/2,cy=viewport.clientHeight/2){
@@ -2930,9 +2930,9 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
  const controls=document.querySelector('#worldMapDrawer .world-map-zoom');
  if(controls){
    const buttons=controls.querySelectorAll('button');
-   if(buttons[0])buttons[0].onclick=()=>zoomBy(.85);
+   if(buttons[0])buttons[0].onclick=()=>{userMoved=true;zoomBy(.85)};
    if(buttons[1])buttons[1].onclick=fitWorld;
-   if(buttons[2])buttons[2].onclick=()=>zoomBy(1.18);
+   if(buttons[2])buttons[2].onclick=()=>{userMoved=true;zoomBy(1.18)};
  }
  viewport.addEventListener('pointerdown',e=>{
    if(e.target.closest('.kingdom-pin')||e.target.closest('button'))return;
@@ -2983,6 +2983,7 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
  if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(mapDrawer.classList.contains('open')&&!userMoved)centerWhenReady()}).observe(viewport);
  window.addEventListener('resize',()=>{if(mapDrawer.classList.contains('open')){userMoved=false;centerRetries=0;centerWhenReady()}});
  window.addEventListener('pageshow',()=>{if(mapDrawer.classList.contains('open')){userMoved=false;centerRetries=0;centerWhenReady()}});
+ new MutationObserver(()=>{if(mapDrawer.classList.contains('open')){userMoved=false;centerRetries=0;centerWhenReady()}}).observe(mapDrawer,{attributes:true,attributeFilter:['class']});
  if(mapDrawer.classList.contains('open'))centerWhenReady();
 })();
 </script>
