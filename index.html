@@ -4113,7 +4113,7 @@ function egOpenLibraryArea(key){
     const room=activeHomeRoom;
     const kitchen=room==='kitchen',sunroom=room==='sunroom',loft=room==='loft';
     const label=loft?'The Cottage Bedroom':sunroom?'The Cottage Sunroom':kitchen?'The Cottage Kitchen':'The Hearthroom';
-    const artPath=loft?'assets/buildings-and-interiors/cottage-reading-loft.png':sunroom?'assets/buildings-and-interiors/cottage-sunroom.png':kitchen?'assets/buildings-and-interiors/cottage-kitchen.png':'assets/buildings-and-interiors/hearthroom-architecture.png';
+    const artPath=loft?'assets/buildings-and-interiors/cottage-bedroom.png':sunroom?'assets/buildings-and-interiors/cottage-sunroom.png':kitchen?'assets/buildings-and-interiors/cottage-kitchen.png':'assets/buildings-and-interiors/hearthroom-architecture.png';
     const alt=loft?'An unfurnished cottage bedroom with vaulted timber rafters, a grand arched window, stone details, built-in niches, and an open wooden floor':sunroom?'A bright, unfurnished cottage conservatory with timber framing, tall garden windows, a glass roof, and open wooden floor':kitchen?'An unfurnished cottage kitchen shell with timber beams, a broad window, stone accents, and open wooden floors':'The Hearthroom architectural foundation with timber beams, stone fireplace, arched door, window, and wooden floor';
     const homeArt=document.querySelector('.room-canvas .home-interior-art');
     if(homeArt){homeArt.src=artPath;homeArt.alt=alt}
@@ -4200,7 +4200,7 @@ function egOpenLibraryArea(key){
     const room=activeHomeRoom;
     const kitchen=room==='kitchen',sunroom=room==='sunroom',loft=room==='loft',garden=room==='gardenroom';
     const label=garden?'The Cottage Garden':loft?'The Cottage Bedroom':sunroom?'The Cottage Sunroom':kitchen?'The Cottage Kitchen':'The Hearthroom';
-    const artPath=garden?'assets/buildings-and-interiors/cottage-garden-room.png':loft?'assets/buildings-and-interiors/cottage-reading-loft.png':sunroom?'assets/buildings-and-interiors/cottage-sunroom.png':kitchen?'assets/buildings-and-interiors/cottage-kitchen.png':'assets/buildings-and-interiors/hearthroom-architecture.png';
+    const artPath=garden?'assets/buildings-and-interiors/cottage-garden-room.png':loft?'assets/buildings-and-interiors/cottage-bedroom.png':sunroom?'assets/buildings-and-interiors/cottage-sunroom.png':kitchen?'assets/buildings-and-interiors/cottage-kitchen.png':'assets/buildings-and-interiors/hearthroom-architecture.png';
     const alt=garden?'A bright cottage garden with timber beams, open French doors to a flower garden, arched windows, climbing roses, and an open wooden floor':loft?'An unfurnished cottage bedroom with vaulted timber rafters, a grand arched window, stone details, built-in niches, and an open wooden floor':sunroom?'A bright, unfurnished cottage conservatory with timber framing, tall garden windows, a glass roof, and open wooden floor':kitchen?'An unfurnished cottage kitchen shell with timber beams, a broad window, stone accents, and open wooden floors':'The Hearthroom architectural foundation with timber beams, stone fireplace, arched door, window, and wooden floor';
     const homeArt=document.querySelector('.room-canvas .home-interior-art');
     if(homeArt){homeArt.src=artPath;homeArt.alt=alt}
@@ -10295,7 +10295,7 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
 
 <script id="eg-cottage-room-isolation">
 (function(){
- const rooms={hearth:['Hearthroom','hearthroom-architecture.png'],kitchen:['Kitchen','cottage-kitchen.png'],sunroom:['Sunroom','cottage-sunroom.png'],loft:['Bedroom','cottage-reading-loft.png'],gardenroom:['Garden','cottage-garden-room.png']};
+ const rooms={hearth:['Hearthroom','hearthroom-architecture.png'],kitchen:['Kitchen','cottage-kitchen.png'],sunroom:['Sunroom','cottage-sunroom.png'],loft:['Bedroom','cottage-bedroom.png'],gardenroom:['Garden','cottage-garden-room.png']};
  let loadedRoom=null;
  const load=window.egLoadRoomFurniture,save=window.egSaveRoomFurniture;
  window.egLoadRoomFurniture=function(room){const result=load(room);loadedRoom=room;return result;};
