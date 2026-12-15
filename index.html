@@ -9275,17 +9275,44 @@ function closeMoonlitCarnival(){
 (function(){
  const priorHome=window.openHomeInterior;
  const priorSwitch=window.switchHomeRoom;
+ const priorRender=window.renderHomeSpatial;
+ let busy=false;
+ function paintRoom(){
+  if(busy)return;
+  const layer=document.getElementById('roomSpatialObjects');
+  if(!layer)return;
+  busy=true;
+  try{
+   if(typeof window.syncCraftedDecorDefs==='function')window.syncCraftedDecorDefs();
+   if(typeof window.renderSpatial==='function')window.renderSpatial();
+   const editor=document.getElementById('spatialObjects');
+   const nodes=editor?Array.from(editor.querySelectorAll('.spatial-object[data-uid]')):[];
+   if(nodes.length||!spatialState.items.length){
+    const fragment=document.createDocumentFragment();
+    for(const source of nodes){
+     const node=document.createElement('div');
+     node.className=source.className;
+     node.classList.remove('selected');
+     node.dataset.uid=source.dataset.uid;
+     node.dataset.type=source.dataset.type;
+     node.style.cssText=source.style.cssText;
+     const image=source.querySelector('img');
+     if(image){const copy=image.cloneNode(true);copy.removeAttribute('onerror');copy.style.removeProperty('display');node.appendChild(copy);}
+     fragment.appendChild(node);
+    }
+    layer.replaceChildren(fragment);
+   }else if(typeof priorRender==='function')priorRender();
+   Object.assign(layer.style,{position:'absolute',inset:'0',zIndex:'4',pointerEvents:'none',display:'block',visibility:'visible',opacity:'1'});
+  }finally{busy=false;}
+ }
+ window.renderHomeSpatial=paintRoom;
  function refreshRoom(){
   if(typeof window.egLoadRoomFurniture==='function')window.egLoadRoomFurniture(activeHomeRoom||'hearth');
-  if(typeof window.syncCraftedDecorDefs==='function')window.syncCraftedDecorDefs();
-  // Prepare the same definitions and artwork mappings as the editor, without opening it.
-  if(typeof window.renderSpatial==='function')window.renderSpatial();
-  if(typeof window.renderHomeSpatial==='function')window.renderHomeSpatial();
+  paintRoom();
+  requestAnimationFrame(()=>{if(document.getElementById('homeInteriorScreen')?.classList.contains('open'))paintRoom();});
  }
  if(typeof priorHome==='function')window.openHomeInterior=function(){
-  const result=priorHome.apply(this,arguments);
-  refreshRoom();
-  return result;
+  const result=priorHome.apply(this,arguments);refreshRoom();return result;
  };
  if(typeof priorSwitch==='function')window.switchHomeRoom=function(room){
   const result=priorSwitch.apply(this,arguments);
