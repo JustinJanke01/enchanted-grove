@@ -3,9 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script id="eg-save-integrity">
+(function(){
+ const schemas={
+ enchantedGroveKeeperV1:v=>v&&typeof v==='object'&&!Array.isArray(v)&&Number.isFinite(v.xp)&&v.xp>=0,
+ enchantedGroveQuestStateV5:v=>v&&Array.isArray(v.active)&&v.completed&&typeof v.completed==='object'&&!Array.isArray(v.completed),
+ eg_world_progress_v1:v=>v&&typeof v==='object'&&!Array.isArray(v)&&v.resources&&typeof v.resources==='object',
+ enchantedGroveKnownRecipesV1:v=>Array.isArray(v)&&v.every(x=>typeof x==='string')
+ };
+ window.egValidateSaveEntry=function(k,raw){if(typeof raw!=='string')return false;const check=schemas[k];if(!check)return true;try{return !!check(JSON.parse(raw))}catch(e){return false}};
+ window.egSaveWarning=function(message){window.egLastSaveWarning=message;const el=document.getElementById('saveFeedback');if(el)el.textContent=message;let banner=document.getElementById('egSaveWarningBanner');if(!banner&&document.body){banner=document.createElement('div');banner.id='egSaveWarningBanner';banner.setAttribute('role','alert');banner.style.cssText='position:fixed;bottom:12px;left:12px;right:12px;z-index:99999;background:#fff4dc;color:#633b20;padding:12px;border:1px solid #b68a50;border-radius:8px';document.body.appendChild(banner)}if(banner)banner.textContent=message};
+ try{
+  const original=Storage.prototype.setItem;
+  Storage.prototype.setItem=function(k,v){
+   const key=String(k),raw=String(v),owned=this===window.localStorage&&/^(enchantedGrove|eg_|eg[A-Z]|groveRecovery)/.test(key);
+   try{if(owned&&!window.egValidateSaveEntry(key,raw))throw Error('Invalid Grove save data');return original.call(this,k,v)}
+   catch(e){if(owned)window.egSaveWarning('Grove save could not be written. Export a backup before leaving the game.');throw e}
+  };
+ }catch(e){console.warn('Save monitoring unavailable',e)}
+})();
+</script>
 <script id="eg-pre-update-protection">
 (function(){
- const VERSION='save-protection-4',MARK='groveRecoveryBuildV1',BACKUP='groveRecoveryBeforeUpdateV1';
+ const VERSION='save-protection-5',MARK='groveRecoveryBuildV1',BACKUP='groveRecoveryBeforeUpdateV1';
  try{
   if(localStorage.getItem(MARK)===VERSION)return;
   const data=Object.create(null);
@@ -1719,7 +1739,7 @@ function openSettings(){closePanels();document.getElementById('settingsDrawer').
 function refreshSaveStatus(){let bytes=0,count=0;egCurrentGroveSaveKeys().forEach(k=>{const v=localStorage.getItem(k);if(v!==null){count++;bytes+=new Blob([v]).size}});const el=document.getElementById('saveStatus');if(el)el.textContent=`${count} save categories found · ${(bytes/1024).toFixed(1)} KB stored on this device.`}
 function setSaveFeedback(msg){const el=document.getElementById('saveFeedback');if(el)el.textContent=msg}
 function exportGroveSave(){const payload={app:'The Enchanted Grove',format:1,exportedAt:new Date().toISOString(),data:{}};egCurrentGroveSaveKeys().forEach(k=>{const raw=localStorage.getItem(k);if(raw!==null){try{payload.data[k]=JSON.parse(raw)}catch(e){payload.data[k]=raw}}});const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='enchanted-grove-save-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);setSaveFeedback('Backup exported. Keep that file somewhere safe.');showToast('Your Grove backup is ready!')}
-function importGroveSave(event){const file=event.target.files&&event.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const payload=JSON.parse(reader.result);if(!payload||payload.app!=='The Enchanted Grove'||payload.format!==1||!payload.data||typeof payload.data!=='object'||Array.isArray(payload.data))throw new Error('This does not look like a supported Enchanted Grove backup.');const keys=Object.keys(payload.data).filter(egIsGroveSaveKey);if(!keys.length)throw new Error('No recognized Grove save data was found in this backup.');if(!confirm('Import '+keys.length+' save categories? This will replace matching progress on this device. Export your current save first if you want a backup.'))return;keys.forEach(k=>localStorage.setItem(k,JSON.stringify(payload.data[k])));setSaveFeedback('Backup imported. Reloading your Grove…');location.reload()}catch(err){setSaveFeedback(err.message||'Could not read that backup file.')}finally{event.target.value=''}};reader.onerror=()=>setSaveFeedback('The backup file could not be read.');reader.readAsText(file)}
+function importGroveSave(event){const file=event.target.files&&event.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const payload=JSON.parse(reader.result);if(!payload||payload.app!=='The Enchanted Grove'||payload.format!==1||!payload.data||typeof payload.data!=='object'||Array.isArray(payload.data))throw new Error('This does not look like a supported Enchanted Grove backup.');const keys=Object.keys(payload.data).filter(egIsGroveSaveKey);if(!keys.length)throw new Error('No recognized Grove save data was found in this backup.');if(!confirm('Import '+keys.length+' save categories? This will replace matching progress on this device. Export your current save first if you want a backup.'))return;const incoming=keys.map(k=>[k,JSON.stringify(payload.data[k])]);if(!incoming.every(([k,v])=>window.egValidateSaveEntry(k,v)))throw Error('Backup contains invalid progress data. Nothing was imported.');const before=Object.create(null);for(const k of egCurrentGroveSaveKeys()){const raw=localStorage.getItem(k);if(raw!==null)before[k]=raw}localStorage.setItem('groveRecoveryBeforeRestoreV1',JSON.stringify({savedAt:new Date().toISOString(),data:before}));try{for(const [k,v] of incoming)localStorage.setItem(k,v)}catch(error){for(const k of keys){if(Object.prototype.hasOwnProperty.call(before,k))localStorage.setItem(k,before[k]);else localStorage.removeItem(k)}throw error}window.egRecoveryRestoring=true;setSaveFeedback('Backup imported. Reloading your Grove…');location.reload()}catch(err){setSaveFeedback(err.message||'Could not read that backup file.')}finally{event.target.value=''}};reader.onerror=()=>setSaveFeedback('The backup file could not be read.');reader.readAsText(file)}
 // Step 31: optional shared story moments for welcomed companions. No chores or affection decay.
 const GROVE_GATHERING_KEY='enchantedGroveSharedMomentsV1';
 let groveSharedMoments={seen:[]};
@@ -9686,6 +9706,7 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
    const data=Object.create(null);
    for(const key of egCurrentGroveSaveKeys()){const raw=localStorage.getItem(key);if(raw!==null)data[key]=raw}
    if(!Object.keys(data).length)return false;
+   if(!Object.entries(data).every(([k,v])=>window.egValidateSaveEntry(k,v))){window.egSaveWarning('Invalid save data detected. Previous recovery backups were kept.');return false;}
    const day=dayKey(),history=read(),snapshot={day,savedAt:new Date().toISOString(),data};
    const next=[snapshot,...history.filter(x=>x.day!==day)].sort((a,b)=>b.day.localeCompare(a.day)).slice(0,7);
    localStorage.setItem(KEY,JSON.stringify(next));
@@ -9709,7 +9730,7 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
  if(!list||!feedback)return;
  function current(){const data=Object.create(null);for(const key of egCurrentGroveSaveKeys()){const raw=localStorage.getItem(key);if(raw!==null)data[key]=raw}return {savedAt:new Date().toISOString(),data}}
  function safety(){const raw=localStorage.getItem(SAFETY);return raw?JSON.parse(raw):null}
- function valid(snapshot){return snapshot&&snapshot.data&&typeof snapshot.data==='object'&&!Array.isArray(snapshot.data)&&Object.keys(snapshot.data).length>0&&Object.entries(snapshot.data).every(([k,v])=>egIsGroveSaveKey(k)&&typeof v==='string')}
+ function valid(snapshot){return snapshot&&snapshot.data&&typeof snapshot.data==='object'&&!Array.isArray(snapshot.data)&&Object.keys(snapshot.data).length>0&&Object.entries(snapshot.data).every(([k,v])=>egIsGroveSaveKey(k)&&window.egValidateSaveEntry(k,v))}
  function download(snapshot){
   try{if(!valid(snapshot))throw Error('Invalid recovery snapshot.');
    const data=Object.create(null);for(const [k,v] of Object.entries(snapshot.data)){try{data[k]=JSON.parse(v)}catch(e){data[k]=v}}
