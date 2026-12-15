@@ -27,7 +27,7 @@
  let state={};
  try{state=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
- const css=document.createElement('style');css.textContent='.eg-pip-welcome{position:fixed;z-index:55;left:16px;bottom:18px;width:min(380px,calc(100vw - 32px));display:flex;gap:11px;padding:13px;background:#fff8e9f7;border:2px solid #c5a46a;border-radius:18px;box-shadow:0 9px 30px #1b291b70;color:#3d4b34}.eg-pip-welcome img{width:65px;height:65px;flex:none;object-fit:cover;border-radius:16px;border:2px solid #d5bd84}.eg-pip-welcome b{font:700 15px Georgia}.eg-pip-welcome p{font:12px/1.5 Arial;margin:6px 0 10px}.eg-pip-welcome button{padding:7px 10px;border-radius:10px;background:#496b45;color:white;font:700 11px Arial}.eg-pip-welcome .eg-pip-close{float:right;background:transparent;color:#536044;padding:0 4px;font-size:18px}@media(max-width:600px){.eg-pip-welcome{bottom:76px;width:min(340px,calc(100vw - 20px));left:10px;padding:10px}.eg-pip-welcome img{width:48px;height:48px}}';document.head.append(css);
+ const css=document.createElement('style');css.textContent='.eg-pip-welcome[hidden]{display:none!important}.eg-pip-welcome{position:fixed;z-index:55;left:16px;bottom:18px;width:min(380px,calc(100vw - 32px));display:flex;gap:11px;padding:13px;background:#fff8e9f7;border:2px solid #c5a46a;border-radius:18px;box-shadow:0 9px 30px #1b291b70;color:#3d4b34}.eg-pip-welcome img{width:65px;height:65px;flex:none;object-fit:cover;border-radius:16px;border:2px solid #d5bd84}.eg-pip-welcome b{font:700 15px Georgia}.eg-pip-welcome p{font:12px/1.5 Arial;margin:6px 0 10px}.eg-pip-welcome button{padding:7px 10px;border-radius:10px;background:#496b45;color:white;font:700 11px Arial}.eg-pip-welcome .eg-pip-close{float:right;background:transparent;color:#536044;padding:0 4px;font-size:18px}@media(max-width:600px){.eg-pip-welcome{bottom:76px;width:min(340px,calc(100vw - 20px));left:10px;padding:10px}.eg-pip-welcome img{width:48px;height:48px}}';document.head.append(css);
  const panel=document.createElement('section');panel.className='eg-pip-welcome';panel.hidden=true;panel.setAttribute('aria-label','A message from Pip');
  panel.innerHTML='<img src="assets/characters/portraits/pip-portrait.png" alt="Pip"><div style="flex:1"><button class="eg-pip-close" aria-label="Dismiss Pip message">×</button><b>🌿 Pip</b><p></p><button class="eg-pip-action">Thanks, Pip!</button></div>';
  document.body.append(panel);
@@ -72,8 +72,13 @@
   }
  }
  // Observe screen transitions, including navigation through region and interior close buttons.
- const observer=new MutationObserver(()=>{if(!panel.hidden)return;enter()});
- observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+ const observer=new MutationObserver(()=>enter());
+ // Observe only scene containers. Watching every class change in the entire
+ // game can overwhelm the map's pointer and zoom interactions.
+ ['homeInteriorScreen','greatLibraryScreen','hearthsteadGardenScreen','worldMapDrawer','woodsScene','meadowScene','crystalbrookScene','frostfallScene','suncrestScene'].forEach(id=>{
+  const el=document.getElementById(id);
+  if(el)observer.observe(el,{attributes:true,attributeFilter:['class']});
+ });
  enter();
  window.egPipHearthsteadGreeting=()=>{if(isHearthstead())greet()};
 })();
