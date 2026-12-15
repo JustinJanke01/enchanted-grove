@@ -9966,10 +9966,38 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
  const ids=Object.keys(stories), legacy={pip:()=>pipBond,fern:()=>fernFriend,clover:()=>cloverFriend,brook:()=>brookFriend};
  const state=id=>legacy[id]?legacy[id]():egWorld.creatures[id];
  const points=id=>Number(legacy[id]?state(id)?.affection:state(id)?.bond)||0;
+
+ const surpriseMaterials={pip:'Acorns',fern:'Moonwood',clover:'MoonpetalSilk',brook:'Riverglass',tansy:'Frostcrystal',marigold:'Sunpetal'};
+ const surpriseBerries={pip:'Brambleberry',fern:'Heartberry',clover:'Moonberry',brook:'Swiftberry',tansy:'Starberry',marigold:'Starberry'};
+ const surpriseNames={MoonpetalSilk:'Moonpetal Silk'};
+ const surpriseLines={pip:'A little treasure for your satchel!',fern:'I found something lovely on my walk, just for you.',clover:'I saved a little gift for you!',brook:'Something special from beside the river.',tansy:'I thought you might like this. Keep it warm.',marigold:'A little sunshine to take home!'};
+ function surpriseGift(id,day,before){
+   const chance=before>=600?.25:before>=400?.20:before>=250?.15:before>=150?.10:before>=75?.05:0;
+   const record=egWorld.creatures[id];if(!record||record.lastSurpriseGiftDay===day)return '';
+   const previous=record.lastSurpriseGiftDay;record.lastSurpriseGiftDay=day;
+   const won=Math.random()<chance;
+   const key=won?(before>=250&&Math.random()<.35?surpriseBerries[id]:surpriseMaterials[id]):null;
+   const amount=key==='Acorns'?25:1;
+   const balance=key==='Acorns'?Number(keeper.acorns)||0:key?Number(egWorld.resources[key])||0:0;
+   const worldOld=localStorage.getItem(EG_WORLD_KEY),keeperKey='enchantedGroveKeeperV1',keeperOld=key==='Acorns'?localStorage.getItem(keeperKey):null;
+   try{
+     if(key==='Acorns')keeper.acorns=balance+amount;else if(key)egWorld.resources[key]=balance+amount;
+     localStorage.setItem(EG_WORLD_KEY,JSON.stringify(egWorld));
+     if(key==='Acorns')localStorage.setItem(keeperKey,JSON.stringify(keeper));
+   }catch(e){
+     if(previous===undefined)delete record.lastSurpriseGiftDay;else record.lastSurpriseGiftDay=previous;
+     if(key==='Acorns')keeper.acorns=balance;else if(key)egWorld.resources[key]=balance;
+     try{if(worldOld===null)localStorage.removeItem(EG_WORLD_KEY);else localStorage.setItem(EG_WORLD_KEY,worldOld);if(key==='Acorns'){if(keeperOld===null)localStorage.removeItem(keeperKey);else localStorage.setItem(keeperKey,keeperOld)}}catch(err){}
+     return '';
+   }
+   if(!key)return '';
+   try{renderKeeper();window.egRenderCircleStats?.();}catch(e){}
+   return ' 🎁 '+surpriseLines[id]+' Received '+amount+' '+(surpriseNames[key]||key)+'.';
+ }
  const old={},cursor={};let modal,active,trigger,answered=false;
  function close(){modal.hidden=true;trigger?.focus()}
  function ensure(){if(modal)return;modal=document.createElement('div');modal.id='egFriendChat';modal.hidden=true;modal.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="egChatName"><header><img alt=""><div><small>THE CREATURE CIRCLE</small><h3 id="egChatName"></h3><small id="egChatStatus"></small></div></header><p id="egChatLine"></p><div id="egChatReplies"></div><small id="egChatReward"></small><button type="button" class="primary" id="egChatClose">See you soon</button></section>';document.body.appendChild(modal);modal.querySelector('#egChatClose').onclick=close;modal.addEventListener('keydown',e=>{if(e.key==='Escape')close()});}
- function open(id){const st=state(id);if(!st||(id!=='pip'&&!st.welcomed))return;ensure();active=id;answered=false;trigger=document.activeElement;const name=id[0].toUpperCase()+id.slice(1),list=stories[id].filter((_,i)=>i!==stories[id].length-1||points(id)>=75),day=new Date().toDateString();const offset=Math.floor(Date.now()/86400000);const i=((cursor[id]||0)+offset)%list.length;cursor[id]=(cursor[id]||0)+1;const story=list[i];modal.querySelector('img').src='assets/characters/pixel/'+id+'-pixel.png';modal.querySelector('img').alt=name;modal.querySelector('h3').textContent=name;modal.querySelector('#egChatStatus').textContent=st.lastTalkDay===day?'Enjoy a little chat':'Daily friendship conversation';modal.querySelector('#egChatLine').textContent='“'+story[0]+'”';modal.querySelector('#egChatReward').textContent='';const replies=modal.querySelector('#egChatReplies');replies.replaceChildren();for(const [choice,reply] of story.slice(1,4).entries()){const btn=document.createElement('button');btn.type='button';btn.textContent=reply;btn.onclick=()=>{if(answered)return;answered=true;const before=points(id);old[id]?.();const gain=Math.max(0,points(id)-before);modal.querySelector('#egChatLine').textContent='“'+(branchingReplies[id]?.[stories[id].indexOf(story)]?.[choice]||story[4])+'”';replies.replaceChildren();modal.querySelector('#egChatReward').textContent=gain?'♡ +'+gain+' Friendship':'A lovely moment together.';const again=document.createElement('button');again.type='button';again.textContent='Talk a little more';again.onclick=()=>{const previous=trigger;open(id);trigger=previous};replies.append(again);again.focus();};replies.append(btn);}modal.hidden=false;replies.querySelector('button')?.focus();}
+ function open(id){const st=state(id);if(!st||(id!=='pip'&&!st.welcomed))return;ensure();active=id;answered=false;trigger=document.activeElement;const name=id[0].toUpperCase()+id.slice(1),list=stories[id].filter((_,i)=>i!==stories[id].length-1||points(id)>=75),day=new Date().toDateString();const offset=Math.floor(Date.now()/86400000);const i=((cursor[id]||0)+offset)%list.length;cursor[id]=(cursor[id]||0)+1;const story=list[i];modal.querySelector('img').src='assets/characters/pixel/'+id+'-pixel.png';modal.querySelector('img').alt=name;modal.querySelector('h3').textContent=name;modal.querySelector('#egChatStatus').textContent=st.lastTalkDay===day?'Enjoy a little chat':'Daily friendship conversation';modal.querySelector('#egChatLine').textContent='“'+story[0]+'”';modal.querySelector('#egChatReward').textContent='';const replies=modal.querySelector('#egChatReplies');replies.replaceChildren();for(const [choice,reply] of story.slice(1,4).entries()){const btn=document.createElement('button');btn.type='button';btn.textContent=reply;btn.onclick=()=>{if(answered)return;answered=true;const before=points(id),firstTalk=state(id).lastTalkDay!==day;old[id]?.();const gain=Math.max(0,points(id)-before);modal.querySelector('#egChatLine').textContent='“'+(branchingReplies[id]?.[stories[id].indexOf(story)]?.[choice]||story[4])+'”';replies.replaceChildren();modal.querySelector('#egChatReward').textContent=(gain?'♡ +'+gain+' Friendship':'A lovely moment together.')+(firstTalk?surpriseGift(id,day,before):'');const again=document.createElement('button');again.type='button';again.textContent='Talk a little more';again.onclick=()=>{const previous=trigger;open(id);trigger=previous};replies.append(again);again.focus();};replies.append(btn);}modal.hidden=false;replies.querySelector('button')?.focus();}
  for(const id of ids){const key='talkTo'+id[0].toUpperCase()+id.slice(1);old[id]=window[key];if(typeof old[id]==='function')window[key]=()=>open(id);}
 })();
 </script>
