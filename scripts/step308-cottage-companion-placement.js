@@ -34,13 +34,6 @@
  if(typeof previousRender==='function')window.renderSpatial=function(){
   register();
   const result=previousRender.apply(this,arguments);
-  const tabs=document.getElementById('spatialCategoryTabs');
-  if(tabs&&!tabs.querySelector('[data-eg-companion-tab]')){
-   const tab=document.createElement('button');tab.type='button';tab.dataset.egCompanionTab='true';
-   tab.textContent='Companions';tab.onclick=()=>{spatialActiveCategory='companions';window.renderSpatial();};
-   tabs.appendChild(tab);
-  }
-  if(tabs)tabs.querySelectorAll('button').forEach(b=>{if(b.dataset.egCompanionTab)b.classList.toggle('active',spatialActiveCategory==='companions')});
   if(typeof spatialActiveCategory==='undefined'||spatialActiveCategory!=='companions')return result;
   const cat=document.getElementById('spatialCatalog');
   if(cat){
