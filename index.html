@@ -3,6 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script id="eg-pre-update-protection">
+(function(){
+ const VERSION='save-protection-4',MARK='groveRecoveryBuildV1',BACKUP='groveRecoveryBeforeUpdateV1';
+ try{
+  if(localStorage.getItem(MARK)===VERSION)return;
+  const data=Object.create(null);
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&/^(enchantedGrove|eg_|eg[A-Z])/.test(k)&&k!=='eg_fresh_start_reset_v1')data[k]=localStorage.getItem(k)}
+  if(Object.keys(data).length)localStorage.setItem(BACKUP,JSON.stringify({savedAt:new Date().toISOString(),data,previousVersion:localStorage.getItem(MARK)}));
+  localStorage.setItem(MARK,VERSION);
+ }catch(e){window.egPreUpdateBackupError=true;console.warn('Could not preserve pre-update Grove save',e)}
+})();
+</script>
 <meta name="theme-color" content="#213d2d">
 <meta name="description" content="A cozy household adventure in a magical woodland village.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -9726,6 +9738,8 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
   list.replaceChildren();
   const entries=(window.egDailyRecovery?.list()||[]).filter(valid).map(x=>({snapshot:x,label:'Daily backup'}));
   try{const x=safety();if(valid(x))entries.unshift({snapshot:x,label:'Before last restore'})}catch(e){}
+  try{const x=JSON.parse(localStorage.getItem('groveRecoveryBeforeUpdateV1')||'null');if(valid(x))entries.unshift({snapshot:x,label:'Before last game update'})}catch(e){}
+  if(window.egPreUpdateBackupError)feedback.textContent='Pre-update backup could not be saved. Export your current progress for safety.';
   if(!entries.length){list.textContent='No recovery backups yet. Keep playing to create one.';return}
   for(const {snapshot,label} of entries){
    const item=document.createElement('div');item.style.margin='12px 0';
