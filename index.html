@@ -659,6 +659,7 @@ button{font:inherit;cursor:pointer;border:0}
 #egHearthActivity .eg-ha-item.needs{background:#fff0d5;border-color:#d9aa60}
 #egHearthActivity .eg-ha-item.ready{background:#e6f5df;border-color:#85b77d}
 #egHearthActivity .eg-ha-item.active{background:#e5f0e9;border-color:#a2bea9}
+#egHearthActivity .eg-ha-item.locked,#egHearthActivity .eg-ha-item:disabled{background:#e1e2df;border-color:#b5b9b2;color:#777e78;opacity:.7;cursor:not-allowed;filter:grayscale(1)}
 #egHearthActivity .eg-ha-item:focus-visible{outline:3px solid #447a58;outline-offset:2px}
 @media(max-width:540px){#egHearthActivity{bottom:9px;left:8px;width:calc(100% - 16px)}#egHearthActivity .eg-ha-grid{gap:4px}}
 </style>
@@ -682,14 +683,18 @@ button{font:inherit;cursor:pointer;border:0}
    set(expedition,active?'active':'needs',active?'Expedition underway':'No one exploring');
    const roster=typeof window.egCrystalbrookTrainingRoster==='function'?window.egCrystalbrookTrainingRoster():[];
    const trainees=roster.filter(x=>x.training?.active);
-   set(training,trainees.length?'active':'needs',trainees.length?trainees[0].name+' training':'Pool empty');
-   const idle=(!occupied.length?1:0)+(!active?1:0)+(!trainees.length?1:0);
+   const brookUnlocked=typeof keeperLevel==='function'&&keeperLevel()>=8;
+   training.disabled=!brookUnlocked;
+   training.setAttribute('aria-disabled',String(!brookUnlocked));
+   training.title=brookUnlocked?'Open Crystalbrook training':'Unlock Crystalbrook at Keeper Level 8';
+   set(training,!brookUnlocked?'locked':trainees.length?'active':'needs',!brookUnlocked?'Unlocks at Level 8':trainees.length?trainees[0].name+' training':'Pool empty');
+   const idle=(!occupied.length?1:0)+(!active?1:0)+(brookUnlocked&&!trainees.length?1:0);
    board.querySelector('#egHaCount').textContent=idle?idle+' need attention':'All activities underway';
   }catch(err){board.querySelector('#egHaCount').textContent='Tap to explore'}
  }
  garden.addEventListener('click',()=>{if(typeof openHearthsteadGarden==='function'){openHearthsteadGarden();if(typeof openHearthsteadGardenBeds==='function')openHearthsteadGardenBeds()}});
  expedition.addEventListener('click',()=>{if(typeof openCreatureExpeditions==='function')openCreatureExpeditions()});
- training.addEventListener('click',()=>{if(typeof openCrystalbrookScene==='function')openCrystalbrookScene()});
+ training.addEventListener('click',()=>{if(training.disabled)return;if(typeof openCrystalbrookScene==='function')openCrystalbrookScene()});
  document.addEventListener('click',()=>setTimeout(update,0));
  document.addEventListener('visibilitychange',update);
  setInterval(update,2500);
