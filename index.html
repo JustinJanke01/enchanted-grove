@@ -1057,25 +1057,25 @@ function questCard(q,completed=false,period='daily'){
  const progress=questState.progress[q.id]??q.progress??0;const goal=q.goal||1;const pct=Math.min(100,Math.round(progress/goal*100));
  return `<article class="quest-card eg-journal-card ${completed?'completed-card':''}"><div class="eg-journal-main"><div class="quest-topline"><h3>${q.title}</h3>${completed?'<span class="eg-journal-done">✓ Done</span>':''}</div><p>${q.desc}</p>${q.goal?`<div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><div class="quest-meta">${progress} of ${goal} steps complete</div>`:''}<div class="eg-journal-bottom"><div class="reward-line"><span class="reward-icon">${q.rewardIcon}</span><span><b>${q.rewardName}</b> · ✨ ${q.xp} XP</span></div>${completed?'':q.goal?`<div class="quest-actions"><button class="progress-btn" onclick="addQuestProgress('${q.id}','${period}')">＋ Log progress</button>${progress>=goal?`<button class="complete-btn" onclick="completeLongQuest('${q.id}','${period}')">Claim reward</button>`:''}</div>`:period==='daily'?`<div class="quest-actions"><button class="complete-btn" onclick="completeDailyQuest('${q.id}')">✓ Complete</button></div>`:''}</div></div></article>`;
 }
-function renderQuests(){const el=document.getElementById('questList');let html='';if(activeTab==='daily'){
+function renderQuests(){const el=document.getElementById('questList');let html='';if(['bonus','weekly','monthly'].includes(activeTab))html+=`<div class="task-library-toolbar"><span>Make this list your own</span><button type="button" onclick="addHouseholdTask('${activeTab}')">＋ Add a task</button></div>`;if(activeTab==='daily'){
  html+=`<div class="quest-section-title"><span>Today’s quests</span><span style="display:flex;align-items:center;gap:8px"><button type="button" onclick="refreshDailyQuests()" title="Reset today’s daily quests" style="padding:5px 9px;border:1px solid #b6c6a1;border-radius:10px;background:#f8f3df;color:#496b45;font:700 11px Arial;cursor:pointer">↻ Refresh</button><span class="quest-count">${questState.completed.daily.length} / 10 complete</span></span></div>`;
  html+=questState.active.map(q=>questCard(q,false,'daily')).join('');html+='<div class="quest-section-title"><span>Completed today</span><span class="quest-count">'+questState.completed.daily.length+' / 10</span></div>';
  html+='<details class="eg-journal-completed"><summary>✓ View completed quests ('+questState.completed.daily.length+')</summary>'+ (questState.completed.daily.length?questState.completed.daily.slice().reverse().map(q=>questCard(q,true,'daily')).join(''):'<div class="empty-note">Your completed quests will gather here. Every little effort counts. 🌿</div>')+'</details>';
  }else if(activeTab==='bonus'){
- const done=new Set(questState.completed.bonus.map(q=>q.id));const available=bonusQuestPool.filter(q=>!done.has(q.id));
+ const done=new Set(questState.completed.bonus.map(q=>q.id));const available=bonusQuestPool.filter(q=>!done.has(q.id)).map(egHalveQuestAcorns);
  html+='<div class="quest-section-title"><span>Optional requests</span><span class="quest-count">No pressure</span></div><div class="empty-note">Little extra requests from your companions. These are entirely optional and do not replace your ten daily quests.</div>';
  html+=available.map(q=>`<article class="quest-card eg-journal-card"><div class="eg-journal-main"><h3>${q.title}</h3><p>${q.desc}</p><div class="eg-journal-bottom"><div class="reward-line"><span class="reward-icon">${q.rewardIcon}</span><span><b>${q.rewardName}</b> · ✨ ${q.xp} XP</span></div><div class="quest-actions"><button class="complete-btn" onclick="completeBonusQuest('${q.id}')">✓ Complete</button></div></div></div></article>`).join('');
  html+='<div class="quest-section-title"><span>Completed bonus requests</span><span class="quest-count">'+questState.completed.bonus.length+'</span></div>';
  html+=questState.completed.bonus.length?questState.completed.bonus.slice().reverse().map(q=>questCard(q,true,'bonus')).join(''):'<div class="empty-note">No bonus requests completed yet. They will be here when you do.</div>';
  }else if(activeTab==='weekly'){
- const available=weeklyQuests.filter(q=>!questState.completed.weekly.some(d=>d.id===q.id));
+ const available=weeklyQuests.filter(q=>!questState.completed.weekly.some(d=>d.id===q.id)).map(q=>{egNormalizeQuestCurrencyRewards(q,'weekly');return q});
  html+='<div class="quest-section-title"><span>This week’s quests</span><span class="quest-count">'+available.length+' available</span></div>';
  html+=available.map(q=>questCard(q,false,'weekly')).join('');
  html+='<div class="quest-section-title"><span>Completed this week</span><span class="quest-count">'+questState.completed.weekly.length+'</span></div>';
  html+='<details class="eg-journal-completed"><summary>✓ View completed quests ('+questState.completed.weekly.length+')</summary>'+(questState.completed.weekly.length?questState.completed.weekly.slice().reverse().map(q=>questCard(q,true,'weekly')).join(''):'<div class="empty-note">No weekly quests completed yet.</div>')+'</details>';
  }else{
- const list=monthlyQuests.filter(q=>!questState.completed.monthly.some(done=>done.id===q.id)).map(egMonthlyReward);
- html+='<div class="empty-note">Earn each cottage expansion once. After completing and refreshing a monthly project, future completions award Gemstones and XP instead.</div>';
+ const list=monthlyQuests.filter(q=>!questState.completed.monthly.some(done=>done.id===q.id)).map(egMonthlyReward).sort((a,b)=>Number(!!b.expansion)-Number(!!a.expansion));
+ html+='<div class="empty-note"><b>🏡 Grow your cottage first!</b> Complete monthly projects to unlock your home expansions. Once an expansion has been earned, repeating its project awards Gemstones and XP instead.</div>';
  html+=`<div class="quest-section-title"><span>Monthly cottage projects</span><span class="quest-count">${list.length} available</span></div>`;
  html+=list.map(q=>questCard(q,false,'monthly')).join('');
  html+='<div class="quest-section-title"><span>Completed monthly quests</span><span class="quest-count">'+questState.completed.monthly.length+'</span></div>';
@@ -1170,7 +1170,7 @@ function keeperLevel(){let level=1;while(keeper.xp>=keeperXpForLevel(level+1))le
 function levelTitle(level){if(level>=20)return 'Guardian of the Grove';if(level>=15)return 'Warden of the Wilds';if(level>=10)return 'Heartwood Champion';if(level>=6)return 'Hearthstead Steward';if(level>=3)return 'Grove Apprentice';return 'New Keeper'}
 function renderKeeper(){const level=keeperLevel(),base=keeperXpForLevel(level),needed=keeperXpNeeded(level),within=keeper.xp-base,progress=Math.max(0,Math.min(100,within/needed*100));const label=`Level ${level} · ${levelTitle(level)}`;document.getElementById('levelLabel').textContent=label;const topFill=document.getElementById('topXpFill');if(topFill)topFill.style.width=progress+'%';document.getElementById('acornCount').textContent='🌰 '+keeper.acorns;document.getElementById('bondTokenCount').textContent='🌸 '+keeper.bondTokens;const pl=document.getElementById('profileLevel');if(pl)pl.textContent=label;const xp=document.getElementById('xpLabel');if(xp)xp.textContent=within+' / '+needed+' XP';const fill=document.getElementById('xpFill');if(fill)fill.style.width=progress+'%';const next=document.getElementById('levelNextText');if(next)next.textContent=(needed-within)+' XP to your next level ('+needed+' XP required at this level).';const sat=document.getElementById('satchelSummary');if(sat)sat.textContent=`🌰 ${keeper.acorns} acorns · 🌸 ${keeper.bondTokens} bond tokens`;const ms=document.getElementById('milestoneSummary');if(ms)ms.textContent=`${keeper.xp} total experience earned · ${Math.max(0,level-1)} level milestones reached.`}
 function openProgress(){closePanels();document.getElementById('progressDrawer').classList.add('open');document.getElementById('backdrop').classList.add('open');renderKeeper()}
-function grantQuestRewards(q){const old=keeperLevel();keeper.xp+=Number(q.xp)||0;const reward=String(q.rewardName||'');const acorn=reward.match(/(\d+)\s*acorns?/i);if(acorn)keeper.acorns+=Number(acorn[1]);saveKeeper();renderKeeper();const now=keeperLevel();if(now>old){const newly=regions.filter(r=>r.unlockLevel>old&&r.unlockLevel<=now);if(newly.length)setTimeout(()=>showToast(`🗺️ New region unlocked: ${newly.map(r=>r.name).join(', ')}!`),900)}}
+function grantQuestRewards(q){egHalveQuestAcorns(q);const old=keeperLevel();keeper.xp+=Number(q.xp)||0;const reward=String(q.rewardName||'');const acorn=reward.match(/(\d+)\s*acorns?/i);if(acorn)keeper.acorns+=Number(acorn[1]);saveKeeper();renderKeeper();const now=keeperLevel();if(now>old){const newly=regions.filter(r=>r.unlockLevel>old&&r.unlockLevel<=now);if(newly.length)setTimeout(()=>showToast(`🗺️ New region unlocked: ${newly.map(r=>r.name).join(', ')}!`),900)}}
 
 
 // Hearthstead crafting, decoration placement, and collection (Step 8)
@@ -1780,6 +1780,14 @@ function restoreTaskLibrary(){try{const d=JSON.parse(localStorage.getItem(TASK_C
 restoreTaskLibrary();
 // Temporary reward policy: daily/weekly quests award Acorns + XP only.
 // Normalize persisted custom templates and existing active quests too.
+// Apply the new acorn economy once per quest instance, including saved custom quests.
+function egHalveQuestAcorns(q){
+ if(!q||q.egAcornsHalvedV1)return q;
+ const reward=String(q.rewardName||'');
+ const match=reward.match(/(\d+)\s*acorns?/i);
+ if(match){q.rewardName=reward.replace(match[0],Math.ceil(Number(match[1])/2)+' acorns');q.egAcornsHalvedV1=true;}
+ return q;
+}
 function egNormalizeQuestCurrencyRewards(q,period){
  if(!q)return;
  const old=String(q.rewardName||'');
@@ -1788,10 +1796,11 @@ function egNormalizeQuestCurrencyRewards(q,period){
  q.rewardName=acorns+' acorns';q.rewardIcon='🌰';
  if(period==='daily'){delete q.cosmetic;delete q.expansion;delete q.gemstoneReward;delete q.postExpansionGemstone;}
  if(period==='weekly')delete q.cosmetic;
+ egHalveQuestAcorns(q);
 }
 questPool.forEach(q=>egNormalizeQuestCurrencyRewards(q,'daily'));
 weeklyQuests.forEach(q=>egNormalizeQuestCurrencyRewards(q,'weekly'));
-bonusQuestPool.forEach(q=>{if(!/\d+\s*acorns?/i.test(String(q.rewardName||''))){q.rewardName='20 acorns';q.rewardIcon='🌰'}q.xp=Number(q.xp)||25});
+bonusQuestPool.forEach(q=>{if(!/\d+\s*acorns?/i.test(String(q.rewardName||''))){q.rewardName='20 acorns';q.rewardIcon='🌰'}q.xp=Number(q.xp)||25;egHalveQuestAcorns(q)});
 monthlyQuests.forEach(q=>egMonthlyReward(q));
 questState.active.forEach(q=>egNormalizeQuestCurrencyRewards(q,'daily'));
 questState.completed.daily.forEach(q=>egNormalizeQuestCurrencyRewards(q,'daily'));
@@ -1804,9 +1813,9 @@ function editHouseholdTask(period,id){const q=findTask(period,id);if(!q)return;c
  if(period==='daily'){questState.active.forEach(x=>{if(x.templateId===id||x.id===id||x.title===oldTitle) {x.title=q.title;x.desc=q.desc}});questState.completed.daily.forEach(x=>{if(x.templateId===id||x.id===id||x.title===oldTitle){x.title=q.title;x.desc=q.desc}});saveQuestState()}
  persistTaskLibrary();renderQuests();showToast('Task updated. Your changes are saved.')}
 function deleteHouseholdTask(period,id){if(period==='daily'){showToast('The daily board always stays at exactly ten recurring tasks. You can edit these, but not remove them.');return}const arr=taskListFor(period),i=arr.findIndex(q=>q.id===id);if(i<0)return;if(!confirm('Remove this task from your '+period+' list?'))return;arr.splice(i,1);if(period==='weekly')questState.weeklySelected=questState.weeklySelected.filter(x=>x!==id);delete questState.progress[id];persistTaskLibrary();saveQuestState();renderQuests();showToast('Task removed.')}
-function addHouseholdTask(period){if(period==='daily'){showToast('The daily board stays at exactly ten predictable tasks. Edit an existing daily task instead.');return}const name=prompt('New task name:');if(!name||!name.trim())return;const desc=prompt('What does this task involve?')||'';const weekly=period==='weekly',monthly=period==='monthly';const q={id:'custom-'+period+'-'+Date.now(),icon:monthly?'🏡':'🌿',title:name.trim(),desc:desc.trim(),friend:'Pip',portrait:'🦔',rewardIcon:monthly?'💎':'🌰',rewardName:monthly?'3 Gemstones':weekly?'150 acorns':'20 acorns',xp:monthly?350:weekly?100:25,goal:1};if(monthly)q.gemstoneReward=3;taskListFor(period).push(q);persistTaskLibrary();renderQuests();showToast('Your new project has been added.')}
+function addHouseholdTask(period){if(period==='daily'){showToast('The daily board stays at exactly ten predictable tasks. Edit an existing daily task instead.');return}const name=prompt('New task name:');if(!name||!name.trim())return;const desc=prompt('What does this task involve?')||'';const weekly=period==='weekly',monthly=period==='monthly';const q={id:'custom-'+period+'-'+Date.now(),icon:monthly?'🏡':'🌿',title:name.trim(),desc:desc.trim(),friend:'Pip',portrait:'🦔',rewardIcon:monthly?'💎':'🌰',rewardName:monthly?'3 Gemstones':weekly?'150 acorns':'20 acorns',xp:monthly?350:weekly?100:25,goal:1};if(monthly)q.gemstoneReward=3;egHalveQuestAcorns(q);taskListFor(period).push(q);persistTaskLibrary();renderQuests();showToast('Your new project has been added.')}
 function decorateQuestEditorControls(){const root=document.getElementById('questList');if(!root)return;const period=activeTab;const arr=taskListFor(period);root.querySelectorAll('.quest-card').forEach(card=>{if(card.querySelector('.task-edit-btn'))return;const h=card.querySelector('h3');if(!h)return;const q=arr.find(x=>x.title===h.textContent);if(!q)return;const actions=document.createElement('div');actions.className='task-management-actions';actions.innerHTML=taskEditButton(period,q.id)+(period==='daily'?'':`<button type="button" class="task-edit-btn task-remove-btn" onclick="deleteHouseholdTask('${period}','${q.id}')">Remove</button>`);card.appendChild(actions)});
- if(['bonus','weekly','monthly'].includes(period)){const bar=document.createElement('div');bar.className='task-library-toolbar';bar.innerHTML=`<span>Make this list your own</span><button type="button" onclick="addHouseholdTask('${period}')">＋ Add a task</button>`;root.prepend(bar)}
+ // The toolbar is rendered by renderQuests so it persists through all render wrappers.
 }
 const _renderQuestsEditable=renderQuests;
 renderQuests=function(){_renderQuestsEditable();decorateQuestEditorControls()};
