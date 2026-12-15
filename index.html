@@ -8845,7 +8845,7 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
 <script src="scripts/step308-cottage-companion-placement.js"></script>
 
 
-<script src="scripts/step310-pip-personality-idle.js"></script>
+<script src="scripts/step310-pip-personality-idle.js?v=roaming-4"></script>
 <style id="eg-tansy-creature-visibility">#tansyFriendCard:not([data-recruited="true"]){display:none!important}</style>
 <script id="eg-tansy-creature-final-gate">(function(){function sync(){const card=document.getElementById("tansyFriendCard");if(!card)return;const recruited=typeof egWorld!=="undefined"&&!!egWorld.creatures?.tansy?.welcomed;card.dataset.recruited=String(recruited);card.hidden=!recruited;}window.egSyncTansyCircleVisibility=sync;const prior=window.openCreatures;if(typeof prior==="function")window.openCreatures=function(){const out=prior.apply(this,arguments);sync();return out};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",sync);else sync();})();</script>
 <script id="eg-fresh-start-reset">
