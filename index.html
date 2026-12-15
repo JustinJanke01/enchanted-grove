@@ -9379,3 +9379,34 @@ function closeMoonlitCarnival(){
  if(actions)for(const delta of [-15,15]){const b=document.createElement('button');b.type='button';b.className='eg-mobile-only';b.textContent=delta<0?'↶ 15°':'↷ 15°';b.onclick=()=>{const item=spatialState.items.find(o=>o.uid===spatialState.selected);if(!item)return;item.rotation=((Number(item.rotation)||0)+delta+360)%360;renderSpatial();saveSpatialSilently();};actions.insertBefore(b,actions.lastElementChild);}
 })();
 </script>
+
+<style id="eg-consistent-decor-canvas">
+body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
+#spatialDecor:not(.viewing) .spatial-stage{aspect-ratio:16/9!important;height:auto!important;flex:none!important;max-height:none!important;align-self:center!important}
+#spatialDecor .spatial-room-art{object-fit:fill!important}
+@media(max-width:760px),(max-height:550px) and (pointer:coarse){
+ #spatialDecor:not(.viewing) .spatial-workspace{justify-content:center!important}
+ #spatialDecor:not(.viewing) .spatial-stage{width:var(--eg-decor-canvas-width,100%)!important;flex:none!important;aspect-ratio:16/9!important;height:auto!important}
+}
+</style>
+<script id="eg-decor-canvas-fit">
+(function(){
+ const root=document.getElementById('spatialDecor'),work=root?.querySelector('.spatial-workspace'),tools=root?.querySelector('.spatial-tools');
+ if(!work||!tools)return;
+ function fit(){
+  if(!root.classList.contains('open'))return;
+  const mobile=matchMedia('(max-width:760px),(max-height:550px) and (pointer:coarse)').matches;
+  const style=getComputedStyle(work),horizontal=style.flexDirection==='row';
+  const gap=parseFloat(style.gap)||0;
+  const w=work.clientWidth-(parseFloat(style.paddingLeft)||0)-(parseFloat(style.paddingRight)||0);
+  const h=work.clientHeight-(parseFloat(style.paddingTop)||0)-(parseFloat(style.paddingBottom)||0);
+  const availableW=horizontal?w-tools.offsetWidth-gap:w;
+  const availableH=horizontal?h:h-tools.offsetHeight-gap;
+  const width=Math.floor(Math.min(1200,availableW,Math.max(0,availableH)*16/9));
+  if(mobile&&width>0)root.style.setProperty('--eg-decor-canvas-width',width+'px');
+ }
+ const observer=new ResizeObserver(fit);observer.observe(work);observer.observe(tools);
+ new MutationObserver(fit).observe(root,{attributes:true,attributeFilter:['class']});
+ window.addEventListener('resize',fit);
+})();
+</script>
