@@ -23,7 +23,7 @@
   if(typeof closePanels==='function')closePanels();
   drawer()?.classList.add('open');
   const backdrop=document.getElementById('backdrop');
-  if(backdrop){backdrop.classList.add('open');backdrop.style.background='transparent';}
+  if(backdrop){backdrop.classList.add('open');backdrop.style.background='';}
   window.renderHearthsteadMarketplace();
  };
  // Existing purchase logic remains the single source of truth. Refresh the
