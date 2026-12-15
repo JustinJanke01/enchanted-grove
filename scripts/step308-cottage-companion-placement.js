@@ -24,7 +24,7 @@
   if(placed(id)){showToast('This companion is already in your cottage. Move or remove them to place them again.');return;}
   if(typeof spatialState==='undefined')return;
   const uid='companion-'+id+'-'+Date.now();
-  spatialState.items.push({uid,id:prefix+id,x:50,y:66,scale:1.25,flip:false,rotation:0});
+  spatialState.items.push({uid,id:prefix+id,x:50,y:66,scale:0.75,flip:false,rotation:0});
   spatialState.selected=uid;
   if(typeof saveSpatialSilently==='function')saveSpatialSilently();
   if(typeof renderSpatial==='function')renderSpatial();
