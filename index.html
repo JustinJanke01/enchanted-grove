@@ -1621,7 +1621,9 @@ function plantCloverFlower(bedId){const select=document.getElementById('garden-c
 renderPipBond();renderPipHabitat();renderCloverFriend();
 renderQuests();
 renderRestoration();
-fitWorld();window.addEventListener('resize',()=>{const old=scale;fitWorld();if(old>0.7)scale=old;applyTransform()});
+fitWorld();window.addEventListener('resize',()=>{fitWorld()});
+// Recenter Hearthstead after layout finishes on refresh.
+window.addEventListener('load',()=>requestAnimationFrame(()=>requestAnimationFrame(fitWorld)),{once:true});
 
 // Step 10: save portability, accessible status, and decorations visible in the village.
 const GROVE_SAVE_KEYS=['enchantedGroveQuestStateV5','enchantedGroveRestorationV1','enchantedGrovePipBondV1','enchantedGroveKeeperV1','enchantedGroveItemsV1','enchantedGrovePipHomeV1','enchantedGroveCloverV1','enchantedGroveBrookV1','enchantedGroveBrookNookV1','enchantedGroveBrookGardenV1','enchantedGroveFernV1','enchantedGroveFernHomeV1','enchantedGroveSharedMomentsV1','enchantedGroveCompanionExpeditionV1','enchantedGroveKeepsakeGalleryV1','enchantedGroveCloverGardenV1','egCuriosityCollectionV1','egRegionalShopCrestsV1','eg_editable_task_library_v1','eg_kingdom_encounters_v1','eg_world_progress_v1','eg_spatial_room_v1','eg_spatial_room_v2_hearth','eg_spatial_room_v2_kitchen','egCraftMaterialsV1','eg_hearthstead_berry_beds_v2','egCloverArchiveExpeditionV1','enchantedGroveKnownRecipesV1','eg_regional_gathering_focus_v1','enchantedGroveBerryGardenV1','eg_pip_visit_chance','eg_keeper_gate_revealed','eg_first_ruins_progress','eg_first_ward_awakened','eg_step61_hearth_furniture','eg_step62_hearth_starter_choices'];
