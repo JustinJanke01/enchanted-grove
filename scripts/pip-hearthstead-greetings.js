@@ -113,21 +113,22 @@
  }
  function gift(){
   if(typeof egWorld==='undefined'||typeof keeper==='undefined')return false;
-  const keys=['Acorns','Moonwood','MoonpetalSilk','Riverglass','Frostcrystal','Sunpetal','Sticks','Gemstones'];
+  const keys=['Acorns','Moonwood','MoonpetalSilk','Riverglass','Frostcrystal','Sunpetal','Sticks','Gemstones','Brambleberry','Swiftberry','Moonberry','Heartberry','Starberry'];
   const key=keys[Math.floor(Math.random()*keys.length)];
-  const label=({MoonpetalSilk:'Moonpetal Silk',Acorns:'Acorn',Sticks:'Stick',Gemstones:'Gemstone'})[key]||key;
+  const amount=key==='Acorns'?25:1;
+  const label=({MoonpetalSilk:'Moonpetal Silk',Acorns:'Acorns',Sticks:'Stick',Gemstones:'Gemstone'})[key]||key;
   const lines=["Look what I found on my little walk! I thought you might like it.","I tucked a little treasure away just for you.","A tiny surprise for my favorite Keeper!"];
-  say(lines[Math.floor(Math.random()*lines.length)]+' 🎁 1 '+label);
+  say(lines[Math.floor(Math.random()*lines.length)]+' 🎁 '+amount+' '+label);
   const btn=panel.querySelector('.eg-pip-action');
   btn.textContent='🎁 Claim Gift';
   let claimed=false;
   btn.onclick=()=>{
    if(claimed)return;
    claimed=true;btn.disabled=true;
-   if(key==='Acorns'){keeper.acorns=(Number(keeper.acorns)||0)+1;saveKeeper();renderKeeper();}
-   else{egWorld.resources=egWorld.resources||{};egWorld.resources[key]=(Number(egWorld.resources[key])||0)+1;egSave();}
+   if(key==='Acorns'){keeper.acorns=(Number(keeper.acorns)||0)+amount;saveKeeper();renderKeeper();}
+   else{egWorld.resources=egWorld.resources||{};egWorld.resources[key]=(Number(egWorld.resources[key])||0)+amount;egSave();}
    close();btn.disabled=false;
-   if(typeof showToast==='function')showToast('Pip gifted you 1 '+label+'! 🎁');
+   if(typeof showToast==='function')showToast('Pip gifted you '+amount+' '+label+'! 🎁');
   };
   return true;
  }
