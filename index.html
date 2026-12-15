@@ -926,7 +926,7 @@ function renderCreatureJournal(){
 }
 
 
-function openCreatures(){closePanels();document.getElementById('creatureDrawer').classList.add('open');document.getElementById('backdrop').classList.add('open');renderPipBond();renderPipHabitat();renderCloverFriend();renderBrookFriend();renderFernFriend();renderCreatureJournal()}
+function openCreatures(){closePanels();document.getElementById('creatureDrawer').classList.add('open');document.getElementById('backdrop').classList.add('open');const tansyCard=document.getElementById('tansyFriendCard');if(tansyCard)tansyCard.hidden=!(egWorld?.creatures?.tansy?.welcomed);renderPipBond();renderPipHabitat();renderCloverFriend();renderBrookFriend();renderFernFriend();renderCreatureJournal()}
 function closeCreatureExpeditions(){
   const panel=document.getElementById('expeditionDockDrawer');
   if(panel){
@@ -6382,20 +6382,7 @@ function egOpenLibraryArea(key){
 })();
 </script>
 
-<script id="step176-temporary-test-supplies">
-(function(){
- if(typeof egWorld==='undefined'||typeof keeper==='undefined')return;
- const w=egWorld;
- if(w.__step176TestSuppliesGranted)return;
- const resourceKeys=['Moonwood','MoonpetalSilk','Riverglass','Frostcrystal','Sunpetal','Sunstone','Heartstone','Emberglass','Memoryglass','Starlight Shards','Sticks','Brambleberry','Swiftberry','Moonberry','Heartberry','Starberry'];
- w.resources=w.resources||{};
- resourceKeys.forEach(k=>w.resources[k]=99999);
- Object.keys(w.resources).forEach(k=>w.resources[k]=99999);
- keeper.acorns=99999;
- w.__step176TestSuppliesGranted=true;
- try{egSave();saveKeeper();if(typeof renderKeeper==='function')renderKeeper();if(typeof egRender==='function')egRender()}catch(e){}
-})();
-</script>
+
 
 <script id="step207-crafted-decoration-art-and-cottage-inventory">
 /* Step 207 — use decoration artwork consistently and populate Cottage > Crafted
@@ -8761,6 +8748,7 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
 
 
 <script src="scripts/step310-pip-personality-idle.js"></script>
+<style id="eg-tansy-creature-visibility">#tansyFriendCard[hidden]{display:none!important}</style>
 <script id="eg-fresh-start-reset">
 /* Explicit, local-browser fresh start. Keeps custom task library and settings intact. */
 (function(){
