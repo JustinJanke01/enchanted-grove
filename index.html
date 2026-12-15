@@ -1488,6 +1488,51 @@ function chooseWorldRegion(id){selectedWorldRegion=id;renderWorldMap()}
 function travelToWorldRegion(id){const r=regions.find(x=>x.id===id);if(!r)return;if(!isRegionUnlocked(r)){chooseWorldRegion(id);showToast(r.name+' opens at Keeper Level '+r.unlockLevel+'.');return}const destinations={hearthstead:openHomeInterior,woods:openWhisperingWoodsScene,meadow:openMeadowScene,brook:openCrystalbrookScene,peaks:window.openFrostfallScene,gardens:window.openSuncrestScene,kingdom:openFirstRuins};const go=destinations[id];if(go){go();return}chooseWorldRegion(id)}
 function regionRestorationValue(r){const raw=Number(restoration[r.id]||0);return Math.max(0,Math.min(100,Math.round(raw)))}
 function renderWorldMap(){const pins=document.getElementById('kingdomPins');if(!pins)return;pins.innerHTML=regions.map(r=>{const ok=isRegionUnlocked(r),pos=mapPinPositions[r.id];return `<button aria-label="${r.name}: ${ok?'open for exploration':'locked until Keeper Level '+r.unlockLevel}" class="kingdom-pin ${ok?'':'locked'} ${selectedWorldRegion===r.id?'selected':''}" style="left:${pos[0]}%;top:${pos[1]}%" onclick="travelToWorldRegion('${r.id}')"><span class="pin-title">${ok?'✦':'🔒'} ${r.name}</span><span class="pin-state">${ok?'Explore region':'Opens at Lv. '+r.unlockLevel}</span></button>`}).join('')};
+// Clover's original story handlers were lost; restore her persisted introduction.
+const EG_CLOVER_STORY_KEY='enchantedGroveCloverV1';
+let cloverFriend={welcomed:false,storySeen:false,storyStep:0,affection:0,gifts:0,habitat:'hearth:window-garden'};
+try{const saved=JSON.parse(localStorage.getItem(EG_CLOVER_STORY_KEY)||'null');if(saved&&typeof saved==='object')Object.assign(cloverFriend,saved)}catch(error){console.warn('Clover save unavailable',error)}
+function saveClover(){try{localStorage.setItem(EG_CLOVER_STORY_KEY,JSON.stringify(cloverFriend))}catch(error){console.warn('Could not save Clover',error)}}
+function cloverAvailable(){return keeperLevel()>=5}
+const cloverStoryScenes=[
+ 'A trail of pale pink petals dances across the Moonpetal Meadow path. From behind a cluster of wildflowers, a little bunny peeks out.',
+ '“Oh! A visitor!” she says, smoothing her flower-filled satchel. “I’m Clover. I look after the meadow and all its little growing things.”',
+ '“The flowers have been waiting for a friend to share their stories with. Would you like to explore the meadow together?”',
+ 'Clover offers you a tiny moonpetal blossom. “Then it’s settled! I would love to join you and the friends of Hearthstead.”'
+];
+let cloverSceneIndex=0;
+function beginCloverStory(){
+ if(!cloverAvailable()||cloverFriend.welcomed)return;
+ cloverSceneIndex=Math.min(cloverStoryScenes.length-1,Math.max(0,Number(cloverFriend.storyStep)||0));
+ cloverFriend.storySeen=true;saveClover();showCloverScene();
+}
+function showCloverScene(){
+ const modal=document.getElementById('cloverStoryModal');if(!modal)return;
+ document.getElementById('cloverStoryText').textContent=cloverStoryScenes[cloverSceneIndex];
+ document.getElementById('cloverStoryProgress').textContent='A little discovery · '+(cloverSceneIndex+1)+' of '+cloverStoryScenes.length;
+ document.getElementById('cloverStoryNext').textContent=cloverSceneIndex===cloverStoryScenes.length-1?'Welcome Clover':'Continue';
+ if(modal.parentElement!==document.body)document.body.appendChild(modal);
+ modal.classList.add('open');
+}
+function closeCloverStory(){document.getElementById('cloverStoryModal')?.classList.remove('open')}
+function advanceCloverStory(){
+ if(cloverSceneIndex<cloverStoryScenes.length-1){cloverSceneIndex++;cloverFriend.storyStep=cloverSceneIndex;saveClover();showCloverScene();return}
+ cloverFriend.welcomed=true;cloverFriend.storyStep=cloverStoryScenes.length;cloverFriend.affection=Math.max(10,Number(cloverFriend.affection)||0);
+ saveClover();closeCloverStory();
+ if(window.egWorld?.creatures){window.egWorld.creatures.clover={...(window.egWorld.creatures.clover||{}),welcomed:true};if(typeof window.egSave==='function')window.egSave()}
+ if(typeof renderCloverFriend==='function')renderCloverFriend();
+ if(typeof renderCreatureJournal==='function')renderCreatureJournal();
+ showToast('Clover has joined your Creature Circle! 🌷');
+}
+function renderCloverFriend(){
+ const status=document.getElementById('cloverStatusText'),panel=document.getElementById('cloverBondPanel'),button=document.getElementById('cloverStoryButton');
+ if(status)status.textContent=cloverFriend.welcomed?'Clover has joined your friends at Hearthstead.':'A trail of petals leads into Moonpetal Meadow.';
+ if(panel)panel.style.display=cloverFriend.welcomed?'':'none';
+ if(button)button.style.display=cloverFriend.welcomed?'none':'';
+ const label=document.getElementById('cloverAffectionLabel'),fill=document.getElementById('cloverAffectionFill');
+ if(label)label.textContent=(Number(cloverFriend.affection)||0)+' / 100';
+ if(fill)fill.style.width=Math.min(100,Number(cloverFriend.affection)||0)+'%';
+}
 function renderCloverHabitat(){const marker=document.getElementById('cloverHabitatMarker');const select=document.getElementById('cloverHabitatSelect');const key=cloverFriend.habitat||'hearth:window-garden';const spot=cloverHabitatSpots[key]||cloverHabitatSpots['hearth:window-garden'];if(select)select.value=key;if(marker){marker.style.setProperty('--pip-x',spot.x+'%');marker.style.setProperty('--pip-y',spot.y+'%');marker.style.display=cloverFriend.welcomed&&activeHomeRoom===spot.room?'flex':'none';marker.title='Clover’s favorite place: '+spot.label}}
 function setCloverHabitat(key){if(!cloverHabitatSpots[key])return;cloverFriend.habitat=key;saveClover();renderCloverHabitat();showToast('Clover’s favorite sunny spot has been updated. 🌷')}
 function visitCloverAtHome(){if(!cloverFriend.welcomed)return;const spot=cloverHabitatSpots[cloverFriend.habitat]||cloverHabitatSpots['hearth:window-garden'];const thoughts=['Clover is arranging three tiny blossoms by color.','Clover is watching a butterfly visit the window box.','Clover hums a meadow tune while sorting her flower satchel.','Clover has left a fresh blossom beside your favorite keepsake.'];const day=Math.floor(Date.now()/86400000);document.getElementById('roomCaption').textContent=thoughts[day%thoughts.length]+' '+spot.note;showToast('Clover is happy in her little corner. 🌸')}
