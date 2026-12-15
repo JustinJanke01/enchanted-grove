@@ -7782,22 +7782,7 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
 #egFrostGather button:disabled{opacity:.48;cursor:not-allowed}
 #egFrostGather .eg-frost-note{font-size:11px;color:#6c7d7d}
 </style>
-<script id="step163-frostfall-gathering">
-/* Step 163 — a local-day Frostfall gathering activity that feeds the existing shared Frostcrystal balance. */
-(function(){
- const scene=document.getElementById('frostfallScene');
- if(!scene||document.getElementById('egFrostGather'))return;
- const copy=scene.querySelector('.frostfall-copy');if(!copy)return;
- const panel=document.createElement('section');panel.id='egFrostGather';
- panel.innerHTML='<h3>❄️ Search the Shimmering Icefall</h3><p>Join Tansy along the frozen stream and look for loose Frostcrystals in the sheltered ice pockets. Each day brings a fresh little opportunity to gather.</p><div class="eg-frost-ledger"><span>Frostcrystal in your satchel</span><strong id="egFrostBalance">0</strong></div><button type="button" id="egFrostGatherBtn">Explore the icefall</button><p class="eg-frost-note" id="egFrostGatherStatus">One gathering trip per local day · Find 2–4 Frostcrystals.</p>';
- const actions=copy.querySelector('.frostfall-actions');if(actions)copy.insertBefore(panel,actions);else copy.appendChild(panel);
- function localDay(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
- function state(){if(!egWorld.frostfallGathering)egWorld.frostfallGathering={lastDay:null,totalTrips:0,totalFound:0};return egWorld.frostfallGathering}
- function render(){const st=state(),today=st.lastDay===localDay(),balance=Number(egWorld.resources.Frostcrystal)||0;document.getElementById('egFrostBalance').textContent=balance;const btn=document.getElementById('egFrostGatherBtn'),status=document.getElementById('egFrostGatherStatus');btn.disabled=today;btn.textContent=today?'Icefall explored for today ✓':'Explore the icefall';status.textContent=today?'You found '+(st.todayFound||0)+' Frostcrystals on today’s trip. Come back tomorrow for another search.':'One gathering trip per local day · Find 2–4 Frostcrystals. Total gathered here: '+(st.totalFound||0)+'.'}
- document.getElementById('egFrostGatherBtn').addEventListener('click',function(){if(!egRegionUnlocked('peaks')){showToast('The pass to Frostfall Peaks is not open yet.');return}const st=state();if(st.lastDay===localDay()){render();return}const found=2+Math.floor(Math.random()*3);egWorld.resources.Frostcrystal=(Number(egWorld.resources.Frostcrystal)||0)+found;st.lastDay=localDay();st.todayFound=found;st.totalTrips=(st.totalTrips||0)+1;st.totalFound=(st.totalFound||0)+found;const tansy=egWorld.creatures.tansy;if(tansy&&tansy.welcomed){tansy.bond=(tansy.bond||0)+2;tansy.experience=(tansy.experience||0)+2}egSave();egRender();render();showToast('Icefall search complete! +'+found+' Frostcrystals. ❄️')});
- const oldOpen=window.openFrostfallScene;window.openFrostfallScene=function(){oldOpen.apply(this,arguments);render()};render();
-})();
-</script>
+
 <style id="step166-tansy-story-quest-style">
 #tansyWinterStory{margin:12px auto 0;max-width:920px;padding:13px 14px;border:1px solid #b8c8ad;border-radius:14px;background:linear-gradient(135deg,#eef3ed,#e6edf1);color:#405744;text-align:left}
 #tansyWinterStory h3{font:700 16px Georgia;margin:0 0 6px;color:#405744}
