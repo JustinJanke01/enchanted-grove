@@ -2894,9 +2894,11 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
    const w=viewport.clientWidth,h=viewport.clientHeight;
    // Start closer than the full-kingdom fit while keeping the map centered.
    // The user can still pan to the edges and zoom out for the full overview.
-   const fitScale=Math.min(w/1536,h/1024);
+   const width=inner.offsetWidth||1536,height=inner.offsetHeight||1024;
+   if(w<10||h<10)return;
+   const fitScale=Math.min(w/width,h/height);
    scale=clamp(fitScale*1.75,.12,2.5);
-   tx=(w-1536*scale)/2;ty=(h-1024*scale)/2;apply();
+   tx=(w-width*scale)/2;ty=(h-height*scale)/2;apply();
  }
  function zoomAt(next,cx=viewport.clientWidth/2,cy=viewport.clientHeight/2){
    next=clamp(next,.12,2.5);
@@ -2948,7 +2950,7 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
      const changed=w!==lastWidth||h!==lastHeight;
      lastWidth=w;lastHeight=h;
      fitWorld();
-     if(changed&&centerRetries++<30)centerFrame=requestAnimationFrame(centerWhenReady);
+     if(centerRetries++<12)centerFrame=requestAnimationFrame(centerWhenReady);
    });
  }
  // Each entry starts from a centered map, even after navigation or a layout change.
@@ -4431,8 +4433,11 @@ function egOpenLibraryArea(key){
       showToast('The Woodland Weavery will open when Whispering Woods is available.');
       return;
     }
-    if(typeof selectArtisanShop==='function')selectArtisanShop('woods');
+    // Open the shared drawer first, then select the regional storefront.
+    // Opening the drawer may reset its default market to Hearthstead.
     if(typeof openWorkshop==='function')openWorkshop('market');
+    if(typeof selectArtisanShop==='function')selectArtisanShop('woods');
+    else if(typeof renderWorkshop==='function')renderWorkshop('market');
   };
   const oldRenderWorkshop=window.renderWorkshop;
   if(typeof oldRenderWorkshop==='function'){
