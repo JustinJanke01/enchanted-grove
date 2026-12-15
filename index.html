@@ -562,6 +562,24 @@ button{font:inherit;cursor:pointer;border:0}
 #creatureDrawer .fern-friend-card:has(#fernBondPanel[style*="display:none"]),
 #creatureDrawer .marigold-friend-card:has(#marigoldBondPanel[style*="display:none"]){display:none!important}
 </style>
+<style id="eg-quest-journal-refresh">
+#questDrawer .quest-tabs{background:#e8e8d9;border:1px solid #d8d5b9}
+#questDrawer .quest-section-title{margin:18px 0 10px;font-size:12px;color:#3c6249}
+#questDrawer .eg-journal-card{display:block;margin:0 0 9px;padding:13px 14px;border:1px solid #d9d6ba;border-left:4px solid #87a47b;border-radius:13px;background:linear-gradient(120deg,#fffdf3,#f5f5e8);box-shadow:0 2px 7px #293c2610}
+#questDrawer .eg-journal-card h3{font:700 16px/1.3 Georgia,serif;color:#344f3a;margin:0}
+#questDrawer .eg-journal-card p{margin:5px 0 8px;font:12px/1.45 Arial;color:#6b6958}
+#questDrawer .eg-journal-card .quest-topline{display:flex;justify-content:space-between;gap:8px;align-items:center}
+#questDrawer .eg-journal-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#questDrawer .eg-journal-card .reward-line{margin:3px 0;font-size:11px}
+#questDrawer .eg-journal-card .quest-actions{margin:0;display:flex;gap:5px}
+#questDrawer .eg-journal-card .quest-actions button{margin:0;padding:8px 10px;font-size:11px}
+#questDrawer .eg-journal-card.completed-card{opacity:.76;border-left-color:#b4c3a9}
+#questDrawer .eg-journal-done{font:700 11px Arial;color:#477a4d;white-space:nowrap}
+#questDrawer .eg-journal-completed{margin:6px 0 14px}
+#questDrawer .eg-journal-completed>summary{cursor:pointer;background:#e8ebda;border:1px solid #cbd5bf;border-radius:11px;padding:11px 13px;font:700 12px Arial;color:#486448;margin-bottom:9px}
+#questDrawer .eg-journal-completed:not([open]){margin-bottom:18px}
+@media(max-width:440px){#questDrawer .eg-journal-card{padding:11px}#questDrawer .eg-journal-bottom{align-items:flex-start}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -1026,16 +1044,16 @@ const bonusQuestPool=[
 function selectQuestTab(tab){activeTab=tab;document.querySelectorAll('.quest-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));renderQuests()}
 function questCard(q,completed=false,period='daily'){
  const progress=questState.progress[q.id]??q.progress??0;const goal=q.goal||1;const pct=Math.min(100,Math.round(progress/goal*100));
- return `<article class="quest-card ${completed?'completed-card':''}"><div class="quest-art">${q.icon}</div><div><div class="quest-topline"><span class="friend-portrait">${q.portrait}</span><div><h3>${q.title}</h3><div class="quest-meta">Requested by ${q.friend}</div></div></div><p>${q.desc}</p>${q.goal?`<div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><div class="quest-meta">${progress} of ${goal} steps complete</div>`:''}<div class="reward-line"><span class="reward-icon">${q.rewardIcon}</span><span>Reward: <b>${q.rewardName}</b> · ✨ ${q.xp} XP</span></div>${completed?'<div class="completed-stamp">✓ QUEST COMPLETE</div>':q.goal?`<div class="quest-actions"><button class="progress-btn" onclick="addQuestProgress('${q.id}','${period}')">＋ Log progress</button>${progress>=goal?`<button class="complete-btn" onclick="completeLongQuest('${q.id}','${period}')">Claim reward</button>`:''}</div>`:period==='daily'?`<div class="quest-actions"><button class="complete-btn" onclick="completeDailyQuest('${q.id}')">✓ Complete quest</button></div>`:''}</div></article>`;
+ return `<article class="quest-card eg-journal-card ${completed?'completed-card':''}"><div class="eg-journal-main"><div class="quest-topline"><h3>${q.title}</h3>${completed?'<span class="eg-journal-done">✓ Done</span>':''}</div><p>${q.desc}</p>${q.goal?`<div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><div class="quest-meta">${progress} of ${goal} steps complete</div>`:''}<div class="eg-journal-bottom"><div class="reward-line"><span class="reward-icon">${q.rewardIcon}</span><span><b>${q.rewardName}</b> · ✨ ${q.xp} XP</span></div>${completed?'':q.goal?`<div class="quest-actions"><button class="progress-btn" onclick="addQuestProgress('${q.id}','${period}')">＋ Log progress</button>${progress>=goal?`<button class="complete-btn" onclick="completeLongQuest('${q.id}','${period}')">Claim reward</button>`:''}</div>`:period==='daily'?`<div class="quest-actions"><button class="complete-btn" onclick="completeDailyQuest('${q.id}')">✓ Complete</button></div>`:''}</div></div></article>`;
 }
 function renderQuests(){const el=document.getElementById('questList');let html='';if(activeTab==='daily'){
  html+=`<div class="quest-section-title"><span>Today’s quests</span><span style="display:flex;align-items:center;gap:8px"><button type="button" onclick="refreshDailyQuests()" title="Reset today’s daily quests" style="padding:5px 9px;border:1px solid #b6c6a1;border-radius:10px;background:#f8f3df;color:#496b45;font:700 11px Arial;cursor:pointer">↻ Refresh</button><span class="quest-count">${questState.completed.daily.length} / 10 complete</span></span></div>`;
  html+=questState.active.map(q=>questCard(q,false,'daily')).join('');html+='<div class="quest-section-title"><span>Completed today</span><span class="quest-count">'+questState.completed.daily.length+' / 10</span></div>';
- html+=questState.completed.daily.length?questState.completed.daily.slice().reverse().map(q=>questCard(q,true,'daily')).join(''):'<div class="empty-note">Your completed quests will gather here. Every little effort counts. 🌿</div>';
+ html+='<details class="eg-journal-completed"><summary>✓ View completed quests ('+questState.completed.daily.length+')</summary>'+ (questState.completed.daily.length?questState.completed.daily.slice().reverse().map(q=>questCard(q,true,'daily')).join(''):'<div class="empty-note">Your completed quests will gather here. Every little effort counts. 🌿</div>')+'</details>';
  }else if(activeTab==='bonus'){
  const done=new Set(questState.completed.bonus.map(q=>q.id));const available=bonusQuestPool.filter(q=>!done.has(q.id));
  html+='<div class="quest-section-title"><span>Optional requests</span><span class="quest-count">No pressure</span></div><div class="empty-note">Little extra requests from your companions. These are entirely optional and do not replace your ten daily quests.</div>';
- html+=available.map(q=>`<article class="quest-card"><div class="quest-art">${q.icon}</div><div><div class="quest-topline"><span class="friend-portrait">${q.portrait}</span><div><h3>${q.title}</h3><div class="quest-meta">Requested by ${q.friend}</div></div></div><p>${q.desc}</p><div class="reward-line"><span class="reward-icon">${q.rewardIcon}</span><span>Reward: <b>${q.rewardName}</b> · ✨ ${q.xp} XP</span></div><div class="quest-actions"><button class="complete-btn" onclick="completeBonusQuest('${q.id}')">✓ Complete bonus quest</button></div></div></article>`).join('');
+ html+=available.map(q=>`<article class="quest-card eg-journal-card"><div class="eg-journal-main"><h3>${q.title}</h3><p>${q.desc}</p><div class="eg-journal-bottom"><div class="reward-line"><span class="reward-icon">${q.rewardIcon}</span><span><b>${q.rewardName}</b> · ✨ ${q.xp} XP</span></div><div class="quest-actions"><button class="complete-btn" onclick="completeBonusQuest('${q.id}')">✓ Complete</button></div></div></div></article>`).join('');
  html+='<div class="quest-section-title"><span>Completed bonus requests</span><span class="quest-count">'+questState.completed.bonus.length+'</span></div>';
  html+=questState.completed.bonus.length?questState.completed.bonus.slice().reverse().map(q=>questCard(q,true,'bonus')).join(''):'<div class="empty-note">No bonus requests completed yet. They will be here when you do.</div>';
  }else if(activeTab==='weekly'){
