@@ -10181,3 +10181,31 @@ window.egFriendshipHeirlooms=Object.freeze([
  for(const id of ids){const key='talkTo'+id[0].toUpperCase()+id.slice(1);old[id]=window[key];if(typeof old[id]==='function')window[key]=()=>open(id);}
 })();
 </script>
+
+<script id="eg-friendship-heirloom-shelf">
+(function(){
+ const category='friendship-heirlooms';
+ function register(){
+  if(!spatialCategoryGroups.some(g=>g.id===category))spatialCategoryGroups.push({id:category,label:'Friendship Heirlooms',types:['friendship-heirloom']});
+ }
+ function shelf(){
+  const items=window.egFriendshipHeirlooms||[],unlocked=window.egGetUnlockedFriendshipHeirlooms?.()||[],owned=new Set(unlocked.map(x=>x.id));
+  const tabs=document.getElementById('spatialCategoryTabs');
+  if(tabs){const tab=[...tabs.querySelectorAll('button')].find(b=>(b.getAttribute('onclick')||'').includes(category));if(tab)tab.textContent='Friendship Heirlooms ('+owned.size+')';}
+  if(spatialActiveCategory!==category)return;
+  const cat=document.getElementById('spatialCatalog');if(!cat)return;
+  cat.replaceChildren();
+  const intro=document.createElement('p');intro.textContent=owned.size+' of '+items.length+' heirlooms unlocked through friendship.';cat.append(intro);
+  for(const item of items){
+   const row=document.createElement('div');row.className='eg-heirloom-shelf-row';
+   const img=document.createElement('img');img.src='assets/characters/pixel/'+item.companion+'-pixel.png';img.alt='';row.append(img);
+   const copy=document.createElement('div'),name=document.createElement('strong'),status=document.createElement('small');name.textContent=item.name;status.textContent=owned.has(item.id)?'Unlocked · Artwork coming soon':item.companion[0].toUpperCase()+item.companion.slice(1)+' · '+item.threshold+' friendship required';copy.append(name,status);row.append(copy);cat.append(row);
+  }
+ }
+ register();
+ const render=window.renderSpatial;window.renderSpatial=function(){register();const result=render.apply(this,arguments);shelf();return result};
+ const select=window.setSpatialCategory;window.setSpatialCategory=function(id){if(id===category){spatialActiveCategory=id;return window.renderSpatial()}return select.apply(this,arguments)};
+ const open=window.openSpatialDecorator;if(typeof open==='function')window.openSpatialDecorator=function(){const result=open.apply(this,arguments);register();window.renderSpatial();return result};
+})();
+</script>
+<style>.eg-heirloom-shelf-row{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid #ddcfaa;border-radius:8px;margin:5px 0}.eg-heirloom-shelf-row img{width:42px;height:42px;object-fit:contain;image-rendering:pixelated}.eg-heirloom-shelf-row small{display:block;color:#657b69}</style>
