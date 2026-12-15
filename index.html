@@ -8903,3 +8903,47 @@ function closeMoonlitCarnival(){
   };
 })();
 </script>
+
+<style id="eg-five-region-layout-parity">
+/* Shared region presentation, modeled on Whispering Woods.
+   Keep existing scene logic, artwork proportions, and hotspot coordinates. */
+.woods-scene,.meadow-scene,.crystalbrook-scene,
+#frostfallScene,#suncrestScene{
+ position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;
+ box-sizing:border-box!important;padding:0!important;margin:0!important;
+ align-items:stretch!important;justify-content:flex-start!important;
+}
+.woods-scene.open,.meadow-scene.open,.crystalbrook-scene.open{display:flex!important;flex-direction:column!important}
+#frostfallScene.open,#suncrestScene.open{display:flex!important;flex-direction:column!important}
+.woods-stage,.meadow-stage,.crystalbrook-stage{
+ flex:1 1 auto!important;min-height:0!important;overflow:auto!important;
+}
+.woods-art-wrap,.meadow-art-wrap,.crystalbrook-art-wrap{
+ position:relative!important;width:min(1500px,100%)!important;
+ max-width:1500px!important;margin:0 auto!important;overflow:hidden!important;
+}
+.woods-art,.meadow-art,.crystalbrook-art{
+ display:block!important;width:100%!important;height:auto!important;
+ max-height:none!important;object-fit:contain!important;
+}
+#frostfallScene .frostfall-sheet,#suncrestScene .suncrest-sheet{
+ box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+ width:100%!important;max-width:none!important;height:100%!important;max-height:100dvh!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+ overflow:auto!important;align-items:stretch!important;
+}
+#frostfallScene .frostfall-art-wrap{
+ position:relative!important;width:min(1500px,100%)!important;max-width:1500px!important;
+ margin:0 auto!important;overflow:hidden!important;border-radius:0!important;flex:0 0 auto!important;
+}
+#frostfallScene .frostfall-art,
+#suncrestScene .suncrest-art{
+ display:block!important;box-sizing:border-box!important;width:100%!important;
+ max-width:1500px!important;height:auto!important;max-height:none!important;
+ margin:0 auto!important;object-fit:contain!important;object-position:center top!important;
+ border-radius:0!important;flex:0 0 auto!important;
+}
+#frostfallScene .frostfall-copy,#suncrestScene .suncrest-copy{
+ box-sizing:border-box!important;width:100%!important;max-width:1500px!important;margin:0 auto!important;
+}
+</style>
