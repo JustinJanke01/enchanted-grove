@@ -93,14 +93,6 @@
     "brook-tideveil-canopy-bed.png",
     "brook-tideweave-basket.png",
     "brook-waterfall-storycase.png",
-    "fernwater-fountain.png",
-    "icebrook-tea-table.png",
-    "lakesong-display-cabinet.png",
-    "regional-brook-lavender-sconce.png",
-    "riverbloom-planter-wall.png",
-    "riverroot-side-table.png",
-    "riversnow-reading-nook.png",
-    "watergarden-daybed.png",
     "waterlily-reading-chair.png"
   ],
   "suncrest-gardens": [
@@ -160,6 +152,15 @@
     "winterbell-chandelier.png"
   ],
   "recipes": [
+    "fernwater-fountain.png",
+    "icebrook-tea-table.png",
+    "lakesong-display-cabinet.png",
+    "regional-brook-lavender-sconce.png",
+    "riverbloom-planter-wall.png",
+    "riverroot-side-table.png",
+    "riversnow-reading-nook.png",
+    "watergarden-daybed.png",
+    "waterlily-reading-chair.png",
     "ancient-ward-fireplace.png",
     "blend-woods-meadow-1.png",
     "blend-woods-meadow-2.png",
