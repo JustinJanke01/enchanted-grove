@@ -10339,3 +10339,55 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
  window.addEventListener('pageshow',()=>{if(document.getElementById('homeInteriorScreen')?.classList.contains('open'))syncRoom();});
 })();
 </script>
+
+
+<style id="eg-precise-decoration-picking-style">
+#egPlacedFurniturePicker{grid-column:1/-1;width:100%;min-height:30px;border:1px solid #c6a768;border-radius:8px;background:#fffaf0;color:#3c4835;font:12px Arial}
+</style>
+<script id="eg-precise-decoration-picking">
+(function(){
+ const stage=document.getElementById('spatialStage'),layer=document.getElementById('spatialObjects'),panel=document.getElementById('spatialSelectedPanel');
+ if(!stage||!layer||!panel)return;
+ const picker=document.createElement('select');picker.id='egPlacedFurniturePicker';picker.setAttribute('aria-label','Select any placed decoration, including hidden pieces');panel.insertBefore(picker,document.getElementById('spatialSelectedName'));
+ let explicit=null;
+ function refreshPicker(){
+  picker.replaceChildren(new Option('Select any placed piece…',''));
+  const counts={};
+  for(const o of spatialState.items){const name=spatialDefs[o.id]?.name||o.id;counts[name]=(counts[name]||0)+1;picker.add(new Option(name+' · '+counts[name],o.uid));}
+  picker.value=spatialState.selected||'';
+ }
+ picker.onchange=()=>{if(!picker.value)return;explicit=picker.value;selectSpatialItem(explicit);};
+ const render=window.renderSpatial;window.renderSpatial=function(){const result=render.apply(this,arguments);refreshPicker();return result;};
+ const masks=new Map();
+ function mask(img){
+  const key=img.currentSrc||img.src;if(masks.has(key))return masks.get(key);
+  if(!img.complete||!img.naturalWidth)return null;
+  try{const c=document.createElement('canvas');c.width=128;c.height=128;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,128,128);const data=ctx.getImageData(0,0,128,128).data;masks.set(key,data);return data;}catch(e){return null;}
+ }
+ function hit(node,e){
+  const img=node.querySelector('img'),r=node.getBoundingClientRect();if(!img||!r.width||!r.height)return false;
+  const w=img.offsetWidth,h=img.offsetHeight;if(!w||!h)return false;
+  let x=(e.clientX-(r.left+r.width/2))*node.offsetWidth/r.width,y=(e.clientY-(r.top+r.height/2))*node.offsetHeight/r.height;
+  try{const t=getComputedStyle(img).transform;if(t!=='none'){const p=new DOMPoint(x,y).matrixTransform(new DOMMatrix(t).inverse());x=p.x;y=p.y;}}catch(err){}
+  const ratio=Math.min(w/(img.naturalWidth||w),h/(img.naturalHeight||h)),iw=(img.naturalWidth||w)*ratio,ih=(img.naturalHeight||h)*ratio;
+  const u=(x+iw/2)/iw,v=(y+ih/2)/ih;if(u<0||u>=1||v<0||v>=1)return false;
+  const data=mask(img);if(!data)return u>.1&&u<.9&&v>.1&&v<.9;
+  return data[(Math.floor(v*128)*128+Math.floor(u*128))*4+3]>100;
+ }
+ stage.addEventListener('pointerdown',e=>{
+  if(e.button!==0||e.target.closest('.eg-cottage-camera-controls')||!document.getElementById('spatialDecor').classList.contains('open'))return;
+  const nodes=Array.from(layer.querySelectorAll('.spatial-object')).reverse().sort((a,b)=>(Number(getComputedStyle(b).zIndex)||0)-(Number(getComputedStyle(a).zIndex)||0));
+  let chosen=nodes.find(n=>n.dataset.uid===explicit&&hit(n,e))||nodes.find(n=>hit(n,e));
+  explicit=null;
+  if(!chosen){if(e.target.closest('.spatial-object')){e.stopImmediatePropagation();e.preventDefault();}return;}
+  e.stopImmediatePropagation();e.preventDefault();beginSpatialDrag(e,chosen.dataset.uid);
+ },true);
+ const add=window.addSpatialItem;window.addSpatialItem=function(){
+  const before=new Set(spatialState.items.map(o=>o.uid));const result=add.apply(this,arguments);
+  const added=spatialState.items.filter(o=>!before.has(o.uid));
+  for(const o of added){if(o.parent)continue;const node=Array.from(layer.querySelectorAll('.spatial-object')).find(n=>n.dataset.uid===o.uid);const w=node&&layer.offsetWidth?node.offsetWidth/layer.offsetWidth*100:20,h=node&&layer.offsetHeight?node.offsetHeight/layer.offsetHeight*100:20;o.x=Math.min(48,Math.max(8,5+w/2));o.y=Math.min(48,Math.max(8,5+h/2));}
+  if(added.length){explicit=null;renderSpatial();saveSpatialSilently();}return result;
+ };
+ refreshPicker();
+})();
+</script>
