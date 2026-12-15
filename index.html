@@ -9210,3 +9210,27 @@ function closeMoonlitCarnival(){
  },true);
 })();
 </script>
+
+<style id="eg-global-resource-hud-style">
+.app>.topbar>.resources{visibility:hidden}
+#egGlobalResourceHUD{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;justify-content:center;gap:5px;padding:4px 7px;background:#f8f3e5;border:1px solid #b7c3a2;border-radius:0 0 12px 12px;box-shadow:0 2px 7px #203b2922;color:#304b37;font:700 12px system-ui;max-width:98vw;box-sizing:border-box}
+#egGlobalResourceHUD .eg-resource-chip{display:flex;align-items:center;gap:3px;white-space:nowrap;padding:3px 6px;border-radius:8px;background:#e9eddd;font-variant-numeric:tabular-nums}
+@media(max-width:700px){#egGlobalResourceHUD{top:auto;bottom:0;border-radius:12px 12px 0 0;gap:3px;padding:4px;flex-wrap:wrap;width:max-content}#egGlobalResourceHUD .eg-resource-chip{font-size:11px;padding:3px 4px}}
+</style>
+<script id="eg-global-resource-hud">
+(function(){
+ const bar=document.createElement('div');bar.id='egGlobalResourceHUD';bar.setAttribute('role','group');bar.setAttribute('aria-label','Resource balances');
+ const defs=[['Acorns','🌰','Acorns'],['Moonwood','🪵','Moonwood'],['MoonpetalSilk','🌸','Moonpetal Silk'],['Riverglass','💧','Riverglass'],['Frostcrystal','❄️','Frostcrystal'],['Sunpetal','🌻','Sunpetal']];
+ const chips=defs.map(([key,icon,label])=>{const chip=document.createElement('span');chip.className='eg-resource-chip';chip.title=label;const symbol=document.createElement('span');symbol.textContent=icon;symbol.setAttribute('aria-hidden','true');const value=document.createElement('span');value.textContent='0';chip.append(symbol,value);bar.appendChild(chip);return {key,label,chip,value}});
+ document.body.appendChild(bar);
+ function sync(){
+  for(const {key,label,chip,value} of chips){
+   const amount=key==='Acorns'?(typeof keeper!=='undefined'?keeper.acorns:0):(typeof egWorld!=='undefined'?egWorld.resources?.[key]:0);
+   const n=String(Number(amount)||0);
+   if(value.textContent!==n){value.textContent=n;chip.setAttribute('aria-label',label+': '+n)}
+   else if(!chip.hasAttribute('aria-label'))chip.setAttribute('aria-label',label+': '+n);
+  }
+ }
+ sync();setInterval(sync,250);
+})();
+</script>
