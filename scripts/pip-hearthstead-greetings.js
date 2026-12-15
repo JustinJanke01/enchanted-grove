@@ -94,7 +94,7 @@
  let lastLevel=getLevel(),wasHere=false,lastGreeting=-1;
  function greet(){
   const n=getLevel();
-  if(!state.introduced&&n===1){
+  if(!state.introduced){
    state.introduced=true;save();
    say("Oh, hello! I'm Pip, and I'm so glad you're here in Hearthstead! This is our little home in the Grove. There are plenty of adventures ahead, but first, why not peek at the Quest Log? I think a few corners of Hearthstead could use some tidying. Every small act of care helps our home flourish!",true);return;
   }
