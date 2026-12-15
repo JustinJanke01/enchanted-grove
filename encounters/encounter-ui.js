@@ -57,14 +57,4 @@
   return true;
  };
  api.preview=function(){const result=api.test&&api.test();return result?api.showPending():false};
- // Development-only button in the quest log. It does not activate automatic quest encounters.
- function installTestButton(){
-  const questList=document.getElementById('questList');if(!questList||document.getElementById('egEncounterTestButton'))return;
-  const b=document.createElement('button');b.id='egEncounterTestButton';b.type='button';b.className='eg-enc-test';b.textContent='🎲 Test Encounter';
-  b.title='Preview the new encounter system. Claiming gives the displayed bonus rewards.';
-  b.addEventListener('click',()=>{if(!api.preview()&&typeof showToast==='function')showToast('No eligible encounter is available yet.')});
-  questList.parentElement.insertBefore(b,questList);
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installTestButton);
- else installTestButton();
 })(window);
