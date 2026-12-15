@@ -1,7 +1,8 @@
-const CACHE='enchanted-grove-organized-v9';
+const CACHE='enchanted-grove-marketplace-48-v10';
 const ASSETS=[
   "./",
   "./index.html",
+  "./scripts/step303-hearthstead-tiered-marketplace.js",
   "./manifest.webmanifest",
   "./scripts/step262-workshop-discovery-and-table-flow.js",
   "./scripts/step253-gemstone-wonders-art-batch1.js",
