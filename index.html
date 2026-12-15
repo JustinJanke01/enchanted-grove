@@ -6270,6 +6270,8 @@ const style=el('style','');style.textContent=`
 #expeditionDockDrawer .eg-exp-difficulty-info{display:flex;flex-direction:column;gap:3px}
 #expeditionDockDrawer .eg-exp-step{margin:9px 0 5px}
 #expeditionDockDrawer .eg-exp-team-cards+.eg-exp-pair{display:none}
+#expeditionDockDrawer #egExpeditionTeamStats{display:none!important}
+#expeditionDockDrawer #egExpeditionRequirements{margin:6px 0}
 #expeditionDockDrawer [hidden]{display:none!important}
 `;document.head.append(style);
 drawer.querySelector('.intro').textContent='Choose two friends and a destination. Complete household quests to bring them home.';
@@ -6319,7 +6321,7 @@ function renderDestinations(){
 const challenge=document.getElementById('expeditionChallenge');
 const difficultyCards=el('div','eg-exp-difficulty-cards');
 if(challenge){const wrap=challenge.closest('.eg-challenge-wrap')||challenge.parentElement;wrap.before(el('div','eg-exp-step','2 · Choose difficulty'),difficultyCards);wrap.hidden=true;} 
-const teamHeading=el('div','eg-exp-step','3 · Choose your team');const difficultyHeading=el('div','eg-exp-step','2 · Choose difficulty');const oldDifficultyHeading=difficultyCards.previousElementSibling;if(oldDifficultyHeading?.classList.contains('eg-exp-step'))oldDifficultyHeading.remove();const difficultyDetails=el('div','eg-exp-difficulty-details');setup.prepend(form);form.after(difficultyHeading,difficultyCards,difficultyDetails,teamHeading,teamCards,preview);setup.querySelector(':scope > h3')?.remove();
+const teamHeading=el('div','eg-exp-step','3 · Choose your team');const difficultyHeading=el('div','eg-exp-step','2 · Choose difficulty');const oldDifficultyHeading=difficultyCards.previousElementSibling;if(oldDifficultyHeading?.classList.contains('eg-exp-step'))oldDifficultyHeading.remove();const difficultyDetails=el('div','eg-exp-difficulty-details');setup.prepend(form);form.after(difficultyHeading,difficultyCards,difficultyDetails,teamHeading,teamCards,preview);const requirements=document.getElementById('egExpeditionRequirements');if(requirements)teamHeading.before(requirements);const legacyStats=document.getElementById('egExpeditionTeamStats');if(legacyStats)legacyStats.hidden=true;setup.querySelector(':scope > h3')?.remove();
 function currentRequirements(){return (window.egRegionalExpeditionDefs||[]).find(d=>d.regionId===regionSelect.value&&d.tier===challenge?.value)?.req||[];}
 function qualifies(id,slot){const q=currentRequirements()[slot];return !!id&&(!q||(Number(egWorld.creatures[id]?.stats?.[q.stat])||0)>=q.min);}
 function teamEligible(){const ids=teamSelects.map(n=>n.value);return ids.every(Boolean)&&ids[0]!==ids[1]&&ids.every((id,i)=>qualifies(id,i))&&!regionSelect.selectedOptions[0]?.disabled;}
@@ -6339,7 +6341,7 @@ function renderDifficulty(){
  const resourceIcon=d.icon||({whispering:'🍃',moonpetal:'🌙',crystalbrook:'💧',suncrest:'🌻',frostfall:'❄️'}[d.regionId])||'🎒';
  [['🌰',(d.tier==='advanced'?'115':'100')+' Acorns'],[resourceIcon,d.reward+' '+d.resource.replace(/([a-z])([A-Z])/g,'$1 $2')],['🪵',(d.tier==='advanced'?'4–6':'2–4')+' Sticks'],['💛',d.tier==='advanced'?'+5 friendship each':'+3 friendship each'],['✨',d.tier==='advanced'?'+14 companion XP each':'+8 companion XP each']].forEach(([icon,label])=>loot.append(el('span','eg-exp-reward-chip',icon+' '+label)));
  details.append(loot);
- details.append(el('span','eg-exp-difficulty-req',d.req.length?d.req.map(q=>q.stat[0].toUpperCase()+q.stat.slice(1)+' '+q.min+'+').join(' · ')+' (different companions)':'No attribute requirements'));
+ 
  if(challenge.value===d.tier)difficultyDetails.append(details);btn.addEventListener('click',()=>{challenge.value=d.tier;challenge.dispatchEvent(new Event('change',{bubbles:true}));renderDifficulty()});difficultyCards.append(btn);
  });
 }
