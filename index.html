@@ -10292,3 +10292,36 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
 <script src="scripts/library/library.js?v=scene-15"></script>
 
 <style>#world #egLibraryEntrance{display:flex!important;visibility:visible!important;opacity:1!important;z-index:5;left:53%!important;top:23%!important}</style>
+
+<script id="eg-cottage-room-isolation">
+(function(){
+ const rooms={hearth:['Hearthroom','hearthroom-architecture.png'],kitchen:['Kitchen','cottage-kitchen.png'],sunroom:['Sunroom','cottage-sunroom.png'],loft:['Reading Loft','cottage-reading-loft.png'],gardenroom:['Garden Room','cottage-garden-room.png']};
+ let loadedRoom=null;
+ const load=window.egLoadRoomFurniture,save=window.egSaveRoomFurniture;
+ window.egLoadRoomFurniture=function(room){const result=load(room);loadedRoom=room;return result;};
+ window.egSaveRoomFurniture=function(room){if(loadedRoom!==room){console.warn('Prevented cross-room furniture save',loadedRoom,room);return false;}return save(room);};
+ function syncArt(){
+  const room=activeHomeRoom||'hearth',def=rooms[room];if(!def)return;
+  const path='assets/buildings-and-interiors/'+def[1];
+  for(const img of document.querySelectorAll('#homeInteriorScreen .home-interior-art,#spatialStage .spatial-room-art')){
+   if(img.getAttribute('src')!==path)img.src=path;img.alt=def[0];
+  }
+  const title=document.getElementById('homeRoomTitle');if(title)title.textContent='The '+def[0];
+  const heading=document.querySelector('#spatialDecor .spatial-head h2');if(heading)heading.textContent='Decorate '+def[0];
+ }
+ function syncRoom(){const room=activeHomeRoom||'hearth';if(loadedRoom!==room)window.egLoadRoomFurniture(room);syncArt();renderHomeSpatial();if(document.getElementById('spatialDecor')?.classList.contains('open'))renderSpatial();}
+ const priorSwitch=window.switchHomeRoom;
+ window.switchHomeRoom=function(room){
+  if(!rooms[room])return;
+  if(room!=='hearth'&&!groveItems.homeExpansion?.[room]){showToast('Complete the monthly cottage expansion to unlock this room.');return;}
+  if(loadedRoom===activeHomeRoom&&room!==activeHomeRoom)window.egSaveRoomFurniture(loadedRoom);
+  activeHomeRoom=room;window.egLoadRoomFurniture(room);
+  closeRoomPicker();renderHomeRoomTabs();renderRoomSlots();renderCloverHabitat();
+  syncRoom();
+ };
+ const open=window.openHomeInterior;window.openHomeInterior=function(){const result=open.apply(this,arguments);syncRoom();return result;};
+ const decorate=window.openSpatialDecorator;window.openSpatialDecorator=function(){syncRoom();const result=decorate.apply(this,arguments);syncRoom();return result;};
+ const close=window.closeSpatialDecorator;window.closeSpatialDecorator=function(){const result=close.apply(this,arguments);syncRoom();return result;};
+ window.addEventListener('pageshow',()=>{if(document.getElementById('homeInteriorScreen')?.classList.contains('open'))syncRoom();});
+})();
+</script>
