@@ -5368,7 +5368,7 @@ function egOpenLibraryArea(key){
  if(drawer){new MutationObserver(()=>{if(!drawer.classList.contains('open'))clearWelcome()}).observe(drawer,{attributes:true,attributeFilter:['class']});}
  const oldClose=window.closePanels;
  if(typeof oldClose==='function'&&!oldClose.__step196){const wrappedClose=function(){clearWelcome();return oldClose.apply(this,arguments)};wrappedClose.__step196=true;window.closePanels=wrappedClose;}
- Object.values(shops).forEach(d=>{const old=window[d.fn];if(typeof old!=='function'||old.__step194)return;const wrapped=function(){const c=window.egWorld?.creatures?.[d.id];if(c&&!c.welcomed){clearWelcome();d.first();return}const result=old.apply(this,arguments);setTimeout(()=>{if(document.getElementById('workshopDrawer')?.classList.contains('open'))showWelcome(d)},180);return result};wrapped.__step194=true;window[d.fn]=wrapped;});
+ Object.values(shops).forEach(d=>{const old=window[d.fn];if(typeof old!=='function'||old.__step194)return;const wrapped=function(){const result=old.apply(this,arguments);setTimeout(()=>{if(document.getElementById('workshopDrawer')?.classList.contains('open'))showWelcome(d)},180);return result};wrapped.__step194=true;window[d.fn]=wrapped;});
 })();
 </script>
 
