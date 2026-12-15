@@ -9115,3 +9115,33 @@ function closeMoonlitCarnival(){
   if(typeof window.renderHomeRoomTabs==='function')window.renderHomeRoomTabs();
 })();
 </script>
+
+<script id="eg-training-pools-blank-screen-fix">
+(function(){
+ function openTrainingSafely(){
+  const screen=document.getElementById('brookTrainingScreen');
+  const content=document.getElementById('brookTrainingScreenContent');
+  const panel=document.getElementById('brookTrainingPanel');
+  if(!screen||!content||!panel){console.error('Training Pools missing screen elements',{screen,content,panel});return}
+  if(panel.parentElement!==content)content.appendChild(panel);
+  panel.hidden=false;panel.style.setProperty('display','block','important');
+  screen.classList.add('open');
+  screen.style.setProperty('display','flex','important');
+  const roster=document.getElementById('brookTrainingRoster');
+  if(roster&&!roster.textContent.trim())roster.innerHTML='<p class="brook-training-status">Preparing your companions for training…</p>';
+  try{
+   if(typeof window.egRenderCrystalbrookTraining!=='function')throw new Error('Training renderer is unavailable');
+   window.egRenderCrystalbrookTraining();
+  }catch(error){
+   console.error('Training Pools rendering failed:',error);
+   if(roster)roster.innerHTML='<p class="brook-training-status">Training companions could not be displayed. Please check the browser console for the specific error.</p>';
+  }
+ }
+ window.openBrookTraining=openTrainingSafely;
+ document.addEventListener('click',function(event){
+  const button=event.target.closest?.('[data-hub-action="brook-training"]');
+  if(!button)return;
+  event.preventDefault();event.stopImmediatePropagation();openTrainingSafely();
+ },true);
+})();
+</script>
