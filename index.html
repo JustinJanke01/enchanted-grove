@@ -627,6 +627,57 @@ button{font:inherit;cursor:pointer;border:0}
  <div id="regionList"></div><div class="ward"><h3>🛡️ Hearthstead Ward</h3><p id="wardText">The first ward is a gentle glow around the village tree. Every restoration point strengthens it.</p><div class="affection-track"><div class="affection-fill" id="wardFill" style="width:0%;background:linear-gradient(90deg,#7d9c68,#7aaec0)"></div></div></div>
  <p class="restore-note">Restoration is permanent. The Blight never spreads while you are away, and no region loses progress.</p></aside>
 
+
+<style id="eg-hearthstead-activity-style">
+#egHearthActivity{position:absolute;left:14px;bottom:16px;z-index:18;width:min(440px,calc(100% - 28px));background:#fff9e9f2;color:#36513d;border:2px solid #ad986c;border-radius:16px;box-shadow:0 7px 24px #162b2255;font:13px Arial,sans-serif;overflow:hidden;pointer-events:auto}
+#egHearthActivity summary{list-style:none;cursor:pointer;padding:10px 13px;font-weight:800;display:flex;justify-content:space-between;gap:10px;align-items:center}
+#egHearthActivity summary::-webkit-details-marker{display:none}
+#egHearthActivity .eg-ha-count{font-size:11px;color:#825e26}
+#egHearthActivity .eg-ha-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 9px 10px}
+#egHearthActivity .eg-ha-item{font:12px Arial,sans-serif;background:#f4f0df;border:1px solid #d7cbaa;border-radius:10px;padding:8px 4px;cursor:pointer;color:#38543d;min-width:0}
+#egHearthActivity .eg-ha-item strong,#egHearthActivity .eg-ha-item small{display:block}
+#egHearthActivity .eg-ha-item strong{margin:4px 0;font-size:12px}
+#egHearthActivity .eg-ha-item small{font-size:10px;line-height:1.35}
+#egHearthActivity .eg-ha-item.needs{background:#fff0d5;border-color:#d9aa60}
+#egHearthActivity .eg-ha-item.ready{background:#e6f5df;border-color:#85b77d}
+#egHearthActivity .eg-ha-item.active{background:#e5f0e9;border-color:#a2bea9}
+#egHearthActivity .eg-ha-item:focus-visible{outline:3px solid #447a58;outline-offset:2px}
+@media(max-width:540px){#egHearthActivity{bottom:9px;left:8px;width:calc(100% - 16px)}#egHearthActivity .eg-ha-grid{gap:4px}}
+</style>
+<script id="eg-hearthstead-activity-logic">
+(function(){
+ const viewport=document.getElementById('viewport');if(!viewport||document.getElementById('egHearthActivity'))return;
+ const board=document.createElement('details');board.id='egHearthActivity';board.open=true;
+ board.innerHTML='<summary>🌿 Hearthstead Activity <span class="eg-ha-count" id="egHaCount"></span></summary><div class="eg-ha-grid"><button type="button" class="eg-ha-item" id="egHaGarden"><span>🌱</span><strong>Garden</strong><small></small></button><button type="button" class="eg-ha-item" id="egHaExpedition"><span>🛶</span><strong>Expeditions</strong><small></small></button><button type="button" class="eg-ha-item" id="egHaTraining"><span>💎</span><strong>Training</strong><small></small></button></div>';
+ viewport.appendChild(board);
+ const garden=board.querySelector('#egHaGarden'),expedition=board.querySelector('#egHaExpedition'),training=board.querySelector('#egHaTraining');
+ function set(button,status,description){button.className='eg-ha-item '+status;button.querySelector('small').textContent=description}
+ function update(){
+  try{
+   const saved=JSON.parse(localStorage.getItem('eg_hearthstead_berry_beds_v2')||'{}');
+   const beds=Object.values(saved.beds||{sunny:null,moss:null,trellis:null});
+   const occupied=beds.filter(Boolean);
+   const ready=occupied.filter(c=>(Number(c.progress)||0)>=5||c.ready===true);
+   set(garden,ready.length?'ready':occupied.length?'active':'needs',ready.length?ready.length+' ready to harvest':occupied.length?occupied.length+' of 3 beds planted':'Needs seeds');
+   const e=typeof companionExpedition!=='undefined'?companionExpedition:null;
+   const active=e?.active;
+   set(expedition,active?'active':'needs',active?'Expedition underway':'No one exploring');
+   const roster=typeof window.egCrystalbrookTrainingRoster==='function'?window.egCrystalbrookTrainingRoster():[];
+   const trainees=roster.filter(x=>x.training?.active);
+   set(training,trainees.length?'active':'needs',trainees.length?trainees[0].name+' training':'Pool empty');
+   const idle=(!occupied.length?1:0)+(!active?1:0)+(!trainees.length?1:0);
+   board.querySelector('#egHaCount').textContent=idle?idle+' need attention':'All activities underway';
+  }catch(err){board.querySelector('#egHaCount').textContent='Tap to explore'}
+ }
+ garden.addEventListener('click',()=>{if(typeof openHearthsteadGarden==='function'){openHearthsteadGarden();if(typeof openHearthsteadGardenBeds==='function')openHearthsteadGardenBeds()}});
+ expedition.addEventListener('click',()=>{if(typeof openCreatureExpeditions==='function')openCreatureExpeditions()});
+ training.addEventListener('click',()=>{if(typeof openCrystalbrookScene==='function')openCrystalbrookScene()});
+ document.addEventListener('click',()=>setTimeout(update,0));
+ document.addEventListener('visibilitychange',update);
+ setInterval(update,2500);
+ update();
+})();
+</script>
 </main>
 </div>
 
