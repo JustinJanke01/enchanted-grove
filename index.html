@@ -1973,7 +1973,6 @@ document.head.appendChild(taskEditorStyle);
 
 
 function egRefreshQuestPeriod(period){if(!['bonus','weekly','monthly'].includes(period))return;if(!confirm('Refresh '+period+' quests? Completed checkmarks and progress will reset; rewards already earned remain.'))return;questState.completed[period]=[];if(period==='weekly')questState.weeklySelected=[];if(period==='monthly'){localStorage.setItem('eg_monthly_gemstone_refresh_v1','true');egMonthlyBaseTemplates.forEach(base=>{if(!monthlyQuests.some(q=>q.id===base.id))monthlyQuests.push({...base})});monthlyQuests.forEach(q=>egMonthlyReward(q));persistTaskLibrary()}taskListFor(period).forEach(q=>delete questState.progress[q.id]);saveQuestState();renderQuests();showToast(period+' quests refreshed! 🌿')}
-const egRenderQuestRefresh=renderQuests;renderQuests=function(){egRenderQuestRefresh();if(!['bonus','weekly','monthly'].includes(activeTab))return;const heading=document.getElementById('questList')?.querySelector('.quest-section-title');if(!heading)return;const btn=document.createElement('button');btn.type='button';btn.className='task-edit-btn';btn.textContent='↻ Refresh';btn.onclick=()=>egRefreshQuestPeriod(activeTab);heading.appendChild(btn)};
 
 /* Step 56 — rare kingdom encounters and illustrated library scene */
 const KINGDOM_ENCOUNTERS_KEY='eg_kingdom_encounters_v1';
