@@ -9410,3 +9410,32 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
  window.addEventListener('resize',fit);
 })();
 </script>
+
+<style id="eg-mobile-collection-strip">
+@media(max-width:760px),(max-height:550px) and (pointer:coarse){
+ #spatialDecor.eg-browsing .spatial-tools{max-height:48dvh!important;overflow:hidden!important}
+ #spatialDecor.eg-browsing #spatialSelectedPanel{display:none!important}
+ #spatialDecor.eg-browsing .spatial-tools>.spatial-section:first-child{display:flex!important;flex-direction:column;min-height:0;max-height:none!important;overflow:hidden!important;gap:4px;padding:2px!important}
+ #spatialDecor.eg-browsing .spatial-tools>.spatial-section:first-child>b,#spatialDecor.eg-browsing .spatial-tools>.spatial-section:first-child>p{display:none}
+ #spatialDecor #spatialCategoryTabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;gap:5px!important;flex:none;margin:0!important;padding:2px 0 5px;touch-action:pan-x;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+ #spatialDecor #spatialCategoryTabs>*{flex:0 0 auto!important;white-space:nowrap!important}
+ #spatialDecor #spatialCategoryTabs button{min-height:32px;padding:5px 10px!important;font-size:11px!important}
+ #spatialDecor #spatialCatalog{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;min-height:0;max-height:28dvh;overflow-y:auto!important;overflow-x:hidden!important;touch-action:pan-y;overscroll-behavior-y:contain}
+ #spatialDecor #spatialCatalog button{min-width:0;overflow-wrap:anywhere;padding:4px!important}
+ #spatialDecor #spatialCatalog button img{height:48px!important;object-fit:contain!important}
+ #egMobileBrowse{flex:none}
+}
+@media(max-height:550px) and (orientation:landscape) and (pointer:coarse){
+ #spatialDecor.eg-browsing .spatial-tools{max-height:100%!important}
+ #spatialDecor #spatialCatalog{grid-template-columns:repeat(2,minmax(0,1fr))!important;max-height:65dvh}
+}
+</style>
+<script id="eg-mobile-category-scroll">
+(function(){
+ const tabs=document.getElementById('spatialCategoryTabs'),catalog=document.getElementById('spatialCatalog');
+ if(!tabs||!catalog)return;
+ let left=0;
+ tabs.addEventListener('scroll',()=>{left=tabs.scrollLeft},{passive:true});
+ tabs.addEventListener('click',()=>{const previous=left;requestAnimationFrame(()=>{tabs.scrollLeft=previous;catalog.scrollTop=0;});},true);
+})();
+</script>
