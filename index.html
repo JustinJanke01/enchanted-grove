@@ -8889,21 +8889,14 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
   }
  }
  function install(){
-  const board=document.querySelector('#egHearthActivity .eg-ha-grid');
-  if(!board||document.getElementById('egStartFresh'))return;
-  const btn=document.createElement('button');btn.type='button';btn.id='egStartFresh';btn.className='eg-ha-item';
-  btn.innerHTML='<span>↻</span><strong>Start Fresh</strong><small>Reset game progress</small>';
-  btn.style.cssText='background:#f2eee7;border-color:#c5b9a9';
-  board.appendChild(btn);
+  const settings=document.getElementById('settingsDrawer');
+  if(!settings||document.getElementById('egStartFresh'))return;
+  const card=document.createElement('div');card.className='settings-card';
+  card.innerHTML='<h3>↻ Start Fresh</h3><p>Begin again at Level 1. This permanently resets game progress in this browser, but keeps your custom task library. Export a save backup first if you want to keep your current Grove.</p><div class="settings-actions"><button type="button" id="egStartFresh" style="color:#8b4036;border-color:#c89c8c;background:#fff2e8">Start Fresh</button></div>';
+  settings.appendChild(card);
+  card.querySelector('#egStartFresh').addEventListener('click',resetGame);
  }
- document.addEventListener('click',function(e){
-  const button=e.target.closest?.('#egStartFresh');
-  if(!button)return;
-  e.preventDefault();e.stopPropagation();resetGame();
- },true);
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
- const board=document.getElementById('egHearthActivity');
- if(board&&typeof MutationObserver!=='undefined')new MutationObserver(()=>{if(!document.getElementById('egStartFresh'))install()}).observe(board,{childList:true,subtree:true});
 })();
 </script>
 
