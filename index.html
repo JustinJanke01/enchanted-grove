@@ -8774,7 +8774,8 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
   if(!window.confirm('Start a new game at Level 1? This clears saved XP, Acorns, resources, companions, decorations, discovered recipes, quests and region progress in this browser. This cannot be undone. Your custom task library will be kept.'))return;
   try{
    const keep=new Set(preserved);
-   if(typeof TASK_CUSTOM_KEY==='string')keep.add(TASK_CUSTOM_KEY);
+   // Preserve the task library using its stable storage key; do not access a potentially uninitialized lexical binding.
+   keep.add('eg_editable_task_library_v1');
    const names=new Set(typeof GROVE_SAVE_KEYS!=='undefined'?GROVE_SAVE_KEYS:[]);
    ['enchantedGroveProgressionV2','eg_step48_test_satchel','eg_step61_hearth_furniture','eg_step62_hearth_starter_choices','egPipHearthsteadWelcomeV1','eg_monthly_expansions_earned_v1'].forEach(k=>names.add(k));
    for(let i=0;i<localStorage.length;i++){const name=localStorage.key(i);if(name&&/^(enchantedGrove|eg_|egPip)/.test(name))names.add(name)}
