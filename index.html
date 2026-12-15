@@ -2188,8 +2188,8 @@ function flipSpatialItem(){const o=spatialState.items.find(x=>x.uid===spatialSta
 function removeSpatialItem(){const uid=spatialState.selected;if(!uid)return;spatialState.items=spatialState.items.filter(x=>x.uid!==uid&&x.parent!==uid);spatialState.selected=null;renderSpatial()}
 function resetSpatialLayout(){localStorage.removeItem(SPATIAL_KEY);spatialState.items=[];loadSpatial();spatialState.selected=null;renderSpatial()}
 function saveSpatialLayout(){try{localStorage.setItem(SPATIAL_KEY,JSON.stringify({version:1,items:spatialState.items}));showToast('Your prototype arrangement has been saved separately.');}catch(e){showToast('Could not save this arrangement on this device.')}}
-function beginSpatialDrag(ev,uid){ev.preventDefault();spatialState.selected=uid;const stage=document.getElementById('spatialStage'),r=stage.getBoundingClientRect();spatialState.drag={uid,rect:r,pointer:ev.pointerId};ev.currentTarget.setPointerCapture(ev.pointerId);renderSpatial()}
-document.addEventListener('pointermove',ev=>{const d=spatialState.drag;if(!d||ev.pointerId!==d.pointer)return;const o=spatialState.items.find(x=>x.uid===d.uid);if(!o)return;o.x=Math.max(8,Math.min(92,(ev.clientX-d.rect.left)/d.rect.width*100));o.y=Math.max(8,Math.min(92,(ev.clientY-d.rect.top)/d.rect.height*100));const node=document.querySelector(`.spatial-object[data-uid="${d.uid}"]`);if(node){node.style.left=o.x+'%';node.style.top=o.y+'%'}});
+function beginSpatialDrag(ev,uid){ev.preventDefault();spatialState.selected=uid;const stage=document.getElementById('spatialStage'),r=stage.getBoundingClientRect();spatialState.drag={uid,rect:r,pointer:ev.pointerId};stage.setPointerCapture(ev.pointerId);document.querySelectorAll('#spatialObjects .spatial-object').forEach(node=>node.classList.toggle('selected',node.dataset.uid===uid))}
+document.addEventListener('pointermove',ev=>{const d=spatialState.drag;if(!d||ev.pointerId!==d.pointer)return;const o=spatialState.items.find(x=>x.uid===d.uid);if(!o)return;o.x=Math.max(8,Math.min(92,(ev.clientX-d.rect.left)/d.rect.width*100));o.y=Math.max(8,Math.min(92,(ev.clientY-d.rect.top)/d.rect.height*100));const node=document.querySelector(`#spatialObjects .spatial-object[data-uid="${d.uid}"]`);if(node){node.style.left=o.x+'%';node.style.top=o.y+'%'}});
 document.addEventListener('pointerup',ev=>{if(spatialState.drag&&ev.pointerId===spatialState.drag.pointer){spatialState.drag=null;renderSpatial();saveSpatialSilently()}});
 
 // Step 70: uncluttered decorating, proportional sizing, and a clean room-view exit.
@@ -2201,7 +2201,7 @@ renderSpatial=function(){_renderSpatial70();document.querySelectorAll('.spatial-
 // Dragging a table also carries its surface objects with it.
 const _beginSpatialDrag70=beginSpatialDrag;
 beginSpatialDrag=function(ev,uid){_beginSpatialDrag70(ev,uid);const o=spatialState.items.find(x=>x.uid===uid);if(o)spatialState.drag.children=spatialState.items.filter(x=>x.parent===uid).map(x=>({uid:x.uid,dx:x.x-o.x,dy:x.y-o.y}));};
-const _pointerMove70=(ev)=>{const d=spatialState.drag;if(!d||ev.pointerId!==d.pointer)return;const o=spatialState.items.find(x=>x.uid===d.uid);if(!o)return;const stage=document.getElementById('spatialStage'),r=stage.getBoundingClientRect();o.x=Math.max(8,Math.min(92,(ev.clientX-r.left)/r.width*100));o.y=Math.max(8,Math.min(92,(ev.clientY-r.top)/r.height*100));(d.children||[]).forEach(c=>{const child=spatialState.items.find(x=>x.uid===c.uid);if(child){child.x=o.x+c.dx;child.y=o.y+c.dy;}});const node=document.querySelector(`.spatial-object[data-uid="${d.uid}"]`);if(node){node.style.left=o.x+'%';node.style.top=o.y+'%';}(d.children||[]).forEach(c=>{const n=document.querySelector(`.spatial-object[data-uid="${c.uid}"]`),ch=spatialState.items.find(x=>x.uid===c.uid);if(n&&ch){n.style.left=ch.x+'%';n.style.top=ch.y+'%';}})};
+const _pointerMove70=(ev)=>{const d=spatialState.drag;if(!d||ev.pointerId!==d.pointer)return;const o=spatialState.items.find(x=>x.uid===d.uid);if(!o)return;const stage=document.getElementById('spatialStage'),r=stage.getBoundingClientRect();o.x=Math.max(8,Math.min(92,(ev.clientX-r.left)/r.width*100));o.y=Math.max(8,Math.min(92,(ev.clientY-r.top)/r.height*100));(d.children||[]).forEach(c=>{const child=spatialState.items.find(x=>x.uid===c.uid);if(child){child.x=o.x+c.dx;child.y=o.y+c.dy;}});const node=document.querySelector(`#spatialObjects .spatial-object[data-uid="${d.uid}"]`);if(node){node.style.left=o.x+'%';node.style.top=o.y+'%';}(d.children||[]).forEach(c=>{const n=document.querySelector(`#spatialObjects .spatial-object[data-uid="${c.uid}"]`),ch=spatialState.items.find(x=>x.uid===c.uid);if(n&&ch){n.style.left=ch.x+'%';n.style.top=ch.y+'%';}})};
 document.removeEventListener('pointermove',_pointerMove70);
 document.addEventListener('pointermove',_pointerMove70);
 
@@ -2446,7 +2446,7 @@ function setSpatialZoom(value){
  const o=spatialState.items.find(x=>x.uid===spatialState.selected);if(!o)return;
  o.scale=Math.max(2.1,Math.min(6.6,Number(value)/100));
  const out=document.getElementById('spatialZoomValue');if(out)out.textContent=`${Math.round(o.scale*100)}%`;
- const node=document.querySelector(`.spatial-object[data-uid="${o.uid}"]`);
+ const node=document.querySelector(`#spatialObjects .spatial-object[data-uid="${o.uid}"]`);
  const d=spatialDefs[o.id];if(node&&d){node.style.width=(d.w*3.2*o.scale)+'%';node.style.height=(d.h*5*o.scale)+'%';}
  saveSpatialSilently();
 }
@@ -2506,7 +2506,7 @@ function loadSpatial(){
 }
 function addSpatialItem(id){const d=spatialDefs[id];if(!d||d.child)return;const uid='furn-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);const o={uid,id,x:50+(spatialState.items.length%3-1)*7,y:61+Math.floor(spatialState.items.length/3)*3,scale:1,flip:!!spatialCatalogFlip[id]};spatialState.items.push(o);spatialState.selected=uid;renderSpatial();saveSpatialSilently();}
 function chooseSpatialCatalogItem(id){const d=spatialDefs[id];if(!d||d.child)return;addSpatialItem(id);}
-function setSpatialZoom(value){const o=spatialState.items.find(x=>x.uid===spatialState.selected);if(!o)return;o.scale=Math.max(SPATIAL_MIN_ZOOM,Math.min(SPATIAL_MAX_ZOOM,Number(value)/100));const out=document.getElementById('spatialZoomValue');if(out)out.textContent=`${Math.round(o.scale*100)}%`;const node=document.querySelector(`.spatial-object[data-uid="${o.uid}"]`),d=spatialDefs[o.id];if(node&&d){node.style.width=(d.w*SPATIAL_BASE_W*o.scale)+'%';node.style.height=(d.h*SPATIAL_BASE_H*o.scale)+'%';}const read=document.getElementById('spatialSizeReadout');if(read)read.textContent=`Size: ${Math.round(o.scale*100)}%`;saveSpatialSilently();}
+function setSpatialZoom(value){const o=spatialState.items.find(x=>x.uid===spatialState.selected);if(!o)return;o.scale=Math.max(SPATIAL_MIN_ZOOM,Math.min(SPATIAL_MAX_ZOOM,Number(value)/100));const out=document.getElementById('spatialZoomValue');if(out)out.textContent=`${Math.round(o.scale*100)}%`;const node=document.querySelector(`#spatialObjects .spatial-object[data-uid="${o.uid}"]`),d=spatialDefs[o.id];if(node&&d){node.style.width=(d.w*SPATIAL_BASE_W*o.scale)+'%';node.style.height=(d.h*SPATIAL_BASE_H*o.scale)+'%';}const read=document.getElementById('spatialSizeReadout');if(read)read.textContent=`Size: ${Math.round(o.scale*100)}%`;saveSpatialSilently();}
 function scaleSpatialItem(delta){const o=spatialState.items.find(x=>x.uid===spatialState.selected);if(o)setSpatialZoom(Math.round((spatialZoomOf(o)+delta)*100));}
 function saveSpatialSilently(){try{localStorage.setItem(SPATIAL_KEY,JSON.stringify({version:5,items:spatialState.items}));}catch(e){showToast('Could not save the room on this device.');}if(typeof renderHomeSpatial==='function')renderHomeSpatial();}
 </script>
@@ -9285,7 +9285,7 @@ function closeMoonlitCarnival(){
   painting=true;
   try{
   if(typeof window.syncCraftedDecorDefs==='function')window.syncCraftedDecorDefs();
-  try{if(typeof window.renderSpatial==='function')window.renderSpatial();}catch(error){console.warn('Cottage definition initialization',error);}
+  try{if(!document.getElementById('spatialDecor')?.classList.contains('open')&&typeof window.renderSpatial==='function')window.renderSpatial();}catch(error){console.warn('Cottage definition initialization',error);}
   const missing=[];
   const fragment=document.createDocumentFragment();
   for(const item of spatialState.items||[]){
