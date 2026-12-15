@@ -1028,7 +1028,7 @@ const egMonthlyBaseTemplates=monthlyQuests.map(q=>({...q}));
 const EG_MONTHLY_EARNED_KEY='eg_monthly_expansions_earned_v1';
 let egMonthlyEarned={};try{egMonthlyEarned=JSON.parse(localStorage.getItem(EG_MONTHLY_EARNED_KEY)||'{}')||{}}catch(e){}
 function egSaveMonthlyEarned(){localStorage.setItem(EG_MONTHLY_EARNED_KEY,JSON.stringify(egMonthlyEarned))}
-function egMonthlyReward(q){const original=egMonthlyBaseTemplates.find(x=>x.id===q.id);const expansion=original?.expansion||q.expansion;const refreshed=localStorage.getItem('eg_monthly_gemstone_refresh_v1')==='true';const earned=!!egMonthlyEarned[q.id]||(expansion&&!!(typeof groveItems!=='undefined'&&groveItems.homeExpansion?.[expansion]));if(expansion&&!earned&&!refreshed){q.expansion=expansion;q.rewardName=original.rewardName;q.rewardIcon='🏠';delete q.postExpansionGemstone}else{delete q.expansion;q.gemstoneReward=3;q.rewardName='3 Gemstones';q.rewardIcon='💎';q.postExpansionGemstone=true}return q}
+function egMonthlyReward(q){const original=egMonthlyBaseTemplates.find(x=>x.id===q.id);const expansion=original?.expansion||q.expansion;const refreshed=localStorage.getItem('eg_monthly_gemstone_refresh_v1')==='true';const earned=!!egMonthlyEarned[q.id]||(expansion&&!!(typeof groveItems!=='undefined'&&groveItems.homeExpansion?.[expansion]));if(expansion&&!earned&&!refreshed){q.expansion=expansion;q.rewardName=original.rewardName;q.rewardIcon='🏠';delete q.gemstoneReward;delete q.postExpansionGemstone}else{delete q.expansion;q.gemstoneReward=3;q.rewardName='3 Gemstones';q.rewardIcon='💎';q.postExpansionGemstone=true}return q}
 let activeTab='daily';let questState={active:[],completed:{daily:[],bonus:[],weekly:[],monthly:[]},progress:{},dailyDate:'',weeklySelected:[]};
 try{const saved=JSON.parse(localStorage.getItem('enchantedGroveQuestStateV5')||'null');if(saved&&Array.isArray(saved.active)&&saved.completed)questState={...questState,...saved,weeklySelected:Array.isArray(saved.weeklySelected)?saved.weeklySelected:[],completed:{...questState.completed,...saved.completed}}}catch(e){}
 function saveQuestState(){try{localStorage.setItem('enchantedGroveQuestStateV5',JSON.stringify(questState))}catch(e){}}
@@ -8847,6 +8847,27 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
    const failed=[];
    for(const name of names){try{localStorage.removeItem(name)}catch(error){failed.push(name);console.error('Could not remove saved key:',name,error)}}
    if(failed.length)throw new Error('Unable to remove '+failed.length+' saved keys: '+failed.join(', '));
+   // Preserve custom task names, but reset built-in monthly expansion rewards.
+   // A saved monthly task library may otherwise restore gemstone-only quests.
+   try{
+    const libraryKey='eg_editable_task_library_v1';
+    const library=JSON.parse(localStorage.getItem(libraryKey)||'null');
+    if(library&&Array.isArray(library.monthly)){
+     const expansions=[
+      ['m-kitchen','kitchen','Cottage Kitchen Expansion'],
+      ['m-bath','sunroom','Cottage Sunroom Expansion'],
+      ['m-closets','loft','Cottage Reading Loft Expansion'],
+      ['m-wholehome','gardenroom','Cottage Garden Room Expansion']
+     ];
+     for(const [id,expansion,rewardName] of expansions){
+      const quest=library.monthly.find(q=>q.id===id);
+      if(quest){quest.expansion=expansion;quest.rewardName=rewardName;quest.rewardIcon='🏠';delete quest.gemstoneReward;delete quest.postExpansionGemstone}
+     }
+     localStorage.setItem(libraryKey,JSON.stringify(library));
+    }
+    localStorage.removeItem('eg_monthly_gemstone_refresh_v1');
+    localStorage.removeItem('eg_monthly_expansions_earned_v1');
+   }catch(error){console.error('Monthly quest fresh-start reset failed:',error);throw error}
    // Marker is optional; failure to write it must not block a successful reset.
    try{localStorage.setItem(resetKey,'done')}catch(error){console.warn('Reset marker unavailable:',error)}
    window.location.reload();
