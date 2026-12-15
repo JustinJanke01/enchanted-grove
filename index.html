@@ -9275,13 +9275,22 @@ function closeMoonlitCarnival(){
 (function(){
  const priorHome=window.openHomeInterior;
  const priorSwitch=window.switchHomeRoom;
+ let painting=false;
+ let lastReport=null;
+ window.egCottageRenderReport=()=>lastReport;
  function paintRoom(){
   const layer=document.getElementById('roomSpatialObjects');
   if(!layer)return;
+  if(painting)return;
+  painting=true;
+  try{
+  if(typeof window.syncCraftedDecorDefs==='function')window.syncCraftedDecorDefs();
+  try{if(typeof window.renderSpatial==='function')window.renderSpatial();}catch(error){console.warn('Cottage definition initialization',error);}
+  const missing=[];
   const fragment=document.createDocumentFragment();
   for(const item of spatialState.items||[]){
    const d=spatialDefs[item.id];
-   if(!d||!d.asset)continue;
+   if(!d||!d.asset){missing.push(item.id);continue;}
    const node=document.createElement('div');
    node.className='spatial-object'+(item.parent?' surface-child':'');
    node.dataset.uid=item.uid;
@@ -9297,8 +9306,11 @@ function closeMoonlitCarnival(){
    fragment.appendChild(node);
   }
   layer.replaceChildren(fragment);
+  lastReport={room:activeHomeRoom,saved:spatialState.items.length,rendered:layer.childElementCount,missing};
+  console.info('[Grove cottage]',lastReport);
   if(typeof spatialApplyDepth==='function')spatialApplyDepth(layer);
   Object.assign(layer.style,{position:'absolute',inset:'0',zIndex:'4',pointerEvents:'none',display:'block',visibility:'visible',opacity:'1'});
+  }finally{painting=false;}
  }
  window.renderHomeSpatial=paintRoom;
  function refreshRoom(){
@@ -9307,12 +9319,15 @@ function closeMoonlitCarnival(){
   requestAnimationFrame(()=>{if(document.getElementById('homeInteriorScreen')?.classList.contains('open'))paintRoom();});
  }
  if(typeof priorHome==='function')window.openHomeInterior=function(){
-  const result=priorHome.apply(this,arguments);refreshRoom();return result;
+  try{return priorHome.apply(this,arguments);}finally{refreshRoom();}
  };
  if(typeof priorSwitch==='function')window.switchHomeRoom=function(room){
   const result=priorSwitch.apply(this,arguments);
   if(activeHomeRoom===room&&document.getElementById('homeInteriorScreen')?.classList.contains('open'))refreshRoom();
   return result;
  };
+ const home=document.getElementById('homeInteriorScreen');
+ if(home)new MutationObserver(()=>{if(home.classList.contains('open'))refreshRoom();}).observe(home,{attributes:true,attributeFilter:['class']});
+ window.addEventListener('pageshow',()=>{if(home?.classList.contains('open'))refreshRoom();});
 })();
 </script>
