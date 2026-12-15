@@ -9270,3 +9270,27 @@ function closeMoonlitCarnival(){
 #egHearthActivity .eg-ha-item small{font-size:10px}
 @media(max-width:700px){#egHearthActivity{bottom:62px;left:8px}}
 </style>
+
+<script id="eg-cottage-first-entry-render">
+(function(){
+ const priorHome=window.openHomeInterior;
+ const priorSwitch=window.switchHomeRoom;
+ function refreshRoom(){
+  if(typeof window.egLoadRoomFurniture==='function')window.egLoadRoomFurniture(activeHomeRoom||'hearth');
+  if(typeof window.syncCraftedDecorDefs==='function')window.syncCraftedDecorDefs();
+  // Prepare the same definitions and artwork mappings as the editor, without opening it.
+  if(typeof window.renderSpatial==='function')window.renderSpatial();
+  if(typeof window.renderHomeSpatial==='function')window.renderHomeSpatial();
+ }
+ if(typeof priorHome==='function')window.openHomeInterior=function(){
+  const result=priorHome.apply(this,arguments);
+  refreshRoom();
+  return result;
+ };
+ if(typeof priorSwitch==='function')window.switchHomeRoom=function(room){
+  const result=priorSwitch.apply(this,arguments);
+  if(activeHomeRoom===room&&document.getElementById('homeInteriorScreen')?.classList.contains('open'))refreshRoom();
+  return result;
+ };
+})();
+</script>
