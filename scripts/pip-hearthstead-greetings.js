@@ -22,7 +22,53 @@
   "You're here! Shall we see what the day brings, or simply enjoy being home for a moment?",
   "I hope you know you don't have to finish every quest. Even Keepers deserve a cozy afternoon.",
   "I heard birdsong by the garden this morning. I think the Grove is in a cheerful mood.",
-  "Do you suppose acorns dream of becoming oak trees? That's a rather big dream for something so small."
+  "Do you suppose acorns dream of becoming oak trees? That's a rather big dream for something so small.",
+  "Fern tried to teach me to hop across the stepping stones. I made it exactly one stone before deciding walking is quite wonderful.",
+  "Clover says the best gardens grow with patience. I think that goes for friendships, too.",
+  "Brook found a stone shaped like a heart. He's keeping it safe beside the water.",
+  "I packed an adventure snack, then ate it while deciding where to adventure. A very successful morning!",
+  "The lanterns look especially golden tonight. Perhaps the stars are feeling a little competitive.",
+  "I tidied my little shelf and found three things I'd forgotten I loved. What a splendid surprise!",
+  "Marigold sang a tune so lovely that even the breeze seemed to stop and listen.",
+  "Tansy says snowflakes never land in quite the same way. Isn't that a marvelous thought?",
+  "Would you like to know a secret? Sometimes I talk to the flowers. They are excellent listeners.",
+  "A small task done with love is still a very big kind of magic.",
+  "I put the kettle on for us. Then I remembered I hadn't filled it with water. Nearly perfect!",
+  "I saw a snail crossing the path and decided not to rush him. He seemed to have somewhere important to be.",
+  "Every cottage has a story. Ours is written in all the little things we care for.",
+  "I've been collecting nice words today. So far my favorite is 'hush'. It sounds exactly like it feels.",
+  "The Grove has plenty of room for slow mornings and second tries.",
+  "Do you think the moon ever peeks through the clouds just to see how we're doing?",
+  "An acorn fell right beside me. I think the oak tree was trying to say hello.",
+  "I was practicing my brave adventurer face. Clover said I looked like I'd smelled a lemon.",
+  "There's a soft patch of moss by the path that feels like a pillow made for forest folk.",
+  "I heard the river laughing over its stones. Brook insists that's just how rivers talk.",
+  "If today feels busy, we can choose one small thing and let that be enough.",
+  "I found a feather near the garden. I wonder what story it carried here.",
+  "I made a list of important things: tea, sunshine, friends, and remembering where I put my list.",
+  "The morning dew made every leaf sparkle. It was like the Grove had dressed up just for us.",
+  "Sometimes the best adventure is coming home and finding everything just as cozy as you left it.",
+  "I've been thinking of names for the clouds. That fluffy one is definitely a Biscuit.",
+  "There's a little breeze today that smells like fresh earth and new beginnings.",
+  "I think our cottage looks happiest when it's full of stories, not when everything is perfect.",
+  "Would you believe I lost an acorn in my own pocket? Found it beside a very old crumb.",
+  "I love the sound of footsteps coming home. It means another story is about to begin.",
+  "Even the tallest trees started out as something small. We can grow at our own pace.",
+  "Perhaps we'll discover something wonderful today. Perhaps we'll discover a good place to sit. Either would be lovely.",
+  "Someone left a tiny daisy by my doorstep. I suspect a very thoughtful bunny.",
+  "I was watching the fireflies last evening. They seemed to be writing secret letters in the dark.",
+  "Let's make Hearthstead a little brighter today, one cheerful corner at a time.",
+  "Have you ever noticed how the light changes in the reading loft? It makes every book look like a treasure.",
+  "I tried to count all the stars last night. I got sleepy somewhere around twenty-seven.",
+  "The garden doesn't mind if we visit for only a minute. It's always happy to see us.",
+  "I think the best treasures are the ones that remind us of a good day.",
+  "There's no race to finish everything. The Grove will be here tomorrow, and so will I.",
+  "I polished a little lantern this morning. Now it shines like it's holding a piece of sunset.",
+  "Sometimes I wonder what the trees would write if they kept journals. Probably lots of weather reports.",
+  "I found a perfect spot for a picnic. It has shade, flowers, and absolutely no ants so far.",
+  "Today feels like a good day to put something back where it belongs and call that a victory.",
+  "I hope you find one lovely, unexpected thing today. I'll be looking for one too.",
+  "Do you hear that? The wind in the branches sounds like the Grove humming us a welcome-home song."
  ];
  let state={};
  try{state=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
@@ -57,7 +103,10 @@
    state.lastMilestone=n;save();
    if(eligible.length){say(eligible.map(x=>milestones[x]).join(' '));return}
   }
-  lastGreeting=(lastGreeting+1)%greetings.length;
+  const available=greetings.map((_,i)=>i).filter(i=>i!==lastGreeting && !(state.recentGreetings||[]).includes(i));
+  const pool=available.length?available:greetings.map((_,i)=>i).filter(i=>i!==lastGreeting);
+  lastGreeting=pool[Math.floor(Math.random()*pool.length)];
+  state.recentGreetings=[...(state.recentGreetings||[]),lastGreeting].slice(-Math.min(12,greetings.length-1));save();
   say(greetings[lastGreeting]);
  }
  // A completed level-up is handled on the next return to Hearthstead,
