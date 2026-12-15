@@ -1164,7 +1164,7 @@ function keeperLevel(){let level=1;while(keeper.xp>=keeperXpForLevel(level+1))le
 function levelTitle(level){if(level>=20)return 'Guardian of the Grove';if(level>=15)return 'Warden of the Wilds';if(level>=10)return 'Heartwood Champion';if(level>=6)return 'Hearthstead Steward';if(level>=3)return 'Grove Apprentice';return 'New Keeper'}
 function renderKeeper(){const level=keeperLevel(),base=keeperXpForLevel(level),needed=keeperXpNeeded(level),within=keeper.xp-base,progress=Math.max(0,Math.min(100,within/needed*100));const label=`Level ${level} · ${levelTitle(level)}`;document.getElementById('levelLabel').textContent=label;const topFill=document.getElementById('topXpFill');if(topFill)topFill.style.width=progress+'%';document.getElementById('acornCount').textContent='🌰 '+keeper.acorns;document.getElementById('bondTokenCount').textContent='🌸 '+keeper.bondTokens;const pl=document.getElementById('profileLevel');if(pl)pl.textContent=label;const xp=document.getElementById('xpLabel');if(xp)xp.textContent=within+' / '+needed+' XP';const fill=document.getElementById('xpFill');if(fill)fill.style.width=progress+'%';const next=document.getElementById('levelNextText');if(next)next.textContent=(needed-within)+' XP to your next level ('+needed+' XP required at this level).';const sat=document.getElementById('satchelSummary');if(sat)sat.textContent=`🌰 ${keeper.acorns} acorns · 🌸 ${keeper.bondTokens} bond tokens`;const ms=document.getElementById('milestoneSummary');if(ms)ms.textContent=`${keeper.xp} total experience earned · ${Math.max(0,level-1)} level milestones reached.`}
 function openProgress(){closePanels();document.getElementById('progressDrawer').classList.add('open');document.getElementById('backdrop').classList.add('open');renderKeeper()}
-function grantQuestRewards(q){const old=keeperLevel();keeper.xp+=Number(q.xp)||0;const reward=String(q.rewardName||'');const acorn=reward.match(/(\d+)\s*acorns?/i);if(acorn)keeper.acorns+=Number(acorn[1]);saveKeeper();renderKeeper();const now=keeperLevel();if(now>old){showToast(`✨ Level up! You are now Level ${now}: ${levelTitle(now)}!`);const newly=regions.filter(r=>r.unlockLevel===now);if(newly.length)setTimeout(()=>showToast(`🗺️ New region unlocked: ${newly.map(r=>r.name).join(', ')}!`),900)}}
+function grantQuestRewards(q){const old=keeperLevel();keeper.xp+=Number(q.xp)||0;const reward=String(q.rewardName||'');const acorn=reward.match(/(\d+)\s*acorns?/i);if(acorn)keeper.acorns+=Number(acorn[1]);saveKeeper();renderKeeper();const now=keeperLevel();if(now>old){const newly=regions.filter(r=>r.unlockLevel>old&&r.unlockLevel<=now);if(newly.length)setTimeout(()=>showToast(`🗺️ New region unlocked: ${newly.map(r=>r.name).join(', ')}!`),900)}}
 
 
 // Hearthstead crafting, decoration placement, and collection (Step 8)
@@ -8970,3 +8970,5 @@ function closeMoonlitCarnival(){
 </style>
 
 <script src="competitions/mountain-games.js" defer></script>
+
+<script src="scripts/level-milestones.js"></script>
