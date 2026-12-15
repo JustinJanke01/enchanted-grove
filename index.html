@@ -601,14 +601,12 @@ button{font:inherit;cursor:pointer;border:0}
   <button class="hotspot carnival-entry" onclick="openMoonlitCarnival()"><span>🎪</span>Carnival</button>
   <button class="hotspot market" onclick="openHearthsteadMarket()"><span>🧺</span>Marketplace</button>
   <button class="hotspot dock" onclick="openCreatureExpeditions()"><span>🛶</span>Creature Expeditions</button>
+  <button class="hotspot eg-world-travel-sign" onclick="openWorldMap()" aria-label="Travel to World Map"><span aria-hidden="true">🗺️</span><strong>World Map</strong><span class="eg-travel-arrow" aria-hidden="true">↓</span></button>
  </div>
 
  <div class="map-tools"><button onclick="zoomBy(1.18)" aria-label="Zoom in">+</button><button onclick="zoomBy(.84)" aria-label="Zoom out">−</button><button onclick="resetView()" aria-label="Reset map">⌂</button></div>
  <div class="footer-hint">Drag to explore · Pinch or use + / − to zoom</div>
- <div class="top-shortcuts" aria-label="Grove navigation">
-  <button class="top-shortcut-btn" onclick="openDrawer('quests')" aria-label="Open Quest Log"><i>📜</i><span>Quest Log</span></button>
-  <button class="top-shortcut-btn" onclick="openWorldMap()" aria-label="Open World Map"><i>🗺️</i><span>World Map</span></button>
- </div>
+
  
  <div class="backdrop" id="backdrop" onclick="if(!document.getElementById('marketplaceDrawer')?.classList.contains('open'))closePanels()"></div>
  <section class="location-panel" id="locationPanel"><div class="panel-head"><h2 id="locationTitle">Location</h2><button class="close" onclick="closePanels()">✕</button></div><p id="locationDesc"></p><div class="panel-actions"><button class="primary" id="locationAction" onclick="locationAction()">Explore</button><button class="secondary" onclick="closePanels()">Back to village</button></div></section>
@@ -9209,6 +9207,7 @@ function closeMoonlitCarnival(){
  const bar=document.createElement('div');bar.id='egGlobalResourceHUD';bar.setAttribute('role','group');bar.setAttribute('aria-label','Resource balances');
  const defs=[['Acorns','🌰','Acorns'],['Moonwood','🪵','Moonwood'],['MoonpetalSilk','🌸','Moonpetal Silk'],['Riverglass','💧','Riverglass'],['Frostcrystal','❄️','Frostcrystal'],['Sunpetal','🌻','Sunpetal']];
  const chips=defs.map(([key,icon,label])=>{const chip=document.createElement('span');chip.className='eg-resource-chip';chip.title=label;const symbol=document.createElement('span');symbol.textContent=icon;symbol.setAttribute('aria-hidden','true');const value=document.createElement('span');value.textContent='0';chip.append(symbol,value);bar.appendChild(chip);return {key,label,chip,value}});
+ const quest=document.createElement('button');quest.type='button';quest.id='egGlobalQuestLog';quest.setAttribute('aria-label','Open Quest Log');quest.innerHTML='<span aria-hidden="true">📜</span><strong>Quest Log</strong>';quest.onclick=()=>{const drawer=document.getElementById('questDrawer');if(drawer.classList.contains('open')){drawer.classList.remove('open');document.getElementById('backdrop').classList.remove('open');return;}openDrawer('quests');};bar.appendChild(quest);
  document.body.appendChild(bar);
  function sync(){
   for(const {key,label,chip,value} of chips){
@@ -9221,3 +9220,14 @@ function closeMoonlitCarnival(){
  sync();setInterval(sync,250);
 })();
 </script>
+
+<style id="eg-persistent-quest-and-travel">
+#egGlobalQuestLog{display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 12px;border:1px solid #b89550;border-radius:9px;background:linear-gradient(#fff5d8,#e9d3a1);color:#3e5035;box-shadow:0 2px 3px #42331e33,inset 0 1px #fff9e9;font:700 12px Georgia,serif;white-space:nowrap;cursor:pointer}
+#egGlobalQuestLog span{font-size:17px;line-height:1}
+#egGlobalQuestLog:hover{background:#fff2c8}
+#questDrawer.open{z-index:2147482000!important}
+#world .eg-world-travel-sign{left:50%;top:91%;display:flex;align-items:center;gap:8px;padding:9px 15px;border:2px solid #c6a76b;border-radius:10px;background:linear-gradient(#526b43,#344c34);color:#fff2d1;box-shadow:0 4px 0 #253b29,0 6px 12px #14291d66;font:700 15px Georgia,serif;white-space:nowrap}
+#world .eg-world-travel-sign span{font-size:21px}
+#world .eg-world-travel-sign .eg-travel-arrow{font-size:25px;color:#f5d99b}
+@media(max-width:700px){#egGlobalQuestLog{padding:4px 7px;font-size:11px;gap:3px}#egGlobalQuestLog span{font-size:14px}}
+</style>
