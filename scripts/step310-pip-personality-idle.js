@@ -112,6 +112,74 @@
   content:'♪';position:absolute;top:-12%;right:-8%;color:#d4a64e;text-shadow:0 0 5px #fff3bc;pointer-events:none;opacity:0;animation:egMarigoldNote 5.8s linear infinite;
  }
  @keyframes egMarigoldNote{0%,12%,48%,100%{opacity:0;translate:0 3px}20%,36%{opacity:1;translate:3px -8px}}
+
+ /* Expressive roaming loops: discrete facing changes avoid squeezing through zero. */
+ @keyframes egFernIdle{
+  0%,5%{translate:0 0;scale:1;rotate:0deg}
+  10%{translate:0 0;scale:1.2 .78}
+  20%{translate:18px -28px;scale:.94 1.12;rotate:-8deg}
+  30%{translate:36px 0;scale:1.12 .88;rotate:0deg}
+  40%{translate:49px -22px;scale:1;rotate:-5deg}
+  49%,50%{translate:60px 0;scale:1;rotate:0deg}
+  50.1%,55%{translate:60px 0;scale:-1 1}
+  65%{translate:40px -30px;scale:-.94 1.12}
+  75%{translate:20px 0;scale:-1.12 .88}
+  85%{translate:10px -22px;scale:-1 1}
+  95%,99%{translate:0 0;scale:-1 1;rotate:0deg}
+  100%{translate:0 0;scale:1;rotate:0deg}
+ }
+ @keyframes egCloverIdle{
+  0%,5%{translate:0 0;scale:1;rotate:0deg}
+  12%{translate:12px -22px;rotate:8deg}
+  20%{translate:24px 0;rotate:0deg;scale:1.12 .9}
+  30%{translate:36px -27px;scale:1;rotate:-8deg}
+  40%,44%{translate:48px 0;rotate:0deg;scale:1}
+  44.1%,49%{translate:48px 0;scale:-1 1}
+  59%{translate:32px -25px;rotate:9deg}
+  69%{translate:16px 0;rotate:0deg}
+  79%{translate:8px -20px;rotate:-8deg}
+  89%,95%{translate:0 0;rotate:0deg;scale:-1 1}
+  95.1%,100%{translate:0 0;scale:1;rotate:0deg}
+ }
+ @keyframes egBrookIdle{
+  0%,100%{translate:0 0;rotate:0deg;scale:1}
+  12%{translate:-20px -10px;rotate:-15deg}
+  24%,28%{translate:-34px 0;rotate:0deg;scale:1}
+  28.1%{translate:-34px 0;scale:-1 1}
+  40%{translate:-12px -15px;rotate:12deg;scale:-1 1}
+  52%{translate:12px -18px;rotate:-12deg}
+  64%,68%{translate:34px 0;rotate:0deg;scale:-1 1}
+  68.1%{translate:34px 0;scale:1}
+  80%{translate:17px -12px;rotate:-12deg}
+  92%{translate:0 0;rotate:0deg;scale:1.1 .9}
+ }
+ @keyframes egTansyIdle{
+  0%,4%{translate:0 0;scale:1;rotate:0deg}
+  12%{translate:14px -7px;rotate:-6deg}
+  20%{translate:28px 0;rotate:0deg}
+  28%{translate:42px -7px;rotate:-6deg}
+  36%{translate:56px 0;rotate:0deg}
+  44%,48%{translate:70px -5px;rotate:0deg;scale:1}
+  48.1%,53%{translate:70px -5px;scale:-1 1}
+  61%{translate:56px 0;rotate:0deg}
+  69%{translate:42px -7px;rotate:6deg}
+  77%{translate:28px 0;rotate:0deg}
+  85%{translate:14px -7px;rotate:6deg}
+  93%,97%{translate:0 0;rotate:0deg;scale:-1 1}
+  97.1%,100%{translate:0 0;scale:1;rotate:0deg}
+ }
+ @keyframes egMarigoldIdle{
+  0%,100%{translate:0 0;rotate:0deg;scale:1}
+  12%{translate:-15px -12px;rotate:-18deg}
+  24%,28%{translate:-28px 0;rotate:0deg;scale:1}
+  28.1%{translate:-28px 0;scale:-1 1}
+  40%{translate:-8px -23px;rotate:18deg}
+  52%{translate:12px -18px;rotate:-18deg}
+  64%,68%{translate:28px 0;rotate:0deg;scale:-1 1}
+  68.1%{translate:28px 0;scale:1}
+  80%{translate:14px -22px;rotate:18deg}
+  92%{translate:0 0;rotate:0deg;scale:1.12 .85}
+ }
  @media(prefers-reduced-motion:reduce){
    .spatial-object[data-type="companion"] img,
    .spatial-object[data-type="companion"]::after{
