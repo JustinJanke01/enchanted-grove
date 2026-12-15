@@ -2913,8 +2913,11 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
    const width=inner.offsetWidth||1536,height=inner.offsetHeight||1024;
    if(w<10||h<10)return;
    const fitScale=Math.min(w/width,h/height);
-   scale=clamp(Math.max(w/width,h/height)*1.25,.12,2.5);
-   tx=(w-width*scale)/2;ty=(h-height*scale)/2;apply();
+   scale=clamp(Math.max(w/width,h/height)*1.65,.12,2.5);
+   const pin=inner.querySelector('.kingdom-pin[aria-label^="Hearthstead:"]');
+   const [px,py]=mapPinPositions.hearthstead;
+   const focusX=pin?pin.offsetLeft:width*px/100,focusY=pin?pin.offsetTop:height*py/100;
+   tx=w/2-focusX*scale;ty=h/2-focusY*scale;apply();
  }
  function zoomAt(next,cx=viewport.clientWidth/2,cy=viewport.clientHeight/2){
    next=clamp(next,Math.min(viewport.clientWidth/(inner.offsetWidth||1536),viewport.clientHeight/(inner.offsetHeight||1024),.12),2.5);
