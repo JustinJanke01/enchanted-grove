@@ -9455,30 +9455,7 @@ function closeMoonlitCarnival(){
 })();
 </script>
 
-<style id="eg-global-resource-hud-style">
-.app>.topbar>.resources{visibility:hidden}
-#egGlobalResourceHUD{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;justify-content:center;gap:5px;padding:4px 7px;background:#f8f3e5;border:1px solid #b7c3a2;border-radius:0 0 12px 12px;box-shadow:0 2px 7px #203b2922;color:#304b37;font:700 12px system-ui;max-width:98vw;box-sizing:border-box}
-#egGlobalResourceHUD .eg-resource-chip{display:flex;align-items:center;gap:3px;white-space:nowrap;padding:3px 6px;border-radius:8px;background:#e9eddd;font-variant-numeric:tabular-nums}
-@media(max-width:700px){#egGlobalResourceHUD{top:auto;bottom:0;border-radius:12px 12px 0 0;gap:3px;padding:4px;flex-wrap:wrap;width:max-content}#egGlobalResourceHUD .eg-resource-chip{font-size:11px;padding:3px 4px}}
-</style>
-<script id="eg-global-resource-hud">
-(function(){
- const bar=document.createElement('div');bar.id='egGlobalResourceHUD';bar.setAttribute('role','group');bar.setAttribute('aria-label','Resource balances');
- const defs=[['Acorns','🌰','Acorns'],['Moonwood','🪵','Moonwood'],['MoonpetalSilk','🌸','Moonpetal Silk'],['Riverglass','💧','Riverglass'],['Frostcrystal','❄️','Frostcrystal'],['Sunpetal','🌻','Sunpetal'],['Gemstones','💎','Gemstones']];
- const chips=defs.map(([key,icon,label])=>{const chip=document.createElement('span');chip.className='eg-resource-chip';chip.title=label;const symbol=document.createElement('span');symbol.textContent=icon;symbol.setAttribute('aria-hidden','true');const value=document.createElement('span');value.textContent='0';chip.append(symbol,value);bar.appendChild(chip);return {key,label,chip,value}});
- const quest=document.createElement('button');quest.type='button';quest.id='egGlobalQuestLog';quest.setAttribute('aria-label','Open Quest Log');quest.innerHTML='<span aria-hidden="true">📜</span><strong>Quest Log</strong>';quest.onclick=()=>{const drawer=document.getElementById('questDrawer');if(drawer.classList.contains('open')){drawer.classList.remove('open');document.getElementById('backdrop').classList.remove('open');return;}openDrawer('quests');};bar.appendChild(quest);
- document.body.appendChild(bar);
- function sync(){
-  for(const {key,label,chip,value} of chips){
-   const amount=key==='Acorns'?(typeof keeper!=='undefined'?keeper.acorns:0):(typeof egWorld!=='undefined'?egWorld.resources?.[key]:0);
-   const n=String(Number(amount)||0);
-   if(value.textContent!==n){value.textContent=n;chip.setAttribute('aria-label',label+': '+n)}
-   else if(!chip.hasAttribute('aria-label'))chip.setAttribute('aria-label',label+': '+n);
-  }
- }
- sync();setInterval(sync,250);
-})();
-</script>
+<!-- Global resources are managed by scripts/resource-hud.js. -->
 
 <style id="eg-persistent-quest-and-travel">
 #egGlobalQuestLog{display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 12px;border:1px solid #b89550;border-radius:9px;background:linear-gradient(#fff5d8,#e9d3a1);color:#3e5035;box-shadow:0 2px 3px #42331e33,inset 0 1px #fff9e9;font:700 12px Georgia,serif;white-space:nowrap;cursor:pointer}
@@ -10025,97 +10002,7 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
 })();
 </script>
 
-<script>
-(function(){
- const viewport=document.getElementById('kingdomArtWrap');
- if(!viewport)return;
- let inner=viewport.querySelector('.kingdom-map-inner');
- if(!inner){inner=document.createElement('div');inner.className='kingdom-map-inner';const art=viewport.querySelector('.kingdom-art'),pins=viewport.querySelector('#kingdomPins');if(!art||!pins)return;viewport.appendChild(inner);inner.append(art,pins);}
- inner.style.setProperty('width','1648px','important');inner.style.setProperty('height','928px','important');
- const pointers=new Map();let drag=null,pinchStart=null;
- let scale=1,tx=0,ty=0;
- const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
- const minZoom=()=>Math.max(viewport.clientWidth/1648,viewport.clientHeight/928,.12);
- function apply(){if(!Number.isFinite(scale)||!Number.isFinite(tx)||!Number.isFinite(ty)){scale=minZoom();tx=0;ty=0;}if(viewport.clientWidth&&viewport.clientHeight){scale=Math.max(minZoom(),scale);const bound=(p,v,n)=>n<=v?(v-n)/2:Math.max(v-n,Math.min(0,p));tx=bound(tx,viewport.clientWidth,1648*scale);ty=bound(ty,viewport.clientHeight,928*scale)}inner.style.setProperty('transform',`translate3d(${tx}px,${ty}px,0) scale(${scale})`,'important');}
- function fitWorld(){
-   const w=viewport.clientWidth,h=viewport.clientHeight;
-   // Start closer than the full-kingdom fit while keeping the map centered.
-   // The user can still pan to the edges and zoom out for the full overview.
-   const width=inner.offsetWidth||1648,height=inner.offsetHeight||928;
-   if(w<10||h<10)return;
-   const fitScale=Math.min(w/width,h/height);
-   scale=Math.max(.408,minZoom()*1.15);
-   const focusX=width*.5112,focusY=height*.49;
-   tx=w/2-focusX*scale;ty=h/2-focusY*scale;apply();
- }
- function zoomAt(next,cx=viewport.clientWidth/2,cy=viewport.clientHeight/2){
-   if(!Number.isFinite(next)||!viewport.clientWidth||!viewport.clientHeight)return;next=clamp(next,minZoom(),Math.max(2.5,minZoom()));
-   const wx=(cx-tx)/scale,wy=(cy-ty)/scale;
-   scale=next;tx=cx-wx*scale;ty=cy-wy*scale;apply();
- }
- function zoomBy(f){zoomAt(scale*f);}
- window.resetKingdomMap=fitWorld;
- window.setKingdomZoom=function(v){zoomAt(v)};
- const controls=document.querySelector('#worldMapDrawer .world-map-zoom');
- if(controls){
-   const buttons=controls.querySelectorAll('button');
-   if(buttons[0])buttons[0].onclick=()=>{userMoved=true;zoomBy(.85)};
-   if(buttons[1])buttons[1].onclick=fitWorld;
-   if(buttons[2])buttons[2].onclick=()=>{userMoved=true;zoomBy(1.18)};
- }
- viewport.addEventListener('pointerdown',e=>{
-   if(e.target.closest('.kingdom-pin')||e.target.closest('button'))return;
-   if(!e.target.closest('.eg-living-nav polygon'))viewport.setPointerCapture(e.pointerId);
-   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-   if(pointers.size===1)drag={x:e.clientX,y:e.clientY,tx,ty};
-   if(pointers.size===2){
-     const a=[...pointers.values()];
-     pinchStart={distance:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),scale,cx:(a[0].x+a[1].x)/2,cy:(a[0].y+a[1].y)/2};
-   }
- });
- viewport.addEventListener('pointermove',e=>{
-   if(!pointers.has(e.pointerId))return;
-   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-   if(pointers.size===1&&drag){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>10&&!viewport.hasPointerCapture(e.pointerId))viewport.setPointerCapture(e.pointerId);tx=drag.tx+(e.clientX-drag.x);ty=drag.ty+(e.clientY-drag.y);apply();}
-   else if(pointers.size===2&&pinchStart){
-     const a=[...pointers.values()],dist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
-     const cx=(a[0].x+a[1].x)/2,cy=(a[0].y+a[1].y)/2;
-     const r=viewport.getBoundingClientRect();if(pinchStart.distance>8&&dist>8)zoomAt(pinchStart.scale*dist/pinchStart.distance,cx-r.left,cy-r.top);
-   }
- });
- ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>viewport.addEventListener(ev,e=>{
-   pointers.delete(e.pointerId);if(pointers.size<2)pinchStart=null;if(pointers.size===1){const p=[...pointers.values()][0];drag={x:p.x,y:p.y,tx,ty}}else if(!pointers.size)drag=null;
- }));
- const mapDrawer=document.getElementById('worldMapDrawer');
- const oldOpen=window.openWorldMap;
- let centerFrame=0,centerRetries=0,lastWidth=0,lastHeight=0,userMoved=false;
- function centerWhenReady(){
-   cancelAnimationFrame(centerFrame);
-   centerFrame=requestAnimationFrame(()=>{
-     if(!mapDrawer.classList.contains('open')||userMoved||pointers.size)return;
-     const w=viewport.clientWidth,h=viewport.clientHeight;
-     if(w<=0||h<=0){if(centerRetries++<30)centerFrame=requestAnimationFrame(centerWhenReady);return}
-     const changed=w!==lastWidth||h!==lastHeight;
-     lastWidth=w;lastHeight=h;
-     fitWorld();
-     if(centerRetries++<12)centerFrame=requestAnimationFrame(centerWhenReady);
-   });
- }
- // Each entry starts from a centered map, even after navigation or a layout change.
- window.openWorldMap=function(){
-   userMoved=false;centerRetries=0;lastWidth=0;lastHeight=0;
-   if(typeof oldOpen==='function')oldOpen.apply(this,arguments);
-   fitWorld();centerWhenReady();
- };
- viewport.addEventListener('pointerdown',()=>{userMoved=true},{passive:true});
- viewport.addEventListener('wheel',()=>{userMoved=true},{passive:true});
- if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(mapDrawer.classList.contains('open')&&!userMoved)centerWhenReady()}).observe(viewport);
- window.addEventListener('resize',()=>{if(mapDrawer.classList.contains('open')){userMoved=false;centerRetries=0;centerWhenReady()}});
- window.addEventListener('pageshow',()=>{if(mapDrawer.classList.contains('open')){userMoved=false;centerRetries=0;centerWhenReady()}});
- new MutationObserver(()=>{if(mapDrawer.classList.contains('open')){userMoved=false;centerRetries=0;centerWhenReady()}}).observe(mapDrawer,{attributes:true,attributeFilter:['class']});
- if(mapDrawer.classList.contains('open'))centerWhenReady();
-})();
-</script>
+<!-- World map camera is managed by scripts/living-world/world-camera.js. -->
 
 <script id="eg-category-stable-room">
 (function(){
@@ -10697,3 +10584,5 @@ for(const id of ['spatialObjects','roomSpatialObjects']){const layer=document.ge
 <script src="scripts/ancient-ward-fireplace-animation.js?v=1"></script>
 <script src="scripts/five-realms-tapestry-animation.js?v=1"></script>
 <script src="scripts/worldtree-sanctuary-seat-animation.js?v=1"></script>
+<script src="scripts/resource-hud.js?v=1"></script>
+<script src="scripts/living-world/world-camera.js?v=1"></script>
