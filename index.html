@@ -10471,3 +10471,27 @@ function fix(){names.forEach((name,i)=>{const id='gem-wonder-'+(i+1),asset='deco
 new MutationObserver(fix).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});fix();
 })();
 </script>
+<script id="eg-retire-four-legacy-recipes">
+(function(){
+ const retired=new Set(['mp-moonflower-lantern','shared-moonflower-lantern','mp-petalwind-chimes','shared-petalwind-chimes','shared-mossbell-fountain','mp-blossom-arch','shared-blossom-arch']);
+ const names=new Set(['Moonflower Lantern','Petalwind Chimes','Mossbell Fountain','Blossom Arch']);
+ const remove=x=>retired.has(typeof x==='string'?x:x?.id)||names.has(x?.name);
+ function prune(list){if(Array.isArray(list))for(let i=list.length-1;i>=0;i--)if(remove(list[i]))list.splice(i,1);}
+ function clean(){
+  for(const list of [window.egSharedRecipeIds,window.egMoonpetalAllowedRecipeIds,window.egSharedRecipeCatalog,window.egMoonpetalRecipeCatalog,window.egCrossRegionRecipeCatalog,window.egKnownRecipes,typeof recipes!=='undefined'?recipes:null,typeof decorCatalog!=='undefined'?decorCatalog:null])prune(list);
+  if(typeof spatialDefs!=='undefined')for(const id of retired)delete spatialDefs[id];
+  if(typeof groveItems!=='undefined'&&groveItems){for(const key of ['crafted','stored','placed'])prune(groveItems[key]);for(const id of retired)if(groveItems.craftedCounts)delete groveItems.craftedCounts[id];}
+  if(typeof spatialState!=='undefined')prune(spatialState.items);
+ }
+ function migrate(){
+  clean();
+  try{const key='enchantedGroveKnownRecipesV1',known=JSON.parse(localStorage.getItem(key)||'[]');prune(known);localStorage.setItem(key,JSON.stringify(known));
+   for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!/^eg_spatial_room_v[12](?:_|$)/.test(k))continue;const data=JSON.parse(localStorage.getItem(k)||'null');if(data&&Array.isArray(data.items)){prune(data.items);localStorage.setItem(k,JSON.stringify(data));}}
+  }catch(e){console.warn('Retired recipe cleanup',e)}
+  if(typeof saveItems==='function')saveItems();
+ }
+ for(const name of ['egLearnRecipe','egCraftSharedRecipe','addSpatialItem','chooseSpatialCatalogItem']){const prior=window[name];if(typeof prior==='function')window[name]=function(id){if(retired.has(id))return false;clean();return prior.apply(this,arguments)};}
+ for(const name of ['renderSpatial','renderHomeSpatial','renderWorkshop','egOpenLibraryArea','openCloverArchive','egRefreshSharedArchive']){const prior=window[name];if(typeof prior==='function')window[name]=function(){clean();const result=prior.apply(this,arguments);clean();return result};}
+ migrate();if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',migrate,{once:true});
+})();
+</script>
