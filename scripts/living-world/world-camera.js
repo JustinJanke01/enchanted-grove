@@ -20,6 +20,7 @@
     #worldMapDrawer #kingdomArtWrap.panning{cursor:grabbing}
     #worldMapDrawer .kingdom-map-inner,#worldMapDrawer .kingdom-art,#worldMapDrawer #kingdomPins{width:1648px!important;height:928px!important}
     #worldMapDrawer .kingdom-map-inner{inset:auto!important;left:0!important;top:0!important;transform-origin:0 0!important;transition:none!important}
+    #worldMapDrawer #kingdomArtWrap.eg-camera-managed:not(.eg-camera-ready) .kingdom-map-inner{visibility:hidden!important}
     #worldMapDrawer .kingdom-art{object-fit:fill!important;pointer-events:none!important;user-select:none;-webkit-user-drag:none}
     #worldMapDrawer .world-map-zoom{position:absolute!important;right:10px!important;top:10px!important;gap:5px!important;background:#263f31ed!important;border:1px solid #b99b60!important;border-radius:12px!important;padding:5px!important;box-shadow:0 3px 12px #15271955!important}
     #worldMapDrawer .world-map-zoom button{width:34px;height:34px}
@@ -27,10 +28,11 @@
     #worldMapDrawer .world-map-zoom span{min-width:40px}
     #worldMapDrawer .map-legend{display:none!important}
   `;document.head.appendChild(style);
+  viewport.classList.add('eg-camera-managed');
   const controls=drawer.querySelector('.world-map-zoom'),buttons=controls?Array.from(controls.querySelectorAll('button')):[];
   const readout=document.getElementById('kingdomZoomReadout');
   const pointers=new Map();
-  let scale=1,tx=0,ty=0,drag=null,pinch=null,gesture=false,initialized=false,frame=0,oldW=0,oldH=0;
+  let scale=1,tx=0,ty=0,drag=null,pinch=null,gesture=false,initialized=false,atDefault=true,frame=0,oldW=0,oldH=0,retries=0;
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   function dimensions(){return {w:viewport.clientWidth,h:viewport.clientHeight};}
   function minZoom(w,h){return Math.max(.08,Math.min(w/W,h/H)*.88);}
@@ -49,17 +51,21 @@
     if(readout)readout.textContent=Math.round(scale/Math.min(w/W,h/H)*100)+'%';
     if(buttons[0])buttons[0].disabled=scale<=minZoom(w,h)+.00001;
     if(buttons[2])buttons[2].disabled=scale>=maxZoom(w,h)-.00001;
-    oldW=w;oldH=h;
+    oldW=w;oldH=h;viewport.classList.add('eg-camera-ready');
   }
   function reset(){
     const {w,h}=dimensions();if(!(w>0&&h>0))return;
-    scale=Math.max(w/W,h/H)*1.17;
+    // Use one slightly wider default on both initial entry and Home/reset.
+    atDefault=true;
+    const cover=Math.max(w/W,h/H),fit=Math.min(w/W,h/H);
+    scale=Math.max(cover*.98,fit*1.05);
     // Hearthstead is the map's central landmark; retain the relaxed default.
     tx=w/2-W*.5112*scale;ty=h/2-H*.49*scale;initialized=true;apply();
   }
   function zoomAt(next,cx,cy){
     const {w,h}=dimensions();if(!(w>0&&h>0)||!Number.isFinite(next))return;
     if(!initialized)reset();
+    atDefault=false;
     const anchorX=Number.isFinite(cx)?cx:w/2,anchorY=Number.isFinite(cy)?cy:h/2;
     const worldX=(anchorX-tx)/scale,worldY=(anchorY-ty)/scale;
     scale=clamp(next,minZoom(w,h),maxZoom(w,h));
@@ -75,7 +81,7 @@
     const [a,b]=Array.from(pointers.values());if(!a||!b)return;
     const x=(a.x+b.x)/2,y=(a.y+b.y)/2;
     pinch={distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),scale,worldX:(x-tx)/scale,worldY:(y-ty)/scale};
-    gesture=true;for(const id of pointers.keys())capture(id);viewport.classList.add('panning');
+    atDefault=false;gesture=true;for(const id of pointers.keys())capture(id);viewport.classList.add('panning');
   }
   viewport.addEventListener('pointerdown',e=>{
     if(e.pointerType==='mouse'&&e.button!==0)return;
@@ -96,7 +102,7 @@
     if(pointers.size===1&&drag){
       const dx=p.x-drag.x,dy=p.y-drag.y;
       if(!gesture&&Math.hypot(dx,dy)<7)return;
-      if(!gesture){gesture=true;capture(e.pointerId);viewport.classList.add('panning');}
+      if(!gesture){atDefault=false;gesture=true;capture(e.pointerId);viewport.classList.add('panning');}
       tx=drag.tx+dx;ty=drag.ty+dy;apply();e.preventDefault();
     }
   },{passive:false});
@@ -119,21 +125,36 @@
   },{passive:false});
   function resize(){
     if(!drawer.classList.contains('open'))return;
-    const {w,h}=dimensions();if(!(w>0&&h>0))return;
-    if(!initialized){reset();return;}
+    const {w,h}=dimensions();
+    if(!(w>0&&h>0)){if(retries++<20)schedule();return;}
+    retries=0;
+    if(!initialized||(atDefault&&(w!==oldW||h!==oldH))){reset();return;}
     if(w===oldW&&h===oldH)return;
     const worldX=(oldW/2-tx)/scale,worldY=(oldH/2-ty)/scale;
     // Resizing or rotating the device preserves the viewed location.
     scale=clamp(scale,minZoom(w,h),maxZoom(w,h));tx=w/2-worldX*scale;ty=h/2-worldY*scale;apply();
   }
   function schedule(){cancelAnimationFrame(frame);frame=requestAnimationFrame(resize);}
+  function beginEntry(){
+    pointers.clear();pinch=drag=null;gesture=false;initialized=false;atDefault=true;retries=0;
+    viewport.classList.remove('panning','eg-camera-ready');
+    // Force layout once after the drawer opens, then track subsequent HUD/safe-area
+    // size changes until the user deliberately moves the camera.
+    reset();schedule();
+  }
   let open=drawer.classList.contains('open');
+  const previousOpen=window.openWorldMap;
+  if(typeof previousOpen==='function')window.openWorldMap=function(){
+    const result=previousOpen.apply(this,arguments);
+    if(drawer.classList.contains('open')){open=true;beginEntry();}
+    return result;
+  };
   new MutationObserver(()=>{
     const now=drawer.classList.contains('open');if(now===open)return;open=now;
-    pointers.clear();pinch=drag=null;gesture=false;viewport.classList.remove('panning');
-    if(now){initialized=false;schedule();}
+    if(now)beginEntry();
+    else {pointers.clear();pinch=drag=null;gesture=false;initialized=false;atDefault=true;viewport.classList.remove('panning','eg-camera-ready');}
   }).observe(drawer,{attributes:true,attributeFilter:['class']});
   if(typeof ResizeObserver!=='undefined')new ResizeObserver(schedule).observe(viewport);
   window.addEventListener('resize',schedule);window.addEventListener('pageshow',schedule);
-  if(open)schedule();
+  if(open)beginEntry();
 })();
