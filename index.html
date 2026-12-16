@@ -652,13 +652,13 @@ button{font:inherit;cursor:pointer;border:0}
   <button class="hotspot pip creature-circle-hotspot" onclick="openCreatures()" aria-label="Open Creature Circle"><span>🐾</span>Creature Circle</button>
   
   <button id="egLibraryEntrance" class="hotspot eg-library-entrance" onclick="openGreatLibrary()" aria-label="Open the Great Library"><span>📚</span>Library</button>
-  <button class="hotspot carnival-entry" onclick="openMoonlitCarnival()"><span>🎪</span>Carnival</button>
+  
   <button class="hotspot market" onclick="openHearthsteadMarket()"><span>🧺</span>Marketplace</button>
   <button class="hotspot dock" onclick="openCreatureExpeditions()"><span>🛶</span>Creature Expeditions</button>
   <button class="hotspot eg-world-travel-sign" onclick="openWorldMap()" aria-label="Travel to World Map"><span aria-hidden="true">🗺️</span><strong>World Map</strong><span class="eg-travel-arrow" aria-hidden="true">↓</span></button>
  </div>
 
- <div class="map-tools"><button type="button" aria-label="Open the Great Library" title="Library" onclick="openGreatLibrary()">📚</button><button onclick="zoomBy(1.18)" aria-label="Zoom in">+</button><button onclick="zoomBy(.84)" aria-label="Zoom out">−</button><button onclick="resetView()" aria-label="Reset map">⌂</button></div>
+ <div class="map-tools"><button onclick="zoomBy(1.18)" aria-label="Zoom in">+</button><button onclick="zoomBy(.84)" aria-label="Zoom out">−</button><button onclick="resetView()" aria-label="Reset map">⌂</button></div>
  <div class="footer-hint">Drag to explore · Pinch or use + / − to zoom</div>
 
  
@@ -10379,7 +10379,7 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
 <link rel="stylesheet" href="scripts/library/library.css?v=scene-7">
 <script src="scripts/library/library.js?v=scene-15"></script>
 
-<style>#world #egLibraryEntrance{display:flex!important;visibility:visible!important;opacity:1!important;z-index:5;left:53%!important;top:23%!important}</style>
+<style>#world #egLibraryEntrance{display:flex!important;visibility:visible!important;z-index:5;left:53%!important;top:23%!important}</style>
 
 <script id="eg-cottage-room-isolation">
 (function(){
