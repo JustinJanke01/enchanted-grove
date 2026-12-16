@@ -256,3 +256,7 @@ The first visual test is **Fern & Fable Settee**. Its approved direction is the 
 - Use decorative pillows, throws, and embroidery only where specified above; do not repeat the same accessories on every item.
 - Add a compact, soft warm-gray contact shadow directly beneath the object. Do not retain a white floor patch, broad oval shadow, or opaque background.
 - Generate one asset at a time or in tightly controlled small batches, then inspect each image before accepting it. The generated image is a visual source; final production files still require exact 512×512 RGBA processing and pixel-level transparency/margin checks.
+
+### Approved Hearthstead rug perspective
+
+The eight tiered marketplace rugs added in December 2026 are the preferred reference for future floor textiles. Use a shallow three-quarter view like `assets/decorations/hearthstead-market/level-1-hearthside-basics/rug-sage-stripe.png`: long rectangular edges slope gently (roughly 4–6°), with subtle side-edge recession and horizontal foreshortening. Avoid both straight-on horizontal rectangles and steep isometric diamonds. Preserve true transparent 512×512 sprites and the illustrated storybook finish.
