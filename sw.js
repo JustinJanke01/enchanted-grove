@@ -1,4 +1,4 @@
-const CACHE='enchanted-grove-throne-animation-v1';
+const CACHE='enchanted-grove-gem-testing-v1';
 const ASSETS=[
   "./",
   "./index.html",
