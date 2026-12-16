@@ -2,12 +2,12 @@
 (function(){
  'use strict';
  const art={
-  'gem-wonder-7':{asset:'worldsong-chandelier.png',type:'ceiling',w:2.55,h:2.35},
-  'gem-wonder-8':{asset:'evergold-conservatory.png',type:'garden',w:3.55,h:3.35},
-  'gem-wonder-9':{asset:'prismheart-grand-piano.png',type:'accent',w:3.25,h:2.55},
-  'gem-wonder-10':{asset:'ancient-ward-fireplace.png',type:'fireplace',w:3.25,h:3.05},
-  'gem-wonder-11':{asset:'five-realms-tapestry.png',type:'wall',w:2.85,h:3.25},
-  'gem-wonder-12':{asset:'worldtree-sanctuary-seat.png',type:'chair',w:3.0,h:3.15}
+  'gem-wonder-7':{asset:'decorations/recipes/worldsong-chandelier.png',type:'ceiling',w:2.55,h:2.35},
+  'gem-wonder-8':{asset:'decorations/recipes/evergold-conservatory.png',type:'garden',w:3.55,h:3.35},
+  'gem-wonder-9':{asset:'decorations/recipes/prismheart-grand-piano.png',type:'accent',w:3.25,h:2.55},
+  'gem-wonder-10':{asset:'decorations/recipes/ancient-ward-fireplace.png',type:'fireplace',w:3.25,h:3.05},
+  'gem-wonder-11':{asset:'decorations/recipes/five-realms-tapestry.png',type:'wall',w:2.85,h:3.25},
+  'gem-wonder-12':{asset:'decorations/recipes/worldtree-sanctuary-seat.png',type:'chair',w:3.0,h:3.15}
  };
  function apply(){
   const catalog=window.decorCatalog;
