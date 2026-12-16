@@ -1,0 +1,2 @@
+# World map definitions
+Load map-registry.js before map definitions. Each map has a stable ID, name, artwork path, locations and expansion connections. Keep gameplay unlocks and resources in existing systems. Add normalized artwork-relative polygons after artwork approval. Future maps register independently and share camera, navigation and animation modules. Existing live world map remains unchanged until integration and testing.
