@@ -9781,6 +9781,7 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
 
 
 <style id="eg-cottage-camera-style">
+.home-interior-stage{padding:0!important;overflow:hidden}.home-interior-stage>.eg-cottage-camera-controls{left:auto;right:10px;top:10px}.home-interior-stage .eg-cottage-camera .home-interior-art{border-radius:0}
 .eg-cottage-camera{transform-origin:0 0!important;touch-action:none;user-select:none;cursor:grab}
 .eg-cottage-camera.eg-panning{cursor:grabbing}
 .eg-cottage-camera-controls{position:absolute;display:flex;flex-direction:column;gap:6px;z-index:2147483000;transform-origin:0 0;touch-action:none}
@@ -9791,17 +9792,17 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
 (function(){
  function install(canvas,screen){
   if(!canvas||!screen)return;
-  let z=1,x=0,y=0;const points=new Map();
+  let z=1,x=0,y=0;const points=new Map();const full=screen.id==='homeInteriorScreen',viewport=canvas.parentElement;
   canvas.classList.add('eg-cottage-camera');
   const controls=document.createElement('div');controls.className='eg-cottage-camera-controls';controls.setAttribute('aria-label','Room camera');
   const buttons=[['+','Zoom in',()=>zoom(z*1.25)],['−','Zoom out',()=>zoom(z/1.25)],['⌂','Reset room view',reset]].map(([label,name,action])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-label',name);b.title=name;b.onclick=action;controls.appendChild(b);return b;});
-  canvas.appendChild(controls);
+  (full?viewport:canvas).appendChild(controls);if(full){controls.style.right='10px';controls.style.top='10px';}
   function apply(){
    const w=canvas.offsetWidth,h=canvas.offsetHeight;if(!w||!h)return;
-   x=Math.min(0,Math.max(w*(1-z),x));y=Math.min(0,Math.max(h*(1-z),y));
+   if(full){const vw=viewport.clientWidth,vh=viewport.clientHeight,ox=canvas.offsetLeft,oy=canvas.offsetTop;const bound=(v,size,view,offset)=>size*z<=view?(view-size*z)/2-offset:Math.min(-offset,Math.max(view-offset-size*z,v));x=bound(x,w,vw,ox);y=bound(y,h,vh,oy);}else{x=Math.min(0,Math.max(w*(1-z),x));y=Math.min(0,Math.max(h*(1-z),y));}
    canvas.style.transform='translate('+x+'px,'+y+'px) scale('+z+')';
-   canvas.style.clipPath=z===1?'none':'inset('+(-y/z)+'px '+Math.max(0,(w*z+x-w)/z)+'px '+Math.max(0,(h*z+y-h)/z)+'px '+(-x/z)+'px)';
-   controls.style.left=((w-46-x)/z)+'px';controls.style.top=((10-y)/z)+'px';controls.style.transform='scale('+1/z+')';
+   canvas.style.clipPath=full||z===1?'none':'inset('+(-y/z)+'px '+Math.max(0,(w*z+x-w)/z)+'px '+Math.max(0,(h*z+y-h)/z)+'px '+(-x/z)+'px)';
+   if(!full){controls.style.left=((w-46-x)/z)+'px';controls.style.top=((10-y)/z)+'px';controls.style.transform='scale('+1/z+')';}
    buttons[0].disabled=z>=2.5-1e-6;buttons[1].disabled=z<=1+1e-6;
   }
   function reset(){z=1;x=0;y=0;points.clear();canvas.classList.remove('eg-panning');apply();}
@@ -9824,7 +9825,7 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
   });
   function end(e){points.delete(e.pointerId);if(!points.size)canvas.classList.remove('eg-panning');}
   for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,end);
-  new ResizeObserver(apply).observe(canvas);
+  const observer=new ResizeObserver(apply);observer.observe(canvas);if(full)observer.observe(viewport);
   let opened=screen.classList.contains('open');new MutationObserver(()=>{const now=screen.classList.contains('open');if(now!==opened){opened=now;reset();}}).observe(screen,{attributes:true,attributeFilter:['class']});
   const art=canvas.querySelector('img');if(art){let last=art.getAttribute('src');new MutationObserver(()=>{const src=art.getAttribute('src');if(src!==last){last=src;reset();}}).observe(art,{attributes:true,attributeFilter:['src']});}
   apply();
