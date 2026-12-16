@@ -1,4 +1,4 @@
-const CACHE='enchanted-grove-gem-testing-v1';
+const CACHE='enchanted-grove-gem-art-path-v2';
 const ASSETS=[
   "./",
   "./index.html",
