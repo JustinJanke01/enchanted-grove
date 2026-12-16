@@ -8,7 +8,7 @@
   const layer = document.createElement('div');
   layer.className = 'eg-ambient-fireflies';
   layer.setAttribute('aria-hidden', 'true');
-  layer.dataset.version = '6';
+  layer.dataset.version = '7';
   layer.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2';
   const style = document.createElement('style');
   style.textContent = `
@@ -42,17 +42,17 @@
       100% { transform:translate(45px,-125px) scale(2.6); opacity:0; }
     }
     .eg-ambient-fireflies .eg-water-ripple {
-      position:absolute; width:var(--width); height:12px;
-      border-radius:50%; border:1.5px solid #e9faffbb;
-      box-shadow:0 0 5px #b2e8e977;
+      position:absolute; width:var(--width); height:24px;
+      border-radius:50%; border:3px solid #f0ffffed;
+      box-shadow:0 0 2px #397f9c,0 0 9px #b2e8e9bb;
       pointer-events:none; opacity:0;
       animation:egWaterRipple var(--duration) ease-out var(--delay) infinite;
       animation-play-state:paused;
     }
     .eg-ambient-fireflies .eg-water-glint {
-      position:absolute; width:var(--width); height:5px;
+      position:absolute; width:var(--width); height:9px;
       border-radius:50%;
-      background:linear-gradient(90deg,transparent,#e8ffffdd,transparent);
+      background:linear-gradient(90deg,transparent,#ffffff,transparent);
       pointer-events:none; opacity:0;
       animation:egWaterGlint var(--duration) ease-in-out var(--delay) infinite;
       animation-play-state:paused;
@@ -61,30 +61,30 @@
     .eg-ambient-fireflies.eg-running .eg-water-glint { animation-play-state:running; }
     @keyframes egWaterRipple {
       0% { transform:translate(-50%,-50%) scale(.35); opacity:0; }
-      20% { opacity:.75; }
-      75% { opacity:.25; }
-      100% { transform:translate(-50%,-50%) scale(1.5); opacity:0; }
+      15% { opacity:1; }
+      65% { opacity:.75; }
+      100% { transform:translate(-50%,-50%) scale(1.65); opacity:0; }
     }
     @keyframes egWaterGlint {
       0%,100% { transform:translate(-50%,-50%) scaleX(.45); opacity:0; }
-      35% { transform:translate(-35%,-50%) scaleX(1); opacity:.85; }
-      70% { transform:translate(-15%,-50%) scaleX(.7); opacity:.4; }
+      35% { transform:translate(-35%,-50%) scaleX(1); opacity:1; }
+      70% { transform:translate(-15%,-50%) scaleX(.7); opacity:.8; }
     }
     .eg-ambient-fireflies .eg-warm-light {
       position:absolute; width:var(--width); height:var(--height);
       border-radius:50%; pointer-events:none; opacity:0;
-      background:radial-gradient(ellipse, #fff0b8b8 0%, #ffce7799 24%, #ed9a3955 48%, transparent 73%);
+      background:radial-gradient(ellipse, #fff9d6 0%, #ffe19ae6 20%, #ffb449b0 38%, #e989343d 59%, transparent 76%);
       mix-blend-mode:screen;
       animation:egWarmLight var(--duration) ease-in-out var(--delay) infinite;
       animation-play-state:paused;
     }
     .eg-ambient-fireflies.eg-running .eg-warm-light { animation-play-state:running; }
     @keyframes egWarmLight {
-      0%,100% { transform:translate(-50%,-50%) scale(.94); opacity:.5; }
-      22% { transform:translate(-50%,-50%) scale(1.04); opacity:.85; }
-      41% { transform:translate(-50%,-50%) scale(.98); opacity:.64; }
-      63% { transform:translate(-50%,-50%) scale(1.08); opacity:.92; }
-      81% { transform:translate(-50%,-50%) scale(1); opacity:.72; }
+      0%,100% { transform:translate(-50%,-50%) scale(.94); opacity:.66; }
+      22% { transform:translate(-50%,-50%) scale(1.04); opacity:1; }
+      41% { transform:translate(-50%,-50%) scale(.98); opacity:.75; }
+      63% { transform:translate(-50%,-50%) scale(1.08); opacity:1; }
+      81% { transform:translate(-50%,-50%) scale(1); opacity:.82; }
     }
     .eg-ambient-fireflies .eg-butterfly,.eg-ambient-fireflies .eg-bird {
       position:absolute; pointer-events:none; opacity:0;
@@ -162,9 +162,10 @@
   });
   // Provisional dock-side water anchors; review against actual artwork.
   const water = [
-    [.82,.87,'ripple',38],[.88,.90,'ripple',52],[.94,.86,'ripple',42],
-    [.79,.91,'glint',48],[.85,.94,'glint',60],[.91,.92,'glint',44],
-    [.96,.91,'glint',50],[.93,.96,'glint',36]
+    [.82,.87,'ripple',78],[.88,.90,'ripple',94],[.94,.86,'ripple',82],
+    [.79,.91,'glint',90],[.85,.94,'glint',108],[.91,.92,'glint',84],
+    [.96,.91,'glint',88],[.93,.96,'glint',72],
+    [.89,.83,'glint',82],[.96,.81,'ripple',76],[.76,.86,'glint',72]
   ];
   water.forEach(([x,y,kind,width],i) => {
     const effect = document.createElement('span');
@@ -188,8 +189,8 @@
     light.className = 'eg-warm-light';
     light.style.left = (x*100)+'%';
     light.style.top = (y*100)+'%';
-    light.style.setProperty('--width',width+'px');
-    light.style.setProperty('--height',height+'px');
+    light.style.setProperty('--width',Math.round(width*1.25)+'px');
+    light.style.setProperty('--height',Math.round(height*1.25)+'px');
     light.style.setProperty('--duration',(3.8+(i%4)*.9)+'s');
     light.style.setProperty('--delay',(-i*.93)+'s');
     layer.appendChild(light);
