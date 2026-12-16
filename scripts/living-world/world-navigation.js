@@ -1,1 +1,10 @@
-// Accessible artwork-relative navigation polygons. Integration pending.
+(function(){
+const world=document.getElementById('world'),scene=window.EGLivingHearthstead;if(!world||!scene)return;
+const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('preserveAspectRatio','none');svg.classList.add('eg-living-nav');
+const labels=document.createElement('div');labels.className='eg-living-labels';
+const entries=[];
+for(const loc of scene.locations){const original=world.querySelector(loc.selector);if(!original)continue;const p=document.createElementNS(ns,'polygon');p.setAttribute('points',loc.points);p.setAttribute('role','button');p.setAttribute('tabindex','0');p.setAttribute('aria-label',loc.name);const title=document.createElementNS(ns,'title');title.textContent=loc.name;p.append(title);let start=null;p.addEventListener('pointerdown',e=>{start=[e.clientX,e.clientY]});p.addEventListener('click',e=>{if(start&&Math.hypot(e.clientX-start[0],e.clientY-start[1])>10)return;if(!original.disabled)original.click()});p.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!original.disabled)original.click()}});svg.append(p);const label=document.createElement('span');label.textContent=loc.name;label.style.left=loc.label[0]+'%';label.style.top=loc.label[1]+'%';labels.append(label);entries.push({original,p,label});}
+world.append(svg,labels);world.style.backgroundImage='url("'+scene.art+'")';world.classList.add('eg-living-hearthstead');
+function sync(){for(const {original,p,label} of entries){const cs=getComputedStyle(original);const hidden=original.hidden||cs.display==='none'||cs.visibility==='hidden';p.style.display=label.style.display=hidden?'none':'';p.classList.toggle('locked',original.disabled||original.classList.contains('locked'));p.setAttribute('aria-disabled',String(original.disabled));original.classList.add('eg-living-original');original.tabIndex=-1;}}
+sync();const observer=new MutationObserver(sync);for(const {original} of entries)observer.observe(original,{attributes:true,attributeFilter:['class','style','hidden','disabled']});
+})();
