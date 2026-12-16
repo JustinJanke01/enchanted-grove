@@ -9775,29 +9775,36 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
 (function(){
  function install(canvas,screen){
   if(!canvas||!screen)return;
-  let z=1,x=0,y=0;const points=new Map();const decor=screen.id==='spatialDecor';let viewport=canvas.parentElement;if(decor){const wrapper=document.createElement('div');wrapper.className='eg-decor-viewport';canvas.before(wrapper);wrapper.append(canvas);viewport=wrapper;}const full=true;
+  let z=1,x=0,y=0;const points=new Map();const decor=screen.id==='spatialDecor';let viewport=canvas.parentElement;if(decor){const wrapper=document.createElement('div');wrapper.className='eg-decor-viewport';canvas.before(wrapper);wrapper.append(canvas);viewport=wrapper;}const full=true;let needsDefault=true;
   canvas.classList.add('eg-cottage-camera');
   const controls=document.createElement('div');controls.className='eg-cottage-camera-controls';controls.setAttribute('aria-label','Room camera');
   const buttons=[['+','Zoom in',()=>zoom(z*1.25)],['−','Zoom out',()=>zoom(z/1.25)],['⌂','Reset room view',reset]].map(([label,name,action])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-label',name);b.title=name;b.onclick=action;controls.appendChild(b);return b;});
   (full?viewport:canvas).appendChild(controls);if(full){controls.style.right='10px';controls.style.top='10px';}
   function apply(){
-   const w=canvas.offsetWidth,h=canvas.offsetHeight;if(!w||!h)return;
+   const w=canvas.offsetWidth,h=canvas.offsetHeight,vw=viewport.clientWidth,vh=viewport.clientHeight;if(!w||!h||!vw||!vh)return;
+   if(needsDefault){
+    // Keep the ordinary room slightly larger than its viewport so drag works on entry.
+    // Portrait screens retain a wider view of the landscape room rather than cropping aggressively.
+    const cover=vw>=vh?Math.max(vw/w,vh/h):vw/w;
+    z=decor?1:Math.min(2.5,Math.max(1.12,cover*1.12));
+    x=(vw-w*z)/2-canvas.offsetLeft;y=(vh-h*z)/2-canvas.offsetTop;needsDefault=false;
+   }
    if(full){const vw=viewport.clientWidth,vh=viewport.clientHeight,ox=canvas.offsetLeft,oy=canvas.offsetTop;const bound=(v,size,view,offset)=>size*z<=view?(view-size*z)/2-offset:Math.min(-offset,Math.max(view-offset-size*z,v));x=bound(x,w,vw,ox);y=bound(y,h,vh,oy);}else{x=Math.min(0,Math.max(w*(1-z),x));y=Math.min(0,Math.max(h*(1-z),y));}
    canvas.style.transform='translate('+x+'px,'+y+'px) scale('+z+')';
    canvas.style.clipPath=full||z===1?'none':'inset('+(-y/z)+'px '+Math.max(0,(w*z+x-w)/z)+'px '+Math.max(0,(h*z+y-h)/z)+'px '+(-x/z)+'px)';
    if(!full){controls.style.left=((w-46-x)/z)+'px';controls.style.top=((10-y)/z)+'px';controls.style.transform='scale('+1/z+')';}
    buttons[0].disabled=z>=2.5-1e-6;buttons[1].disabled=z<=1+1e-6;
   }
-  function reset(){z=1;x=0;y=0;points.clear();canvas.classList.remove('eg-panning');apply();}
+  function reset(){needsDefault=true;points.clear();canvas.classList.remove('eg-panning');apply();}
   function zoom(next,cx=viewport.clientWidth/2-canvas.offsetLeft,cy=viewport.clientHeight/2-canvas.offsetTop){
-   next=Math.max(1,Math.min(2.5,next));if(next<1.000001){reset();return}x=cx-(cx-x)*next/z;y=cy-(cy-y)*next/z;z=next;apply();
+   apply();next=Math.max(1,Math.min(2.5,next));x=cx-(cx-x)*next/z;y=cy-(cy-y)*next/z;z=next;apply();
   }
   function local(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left+x,y:e.clientY-r.top+y};}
   canvas.addEventListener('wheel',e=>{if(e.target.closest('.eg-cottage-camera-controls'))return;e.preventDefault();const p=local(e);zoom(z*Math.exp(-e.deltaY*.002),p.x,p.y);},{passive:false});
   canvas.addEventListener('pointerdown',e=>{
    if(e.button!==0||e.target.closest('button,.room-slot,.eg-cottage-camera-controls')||(screen.id==='spatialDecor'&&e.target.closest('.spatial-object')))return;
-   if(typeof spatialState!=='undefined'&&spatialState.drag)return;
-   e.preventDefault();points.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.setPointerCapture(e.pointerId);canvas.classList.add('eg-panning');
+   if(decor&&typeof spatialState!=='undefined'&&spatialState.drag)return;
+   apply();e.preventDefault();points.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.setPointerCapture(e.pointerId);canvas.classList.add('eg-panning');
   });
   canvas.addEventListener('pointermove',e=>{
    if(!points.has(e.pointerId))return;
