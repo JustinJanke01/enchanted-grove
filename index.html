@@ -1215,8 +1215,8 @@ try{const savedKeeper=JSON.parse(localStorage.getItem('enchantedGroveKeeperV1')|
 function saveKeeper(){try{localStorage.setItem('enchantedGroveKeeperV1',JSON.stringify(keeper))}catch(e){}}
 // Progression curve: each new level requires 25 more XP than the previous one.
 // Level 1→2: 100 XP; 2→3: 125 XP; 3→4: 150 XP; and so on.
-function keeperXpForLevel(level){const n=Math.max(1,Math.floor(Number(level)||1))-1;const a=Math.min(n,5),b=Math.min(Math.max(n-5,0),10),c=Math.max(n-15,0);return 100*a+25*a*(a-1)/2+215*b+15*b*(b-1)/2+360*c+10*c*(c-1)/2}
-function keeperXpNeeded(level){const n=Math.max(1,Math.floor(Number(level)||1))-1;return 100+25*Math.min(n,4)+15*Math.min(Math.max(n-4,0),10)+10*Math.max(n-14,0)}
+function keeperXpForLevel(level){const n=Math.max(1,Math.floor(Number(level)||1))-1;let total=0;for(let i=1;i<=n;i++)total+=keeperXpNeeded(i);return total}
+function keeperXpNeeded(level){const n=Math.max(1,Math.floor(Number(level)||1))-1;return Math.round(100+10*n+225*(1-Math.exp(-n/15)))}
 // One-time migration preserves each existing Keeper's level and approximate bar progress.
 try{if(localStorage.getItem('enchantedGroveProgressionV2')!=='yes'){const oldXp=Math.max(0,Number(keeper.xp)||0);const oldLevel=Math.floor(oldXp/100)+1;const oldWithin=oldXp%100;keeper.xp=Math.round(keeperXpForLevel(oldLevel)+(oldWithin/100)*keeperXpNeeded(oldLevel));localStorage.setItem('enchantedGroveProgressionV2','yes');saveKeeper()}}catch(e){}
 function keeperLevel(){let level=1;while(keeper.xp>=keeperXpForLevel(level+1))level++;return level}
