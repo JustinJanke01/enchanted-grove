@@ -8,7 +8,7 @@
   const layer = document.createElement('div');
   layer.className = 'eg-ambient-fireflies';
   layer.setAttribute('aria-hidden', 'true');
-  layer.dataset.version = '5';
+  layer.dataset.version = '6';
   layer.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2';
   const style = document.createElement('style');
   style.textContent = `
@@ -86,6 +86,49 @@
       63% { transform:translate(-50%,-50%) scale(1.08); opacity:.92; }
       81% { transform:translate(-50%,-50%) scale(1); opacity:.72; }
     }
+    .eg-ambient-fireflies .eg-butterfly,.eg-ambient-fireflies .eg-bird {
+      position:absolute; pointer-events:none; opacity:0;
+      animation-play-state:paused;
+    }
+    .eg-ambient-fireflies .eg-butterfly {
+      width:25px;height:22px;
+      animation:egButterflyFlight var(--duration) ease-in-out var(--delay) infinite paused;
+    }
+    .eg-butterfly i,.eg-bird i {
+      position:absolute;top:0;width:50%;height:100%;
+      animation:egWingBeat var(--beat) ease-in-out infinite alternate paused;
+    }
+    .eg-butterfly i:first-child,.eg-bird i:first-child {left:0;transform-origin:right center;}
+    .eg-butterfly i:last-child,.eg-bird i:last-child {right:0;transform-origin:left center;}
+    .eg-butterfly i {background:radial-gradient(ellipse at 65% 30%,#fff1bb,var(--wing) 65%);border-radius:75% 35% 65% 40%;box-shadow:inset 0 0 0 1px #67434088;}
+    .eg-butterfly i:last-child {border-radius:35% 75% 40% 65%;}
+    .eg-ambient-fireflies .eg-bird {
+      left:0;width:34px;height:15px;
+      animation:egBirdFlight var(--duration) linear var(--delay) infinite paused;
+    }
+    .eg-bird i {background:#504b44;clip-path:polygon(0 0,55% 25%,100% 85%,90% 100%,45% 52%,0 15%);}
+    .eg-bird i:last-child {clip-path:polygon(100% 0,45% 25%,0 85%,10% 100%,55% 52%,100% 15%);}
+    .eg-ambient-fireflies.eg-running .eg-butterfly,
+    .eg-ambient-fireflies.eg-running .eg-bird,
+    .eg-ambient-fireflies.eg-running .eg-butterfly i,
+    .eg-ambient-fireflies.eg-running .eg-bird i {animation-play-state:running;}
+    @keyframes egWingBeat {from{transform:scaleX(1)}to{transform:scaleX(.25)}}
+    @keyframes egButterflyFlight {
+      0%,100%{transform:translate(0,0) rotate(-12deg);opacity:0}
+      12%{opacity:1}
+      30%{transform:translate(70px,-45px) rotate(20deg);opacity:1}
+      55%{transform:translate(110px,20px) rotate(-18deg);opacity:1}
+      80%{transform:translate(35px,48px) rotate(12deg);opacity:.9}
+      95%{opacity:0}
+    }
+    @keyframes egBirdFlight {
+      0%{transform:translate(-60px,0);opacity:0}
+      5%{opacity:.85}
+      25%{transform:translate(380px,-38px);opacity:.85}
+      50%{transform:translate(850px,18px);opacity:.85}
+      72%{transform:translate(1280px,-55px);opacity:.85}
+      92%,100%{transform:translate(1720px,-10px);opacity:0}
+    }
     @media(prefers-reduced-motion:reduce) { .eg-ambient-fireflies { display:none!important; } }
   `;
   document.head.appendChild(style);
@@ -151,6 +194,24 @@
     light.style.setProperty('--delay',(-i*.93)+'s');
     layer.appendChild(light);
   });
+  // Wildlife paths use the garden area and upper portion of the map.
+  const butterflies = [[.12,.58,'#e5a359'],[.19,.64,'#b39adf'],[.24,.57,'#eaa5c5'],[.32,.70,'#e4ba64']];
+  function wildlife(kind,x,y,duration,delay,beat,color) {
+    const creature = document.createElement('span');
+    creature.className = 'eg-'+kind;
+    creature.style.left = (x*100)+'%';
+    creature.style.top = (y*100)+'%';
+    creature.style.setProperty('--duration',duration+'s');
+    creature.style.setProperty('--delay',delay+'s');
+    creature.style.setProperty('--beat',beat+'s');
+    if(color) creature.style.setProperty('--wing',color);
+    creature.append(document.createElement('i'),document.createElement('i'));
+    layer.appendChild(creature);
+  }
+  butterflies.slice(0,count===12?3:4).forEach(([x,y,color],i) =>
+    wildlife('butterfly',x,y,12+i*2,-i*3.1,.22,color));
+  wildlife('bird',0,.12,36,-6,.55);
+  wildlife('bird',0,.19,49,-20,.7);
   world.appendChild(layer);
   let visible = true;
   const drawer = document.getElementById('worldMapDrawer');
