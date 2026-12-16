@@ -10638,3 +10638,56 @@ for(const id of ['spatialObjects','roomSpatialObjects']){const layer=document.ge
 
 <style id="eg-world-map-no-selection">#worldMapDrawer #kingdomPins .eg-living-nav polygon:not(.locked){fill:transparent!important;stroke-opacity:0!important;outline:none!important; -webkit-tap-highlight-color:transparent}#worldMapDrawer #kingdomPins .eg-living-nav polygon.locked{stroke-opacity:0!important}#worldMapDrawer #kingdomPins .eg-living-nav polygon:focus-visible{stroke-opacity:1!important;stroke-dasharray:1 1}#worldMapDrawer #kingdomArtWrap{touch-action:none!important}</style>
 <style id="eg-decorate-catalog-no-flip">#spatialCatalog .spatial-choice-flip,#spatialCatalog [data-flip-spatial]{display:none!important}#spatialCatalog .spatial-choice{grid-template-columns:minmax(0,1fr)!important}</style>
+
+<script id="eg-decoration-pinch-resize">
+(function(){
+ const stage=document.getElementById('spatialStage'),screen=document.getElementById('spatialDecor');
+ if(!stage||!screen)return;
+ const fingers=new Map();let gesture=null;
+ const distance=()=>{const [a,b]=[...fingers.values()];return a&&b?Math.hypot(a.x-b.x,a.y-b.y):0;};
+ function stop(e){e.preventDefault();e.stopImmediatePropagation();}
+ function down(e){
+  if(e.pointerType!=='touch'||!screen.classList.contains('open')||!stage.contains(e.target))return;
+  if(!fingers.size){
+   const node=e.target.closest('#spatialObjects .spatial-object[data-uid]');
+   if(!node)return; // Empty-floor gestures belong to the room camera.
+   const item=spatialState.items.find(o=>o.uid===node.dataset.uid);if(!item)return;
+   gesture={uid:item.uid,scale:spatialZoomOf(item),active:false};
+  }
+  if(!gesture)return;
+  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(fingers.size>=2){
+   stop(e);
+   if(!gesture.active){
+    const item=spatialState.items.find(o=>o.uid===gesture.uid);if(!item)return;
+    gesture.active=true;gesture.distance=Math.max(1,distance());gesture.scale=spatialZoomOf(item);
+    spatialState.drag=null;spatialState.selected=item.uid;
+   }
+   try{stage.setPointerCapture(e.pointerId);}catch(_){}
+  }
+ }
+ function move(e){
+  if(!fingers.has(e.pointerId))return;
+  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(!gesture?.active)return;
+  stop(e);
+  if(fingers.size!==2)return;
+  const item=spatialState.items.find(o=>o.uid===gesture.uid);if(!item)return;
+  spatialState.selected=item.uid;
+  const next=Math.max(25,Math.min(250,Math.round(gesture.scale*distance()/gesture.distance*100/5)*5));
+  if(Math.round(spatialZoomOf(item)*100)!==next)setSpatialZoom(next);
+ }
+ function end(e){
+  if(!fingers.has(e.pointerId))return;
+  fingers.delete(e.pointerId);
+  if(gesture?.active){
+   stop(e);spatialState.drag=null;
+   if(!fingers.size){gesture=null;renderSpatial();saveSpatialSilently();}
+  }else if(!fingers.size)gesture=null;
+ }
+ document.addEventListener('pointerdown',down,{capture:true,passive:false});
+ document.addEventListener('pointermove',move,{capture:true,passive:false});
+ for(const type of ['pointerup','pointercancel'])document.addEventListener(type,end,{capture:true,passive:false});
+ new MutationObserver(()=>{if(!screen.classList.contains('open')){fingers.clear();gesture=null;}}).observe(screen,{attributes:true,attributeFilter:['class']});
+})();
+</script>
