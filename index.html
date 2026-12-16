@@ -1408,7 +1408,7 @@ function artisanShopUnlocked(shop){if(!shop.region)return true;const r=regions.f
 function marketOwned(id){return groveItems.crafted.includes(id)||groveItems.stored.includes(id)||groveItems.placed.includes(id)}
 function regionalShopResource(shop){if(!shop||!shop.region||typeof egResourceFor!=='function')return null;return egResourceFor(shop.region)}
 function regionalShopAcornCost(item){return Math.max(15,Math.ceil((Number(item?.acorns)||0)/5)*5)}
-function regionalShopCost(item){return Math.min(14,Math.max(2,Math.ceil((Number(item?.acorns)||0)/25)))}
+function regionalShopCost(item){if(Number.isFinite(item?.regionalCost))return item.regionalCost;return Math.min(14,Math.max(2,Math.ceil((Number(item?.acorns)||0)/25)))}
 function regionalResourceLabel(key){return ({Moonwood:'Moonwood',MoonpetalSilk:'Moonpetal Silk',Riverglass:'Riverglass',Frostcrystal:'Frostcrystal',Sunpetal:'Sunpetal'})[key]||key||'regional resource'}
 // Step 142 — shop collections reveal in gentle Keeper-level tiers.
 function regionalShopItemLevel(shop,item,index){if(!shop||!shop.region)return 1;return index===shop.stock.length-1?9:index<5?1:index<10?3:index<15?5:7;}
@@ -4581,7 +4581,7 @@ function egOpenLibraryArea(key){
    actions.insertBefore(btn,actions.firstElementChild);
  }
  const priorRender=window.renderWorkshop;
- window.renderWorkshop=function(tab){priorRender.apply(this,arguments);if(tab!=='market'||activeArtisanShop!=='peaks')return;const content=document.getElementById('workshopContent');if(!content||content.querySelector('.tansy-shop-welcome'))return;const welcome=document.createElement('section');welcome.className='tansy-shop-welcome';welcome.innerHTML='<b>❄️ Tansy’s Frostfall Outfitters</b><p>Warm lamps, winter comforts, and Tansy’s hand-finished winter heirlooms. Look for the original Snowbell Lantern, Iceglass Tea Table, Everfrost Wingback, and her special Icicle Whisper Wind Chime. Purchases use Frostcrystal, the same regional resource used for Frostfall crafting.</p>';const first=content.querySelector('.market-welcome');if(first)first.after(welcome);else content.prepend(welcome)};
+ window.renderWorkshop=function(tab){priorRender.apply(this,arguments);if(tab!=='market'||activeArtisanShop!=='peaks')return;const content=document.getElementById('workshopContent');if(!content||content.querySelector('.tansy-shop-welcome'))return;const welcome=document.createElement('section');welcome.className='tansy-shop-welcome';welcome.innerHTML='<b>❄️ Tansy’s Frostfall Outfitters</b><p>Warm lamps, winter comforts, and Tansy’s hand-finished winter heirlooms. Explore twelve exclusive alpine furnishings, from cozy seating to starlit wall art. Purchases use Frostcrystal, the same regional resource used for Frostfall crafting.</p>';const first=content.querySelector('.market-welcome');if(first)first.after(welcome);else content.prepend(welcome)};
  const style=document.createElement('style');style.textContent='.tansy-shop-welcome{margin:10px 0 14px;padding:13px 15px;border:1px solid #b8cbd0;border-radius:13px;background:linear-gradient(135deg,#edf5f4,#f8f4e8);color:#425c60}.tansy-shop-welcome b{font:700 15px Georgia,serif}.tansy-shop-welcome p{font:12px/1.5 Arial,sans-serif;margin:5px 0 0;color:#637477}';document.head.appendChild(style);
 })();
 </script>
@@ -8970,6 +8970,22 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
 <script src="scripts/step280-hearthstead-marketplace-reset.js"></script>
 <script src="scripts/step283-remove-legacy-hearthstead-furniture.js"></script>
 <script src="scripts/step284-hearthstead-pilot-art-paths.js"></script>
+<script id="eg-frostfall-outfitters-rebuild">
+(function(){
+ const rows=[["snowdrift-settee","Snowdrift Settee","sofa",250,8,3.8,2.6,"🛋️"],["winterberry-canopy-bed","Winterberry Canopy Bed","bed",350,12,4.4,4.2,"🛏️"],["silverpine-writing-desk","Silverpine Writing Desk","desk",220,7,3.5,3.2,"📜"],["frostwoven-rocking-chair","Frostwoven Rocking Chair","chair",180,6,2.7,3,"🪑"],["snowflake-hearth-rug","Snowflake Hearth Rug","rug",120,4,3.8,3.4,"❄️"],["glacial-oak-bookshelf","Glacial Oak Bookshelf","bookcase",240,8,3,3.9,"📚"],["aurora-glass-chandelier","Aurora Glass Chandelier","ceiling",280,10,2.8,3.2,"✨"],["winterwood-wardrobe","Winterwood Wardrobe","wardrobe",260,9,3,4,"🚪"],["snowberry-window-box","Snowberry Window Box","wall",100,3,2.8,3,"🌿"],["alpine-stone-fireplace","Alpine Stone Fireplace","fireplace",320,12,3.8,4,"🔥"],["frosted-evergreen-planter","Frosted Evergreen Planter","plant",140,5,2.4,3.5,"🌲"],["starlit-mountain-tapestry","Starlit Mountain Tapestry","wall",160,6,2.8,3.4,"🌙"]];
+ const shop=artisanShops.find(s=>s.id==='peaks');
+ if(!shop)return;
+ const retired=new Set(shop.stock);
+ const collection=rows.map(([slug,name,type,acorns,regionalCost,w,h,icon])=>({id:'peaks-outfitters-'+slug,name,desc:'A winter treasure from Tansy’s Frostfall Outfitters.',asset:'decorations/frostfall-outfitters/'+slug+'.png',type,acorns,regionalCost,w,h,icon}));
+ for(const item of collection){
+  if(!hearthsteadMarket.some(x=>x.id===item.id))hearthsteadMarket.push(item);
+  spatialDefs[item.id]={name:item.name,asset:item.asset,type:item.type,w:item.w,h:item.h,x:50,y:item.type==='ceiling'?25:item.type==='wall'?40:66};
+ }
+ shop.stock=collection.map(x=>x.id);
+ shop.tagline='Cozy alpine furnishings, frosted wood, and starlit winter treasures.';
+ for(const other of artisanShops)if(other!==shop)other.stock=(other.stock||[]).filter(id=>!retired.has(id)&&!shop.stock.includes(id));
+})();
+</script>
 <script src="scripts/step287-decoration-master-catalog.js"></script>
 <script src="scripts/step288-decoration-artwork-manifest.js"></script>
 <script src="scripts/step289-decoration-reconciliation.js"></script>
