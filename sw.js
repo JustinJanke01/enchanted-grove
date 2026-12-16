@@ -1,4 +1,4 @@
-const CACHE='enchanted-grove-regional-art-v3';
+const CACHE='enchanted-grove-retire-legacy-recipes-v1';
 const ASSETS=[
   "./",
   "./index.html",
