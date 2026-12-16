@@ -10447,7 +10447,7 @@ const style=document.createElement('style');style.textContent=`
 @media(prefers-reduced-motion:reduce){.eg-throne-fx *{animation:none!important}}
 `;document.head.appendChild(style);
 function sync(){document.querySelectorAll('.spatial-object').forEach(node=>{
-const img=node.querySelector('img');if(!img||!(/worldroot-crystal-throne\\.png(?:[?#]|$)/i.test(img.getAttribute('src')||'')))return;
+const img=node.querySelector('img');if(!img||!(/worldroot-crystal-throne\.png(?:[?#]|$)/i.test(img.getAttribute('src')||'')))return;
 let fx=node.querySelector('.eg-throne-fx');if(!fx){fx=document.createElement('span');fx.className='eg-throne-fx';fx.setAttribute('aria-hidden','true');fx.innerHTML='<span class="eg-throne-heart"><svg viewBox="0 0 60 90"><path d="M30 2 56 29 51 61 30 88 9 61 4 29Z" fill="#a78af4" stroke="#fff4ff" stroke-width="2"/><path d="M30 2 30 38 4 29Z" fill="#e6c4ff"/><path d="M30 2 56 29 30 38Z" fill="#81e5ff"/><path d="M4 29 30 38 9 61Z" fill="#a35cdb"/><path d="M56 29 51 61 30 38Z" fill="#537be8"/><path d="M30 38 51 61 30 88 9 61Z" fill="#d3a5ff"/><path d="M30 2V88M4 29 30 38 56 29" fill="none" stroke="#fff" opacity=".8"/></svg></span>';
 [[22,29,'#8aff76'],[69,27,'#ffbf50'],[22,45,'#d47aff'],[69,43,'#70f5ff']].forEach(([x,y,c],i)=>{const g=document.createElement('span');g.className='eg-throne-glow';g.style.cssText='left:'+x+'%;top:'+y+'%;--glow:'+c+';animation-delay:'+(-i*.7)+'s';fx.appendChild(g)});
 for(let i=0;i<8;i++){const p=document.createElement('span');p.className='eg-throne-spark';p.style.cssText='left:'+(20+(i*17)%63)+'%;top:'+(25+(i*13)%57)+'%;animation-delay:'+(-i*.51)+'s';fx.appendChild(p)}node.appendChild(fx)}
@@ -10461,5 +10461,13 @@ window.egGemTestingEnabled=true;
 (function(){
  const prior=spatialOwned;
  spatialOwned=function(id){return (window.egGemTestingEnabled && /^gem-wonder-(?:[1-9]|1[0-2])$/.test(id))||prior.apply(this,arguments)};
+})();
+</script>
+
+<script id="eg-gem-art-path-normalizer">
+(function(){
+const names=['worldroot-crystal-throne','prismatic-worldtree-lantern','evermore-starfall-fountain','fivefold-aurora-canopy-bed','heart-of-the-grove-bookcase','celestial-rootglass-mirror','worldsong-chandelier','evergold-conservatory','prismheart-grand-piano','ancient-ward-fireplace','five-realms-tapestry','worldtree-sanctuary-seat'];
+function fix(){names.forEach((name,i)=>{const id='gem-wonder-'+(i+1),asset='decorations/recipes/'+name+'.png';if(typeof spatialDefs!=='undefined'&&spatialDefs[id])spatialDefs[id].asset=asset;for(const list of [window.decorCatalog,window.egCrossRegionRecipeCatalog]){const item=Array.isArray(list)&&list.find(x=>x.id===id);if(item)item.asset=asset;}});document.querySelectorAll('img').forEach(img=>{const src=img.getAttribute('src')||'';const name=names.find(n=>src==='assets/'+n+'.png');if(name){img.src='assets/decorations/recipes/'+name+'.png';img.style.removeProperty('display');img.parentElement?.classList.remove('missing-art');}});}
+new MutationObserver(fix).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});fix();
 })();
 </script>
