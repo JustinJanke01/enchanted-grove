@@ -2,12 +2,12 @@
 (function(){
  'use strict';
  const art={
-  'gem-wonder-1':{asset:'worldroot-crystal-throne.png',type:'chair',w:2.35,h:2.55},
-  'gem-wonder-2':{asset:'prismatic-worldtree-lantern.png',type:'lamp',w:1.65,h:2.45},
-  'gem-wonder-3':{asset:'evermore-starfall-fountain.png',type:'garden',w:2.55,h:2.55},
-  'gem-wonder-4':{asset:'fivefold-aurora-canopy-bed.png',type:'bed',w:2.6,h:2.45},
-  'gem-wonder-5':{asset:'heart-of-the-grove-bookcase.png',type:'bookcase',w:2.2,h:2.65},
-  'gem-wonder-6':{asset:'celestial-rootglass-mirror.png',type:'vanity',w:1.9,h:2.55}
+  'gem-wonder-1':{asset:'decorations/recipes/worldroot-crystal-throne.png',type:'chair',w:2.35,h:2.55},
+  'gem-wonder-2':{asset:'decorations/recipes/prismatic-worldtree-lantern.png',type:'lamp',w:1.65,h:2.45},
+  'gem-wonder-3':{asset:'decorations/recipes/evermore-starfall-fountain.png',type:'garden',w:2.55,h:2.55},
+  'gem-wonder-4':{asset:'decorations/recipes/fivefold-aurora-canopy-bed.png',type:'bed',w:2.6,h:2.45},
+  'gem-wonder-5':{asset:'decorations/recipes/heart-of-the-grove-bookcase.png',type:'bookcase',w:2.2,h:2.65},
+  'gem-wonder-6':{asset:'decorations/recipes/celestial-rootglass-mirror.png',type:'vanity',w:1.9,h:2.55}
  };
  function apply(){
   const catalog=window.decorCatalog;
