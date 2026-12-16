@@ -10438,7 +10438,7 @@ let queued=false;const schedule=()=>{if(!queued){queued=true;requestAnimationFra
 })();
 </script>
 <script id="eg-temporary-gem-testing">
-window.egGemTestingEnabled=true;
+window.egGemTestingEnabled=false;
 (function(){
  const prior=spatialOwned;
  spatialOwned=function(id){return (window.egGemTestingEnabled && /^gem-wonder-(?:[1-9]|1[0-2])$/.test(id))||prior.apply(this,arguments)};
