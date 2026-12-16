@@ -10431,3 +10431,27 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
  }
 })();
 </script>
+
+<script id="eg-gem-wonder-animation">
+(function(){
+const style=document.createElement('style');style.textContent=`
+.eg-throne-fx{position:absolute;inset:0;pointer-events:none;transform-origin:center}
+.eg-throne-heart{position:absolute;left:50%;top:18%;width:13%;height:17%;transform:translate(-50%,-50%);animation:egHeartFloat 3.8s ease-in-out infinite;filter:drop-shadow(0 0 5px #d7aaff)}
+.eg-throne-heart svg{width:100%;height:100%;overflow:visible}
+.eg-throne-glow{position:absolute;width:19%;height:19%;border-radius:50%;background:radial-gradient(ellipse,var(--glow),transparent 68%);mix-blend-mode:screen;animation:egGemPulse 3s ease-in-out infinite alternate}
+.eg-throne-spark{position:absolute;width:2%;aspect-ratio:1;background:#fff3b0;border-radius:50%;box-shadow:0 0 5px #ffd66b;animation:egSpark 4s linear infinite}
+@keyframes egHeartFloat{0%,100%{transform:translate(-50%,-50%) rotate(-7deg)}50%{transform:translate(-50%,-75%) rotate(7deg)}}
+@keyframes egGemPulse{from{opacity:.15}to{opacity:.75}}
+@keyframes egSpark{0%{opacity:0;transform:translateY(0)}25%{opacity:1}100%{opacity:0;transform:translateY(-450%)}}
+@media(prefers-reduced-motion:reduce){.eg-throne-fx *{animation:none!important}}
+`;document.head.appendChild(style);
+function sync(){document.querySelectorAll('.spatial-object').forEach(node=>{
+const img=node.querySelector('img');if(!img||!(/worldroot-crystal-throne\\.png(?:[?#]|$)/i.test(img.getAttribute('src')||'')))return;
+let fx=node.querySelector('.eg-throne-fx');if(!fx){fx=document.createElement('span');fx.className='eg-throne-fx';fx.setAttribute('aria-hidden','true');fx.innerHTML='<span class="eg-throne-heart"><svg viewBox="0 0 60 90"><path d="M30 2 56 29 51 61 30 88 9 61 4 29Z" fill="#a78af4" stroke="#fff4ff" stroke-width="2"/><path d="M30 2 30 38 4 29Z" fill="#e6c4ff"/><path d="M30 2 56 29 30 38Z" fill="#81e5ff"/><path d="M4 29 30 38 9 61Z" fill="#a35cdb"/><path d="M56 29 51 61 30 38Z" fill="#537be8"/><path d="M30 38 51 61 30 88 9 61Z" fill="#d3a5ff"/><path d="M30 2V88M4 29 30 38 56 29" fill="none" stroke="#fff" opacity=".8"/></svg></span>';
+[[22,29,'#8aff76'],[69,27,'#ffbf50'],[22,45,'#d47aff'],[69,43,'#70f5ff']].forEach(([x,y,c],i)=>{const g=document.createElement('span');g.className='eg-throne-glow';g.style.cssText='left:'+x+'%;top:'+y+'%;--glow:'+c+';animation-delay:'+(-i*.7)+'s';fx.appendChild(g)});
+for(let i=0;i<8;i++){const p=document.createElement('span');p.className='eg-throne-spark';p.style.cssText='left:'+(20+(i*17)%63)+'%;top:'+(25+(i*13)%57)+'%;animation-delay:'+(-i*.51)+'s';fx.appendChild(p)}node.appendChild(fx)}
+const t=img.style.transform||'none';if(fx.style.transform!==t)fx.style.transform=t;
+});}
+let queued=false;const schedule=()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;sync()})}};new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style','src']});schedule();
+})();
+</script>
