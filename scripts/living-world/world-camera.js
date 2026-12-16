@@ -58,10 +58,10 @@
   }
   function reset(){
     const {w,h}=dimensions();if(!(w>0&&h>0))return;
-    // Use one slightly wider default on both initial entry and Home/reset.
+    // One wider overview for every entry and Home/reset; remain above contain-fit.
     atDefault=true;
     const cover=Math.max(w/W,h/H),fit=Math.min(w/W,h/H);
-    scale=Math.max(cover*.88,fit*1.03);
+    scale=Math.max(cover*.70,fit*1.04);
     // Hearthstead is the map's central landmark; retain the relaxed default.
     tx=w/2-W*.5112*scale;ty=h/2-H*.49*scale;initialized=true;apply();
   }
@@ -143,15 +143,12 @@
     viewport.classList.remove('panning','eg-camera-ready');
     // Force layout once after the drawer opens, then track subsequent HUD/safe-area
     // size changes until the user deliberately moves the camera.
-    reset();schedule();
+    schedule();
   }
   let open=drawer.classList.contains('open');
-  const previousOpen=window.openWorldMap;
-  if(typeof previousOpen==='function')window.openWorldMap=function(){
-    const result=previousOpen.apply(this,arguments);
-    if(drawer.classList.contains('open')){open=true;beginEntry();}
-    return result;
-  };
+  // The actual Hearthstead navigation calls this after rendering the map. A class
+  // observer remains as the fallback for other routes that open the drawer.
+  window.egWorldMapCamera={open(){open=true;beginEntry();},reset};
   new MutationObserver(()=>{
     const now=drawer.classList.contains('open');if(now===open)return;open=now;
     if(now)beginEntry();

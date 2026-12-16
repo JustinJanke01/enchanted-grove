@@ -760,7 +760,7 @@ button{font:inherit;cursor:pointer;border:0}
 
 <section class="world-map-drawer" id="worldMapDrawer" aria-label="Kingdom world map">
  <header class="world-map-head"><div><h2>The Kingdom of the Enchanted Grove</h2><p>Explore the connected lands · New regions open as your Keeper grows</p></div><div class="world-map-head-actions"><button class="world-map-close" onclick="closeWorldMap()" aria-label="Close world map">×</button></div></header>
- <div class="world-map-content"><div class="kingdom-art-wrap" id="kingdomArtWrap"><img class="kingdom-art" src="assets/world-and-regions/kingdom-world-map.png" alt="Text-free illustrated map of the Enchanted Grove kingdom, with Hearthstead at its heart"><div id="kingdomPins"></div></div><div class="map-legend">✦ Open region　　🔒 Locked regions unlock as your Keeper levels up</div></div>
+ <div class="world-map-content"><div class="world-map-zoom"><button type="button" aria-label="Zoom out">−</button><span id="kingdomZoomReadout"></span><button type="button" aria-label="Reset map">⌂</button><button type="button" aria-label="Zoom in">+</button></div><div class="kingdom-art-wrap eg-camera-managed" id="kingdomArtWrap"><div class="kingdom-map-inner"><img class="kingdom-art" src="assets/world-and-regions/kingdom-world-map.png" alt="Text-free illustrated map of the Enchanted Grove kingdom, with Hearthstead at its heart"><div id="kingdomPins"></div></div></div><div class="map-legend">✦ Open region　　🔒 Locked regions unlock as your Keeper levels up</div></div>
 </section>
 
 <section class="woods-scene" id="woodsScene" aria-label="Whispering Woods restored region">
@@ -1538,7 +1538,7 @@ function renderWorkshop(tab){const el=document.getElementById('workshopContent')
 
 let selectedWorldRegion='hearthstead';
 function isRegionUnlocked(region){return keeperLevel()>=(region.unlockLevel||1)}
-function openWorldMap(){closePanels();document.getElementById('worldMapDrawer').classList.add('open');renderWorldMap()}
+function openWorldMap(){closePanels();document.getElementById('worldMapDrawer').classList.add('open');renderWorldMap();window.egWorldMapCamera?.open()}
 function closeWorldMap(){document.getElementById('worldMapDrawer').classList.remove('open')}
 const mapPinPositions={hearthstead:[51,42],woods:[13,24],meadow:[15,73],brook:[62,83],peaks:[56,7],gardens:[26,64],caverns:[77,55],emberwood:[88,58],kingdom:[87,22],shadowlands:[94,42],ruins:[89,83]};
 function chooseWorldRegion(id){selectedWorldRegion=id;renderWorldMap()}
@@ -2710,52 +2710,8 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
   // Make the journal's close control local to that drawer.
   const journal=document.getElementById('restorationDrawer');
   if(journal){const b=journal.querySelector('.drawer-head .close');if(b)b.onclick=window.closeRestorationJournal;}
-  // World map zoom/pan: transform the artwork and marker layer together.
-  const map=document.getElementById('kingdomArtWrap');
-  if(map){
-    const art=map.querySelector('.kingdom-art'),pins=document.getElementById('kingdomPins');
-    if(art&&pins&&!map.querySelector('.kingdom-map-inner')){
-      const inner=document.createElement('div');inner.className='kingdom-map-inner';
-      map.insertBefore(inner,art);inner.appendChild(art);inner.appendChild(pins);
-    }
-    const inner=map.querySelector('.kingdom-map-inner');
-    window.kingdomZoom=1.28;window.kingdomPanX=0;window.kingdomPanY=0;
-    function clampPan(){
-      if(!inner)return;
-      const w=map.clientWidth,h=map.clientHeight,iw=inner.offsetWidth,ih=inner.offsetHeight;
-      const minX=Math.min(0,w-iw*kingdomZoom),minY=Math.min(0,h-ih*kingdomZoom);
-      kingdomPanX=Math.max(minX,Math.min(0,kingdomPanX));
-      kingdomPanY=Math.max(minY,Math.min(0,kingdomPanY));
-    }
-    function centerMap(){
-      if(!inner)return;
-      kingdomPanX=(map.clientWidth-inner.offsetWidth*kingdomZoom)/2;
-      kingdomPanY=(map.clientHeight-inner.offsetHeight*kingdomZoom)/2;
-      clampPan();
-    }
-    function apply(){
-      clampPan();
-      if(inner)inner.style.transform=`translate(${kingdomPanX}px,${kingdomPanY}px) scale(${kingdomZoom})`;
-      const b=document.getElementById('kingdomZoomReadout');if(b)b.textContent=Math.round(kingdomZoom*100)+'%';
-      map.classList.toggle('map-zoomed',kingdomZoom>1);
-    }
-    window.setKingdomZoom=function(v){
-      const old=kingdomZoom;kingdomZoom=Math.max(1,Math.min(2.4,v));
-      if(inner&&old){const ratio=kingdomZoom/old,cx=map.clientWidth/2,cy=map.clientHeight/2;kingdomPanX=cx-(cx-kingdomPanX)*ratio;kingdomPanY=cy-(cy-kingdomPanY)*ratio;}
-      apply();
-    };
-    window.resetKingdomMap=function(){kingdomZoom=1.28;centerMap();apply()};
-    // Controls are outside the sticky title/header so they cannot be obscured by it.
-    const oldControls=document.querySelector('#worldMapDrawer .world-map-zoom');if(oldControls)oldControls.remove();
-    const controls=document.createElement('div');controls.className='world-map-zoom';
-    controls.innerHTML='<button type="button" aria-label="Zoom out">−</button><span id="kingdomZoomReadout">85%</span><button type="button" aria-label="Reset map">⌂</button><button type="button" aria-label="Zoom in">+</button>';
-    map.parentElement.insertBefore(controls,map);
-    const btns=controls.querySelectorAll('button');
-    btns[0].onclick=()=>setKingdomZoom(kingdomZoom-.15);
-    btns[1].onclick=resetKingdomMap;
-    btns[2].onclick=()=>setKingdomZoom(kingdomZoom+.15);
-    // Camera interaction and opening are owned by step86; do not attach a second controller.
-  }
+  // The world map camera is initialized by scripts/living-world/world-camera.js.
+
 })();
 </script>
 
@@ -10585,4 +10541,4 @@ for(const id of ['spatialObjects','roomSpatialObjects']){const layer=document.ge
 <script src="scripts/five-realms-tapestry-animation.js?v=1"></script>
 <script src="scripts/worldtree-sanctuary-seat-animation.js?v=1"></script>
 <script src="scripts/resource-hud.js?v=1"></script>
-<script src="scripts/living-world/world-camera.js?v=3"></script>
+<script src="scripts/living-world/world-camera.js?v=4"></script>
