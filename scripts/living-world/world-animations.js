@@ -8,23 +8,38 @@
   const layer = document.createElement('div');
   layer.className = 'eg-ambient-fireflies';
   layer.setAttribute('aria-hidden', 'true');
-  layer.dataset.version = '2';
+  layer.dataset.version = '3';
   layer.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2';
   const style = document.createElement('style');
   style.textContent = `
-    .eg-ambient-fireflies span {
+    .eg-ambient-fireflies .eg-firefly {
       position:absolute; width:11px; height:11px; border-radius:50%;
       background:#fffbe0; box-shadow:0 0 0 1px #836b38,0 0 8px 4px #ffe894,0 0 22px 8px #e6b84499;
       pointer-events:none; opacity:0;
       animation:egFireflyDrift var(--duration) ease-in-out var(--delay) infinite;
       animation-play-state:paused;
     }
-    .eg-ambient-fireflies.eg-running span { animation-play-state:running; }
+    .eg-ambient-fireflies.eg-running .eg-firefly { animation-play-state:running; }
     @keyframes egFireflyDrift {
       0%,100% { transform:translate(0,0); opacity:0; }
       25% { transform:translate(25px,-34px); opacity:1; }
       50% { transform:translate(-12px,-55px); opacity:.55; }
       75% { transform:translate(-38px,-18px); opacity:.95; }
+    }
+    .eg-ambient-fireflies .eg-chimney-smoke {
+      position:absolute; width:24px; height:21px; border-radius:50%;
+      pointer-events:none; opacity:0;
+      background:radial-gradient(ellipse, #e5e0d5c9 0%, #bfbeb2a0 35%, transparent 74%);
+      animation:egChimneyRise var(--duration) linear var(--delay) infinite;
+      animation-play-state:paused;
+    }
+    .eg-ambient-fireflies.eg-running .eg-chimney-smoke { animation-play-state:running; }
+    @keyframes egChimneyRise {
+      0% { transform:translate(-50%,-50%) scale(.45); opacity:0; }
+      12% { opacity:.78; }
+      40% { transform:translate(-12px,-42px) scale(1.15); opacity:.68; }
+      75% { transform:translate(20px,-83px) scale(1.9); opacity:.32; }
+      100% { transform:translate(45px,-125px) scale(2.6); opacity:0; }
     }
     @media(prefers-reduced-motion:reduce) { .eg-ambient-fireflies { display:none!important; } }
   `;
@@ -35,11 +50,27 @@
   const count = matchMedia('(max-width: 600px)').matches ? 12 : anchors.length;
   anchors.slice(0,count).forEach(([x,y],i) => {
     const dot = document.createElement('span');
+    dot.className = 'eg-firefly';
     dot.style.left = (x*100)+'%';
     dot.style.top = (y*100)+'%';
     dot.style.setProperty('--duration',(5.5+(i%5)*.8)+'s');
     dot.style.setProperty('--delay',(-i*1.37)+'s');
     layer.appendChild(dot);
+  });
+  // Provisional chimney anchors inferred from the existing building outlines.
+  // Adjust these normalized coordinates after reviewing the live artwork.
+  const chimneys = [{x:.405,y:.137},{x:.085,y:.185}];
+  chimneys.forEach(({x,y}, chimney) => {
+    for (let i=0;i<5;i++) {
+      const puff = document.createElement('span');
+      puff.className = 'eg-chimney-smoke';
+      puff.style.left = (x*100)+'%';
+      puff.style.top = (y*100)+'%';
+      const duration = 7.5 + chimney;
+      puff.style.setProperty('--duration',duration+'s');
+      puff.style.setProperty('--delay',(-i*duration/5-chimney*.7)+'s');
+      layer.appendChild(puff);
+    }
   });
   world.appendChild(layer);
   let visible = true;
