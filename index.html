@@ -10516,6 +10516,8 @@ new MutationObserver(fix).observe(document.body,{childList:true,subtree:true,att
 <script id="eg-consistent-room-furniture-sizing">
 (function(){
  function sync(){
+  const throne=spatialDefs['gem-wonder-1'];if(throne){throne.w=2.35;throne.h=2.55;}
+
   for(const layer of ['roomSpatialObjects','spatialObjects']){
    for(const node of document.querySelectorAll('#'+layer+' .spatial-object[data-uid]')){
     const item=spatialState.items.find(x=>x.uid===node.dataset.uid);
@@ -10524,11 +10526,12 @@ new MutationObserver(fix).observe(document.body,{childList:true,subtree:true,att
     const w=(d.w*SPATIAL_BASE_W*scale)+'%',h=(d.h*SPATIAL_BASE_H*scale)+'%';
     if(node.style.width!==w)node.style.width=w;
     if(node.style.height!==h)node.style.height=h;
+    if(item.id==='gem-wonder-1'){const img=node.querySelector('img');if(img&& (img.style.objectFit!=='contain'||img.style.getPropertyPriority('object-fit')!=='important'))img.style.setProperty('object-fit','contain','important');}
    }
   }
  }
  for(const name of ['renderHomeSpatial','renderSpatial','setSpatialZoom','selectSpatialItem']){
-  const prior=window[name];if(typeof prior==='function')window[name]=function(){const result=prior.apply(this,arguments);sync();return result;};
+  const prior=window[name];if(typeof prior==='function')window[name]=function(){sync();const result=prior.apply(this,arguments);sync();return result;};
  }
  let queued=false;
  function schedule(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;sync();});}
