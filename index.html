@@ -6378,7 +6378,20 @@ const previous=window.renderCompanionExpedition;window.renderCompanionExpedition
 ['expeditionFriendA','expeditionFriendB','expeditionRegion','expeditionChallenge'].forEach(id=>document.getElementById(id)?.addEventListener('change',refresh));refresh();
 })();
 </script>
-</body>
+<style id="eg-mobile-decor-room-first">
+@media(max-width:760px),(max-height:550px) and (pointer:coarse){
+#spatialDecor:not(.viewing) .spatial-workspace{position:relative;display:flex!important;flex-direction:column!important;justify-content:center!important;padding:0!important;gap:0!important}
+#spatialDecor:not(.viewing) .spatial-stage{width:min(100%,calc((100dvh - 110px)*16/9))!important;flex:none!important;max-width:100%!important}
+#spatialDecor .spatial-tools{position:absolute!important;bottom:0;left:0;right:0;width:100%!important;max-height:38dvh!important;z-index:20;background:#f5ead5;box-shadow:0 -3px 12px #0003}
+#spatialDecor:not(.eg-browsing):not(.eg-edit-controls) #spatialSelectedPanel{display:none!important}
+#spatialDecor .spatial-tools #egMobileBrowse{min-height:32px}
+#egMobileEditControls{display:block!important;min-height:32px;border:0;border-radius:8px;background:#526b49;color:white;font-weight:bold}
+#spatialDecor .spatial-head p,#spatialDecor .spatial-head small{display:none!important}
+}
+#egMobileEditControls{display:none}
+</style><script id="eg-mobile-decor-room-first-logic">
+(function(){const root=document.getElementById('spatialDecor'),tools=root?.querySelector('.spatial-tools');if(!tools)return;const b=document.createElement('button');b.id='egMobileEditControls';b.type='button';b.textContent='Edit selected furniture';tools.appendChild(b);b.onclick=()=>{root.classList.toggle('eg-edit-controls');b.textContent=root.classList.contains('eg-edit-controls')?'Hide editing controls':'Edit selected furniture';};})();
+</script></body>
 <script id="step140-regional-shop-experience-polish">
 /* Step 140 — unify regional shop presentation and show collection progress. */
 (function(){
@@ -9756,7 +9769,7 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
   function local(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left+x,y:e.clientY-r.top+y};}
   canvas.addEventListener('wheel',e=>{if(e.target.closest('.eg-cottage-camera-controls'))return;e.preventDefault();const p=local(e);zoom(z*Math.exp(-e.deltaY*.002),p.x,p.y);},{passive:false});
   canvas.addEventListener('pointerdown',e=>{
-   if(e.button!==0||e.target.closest('button,.spatial-object,.room-slot,.eg-cottage-camera-controls'))return;
+   if(e.button!==0||e.target.closest('button,.room-slot,.eg-cottage-camera-controls')||(screen.id==='spatialDecor'&&e.target.closest('.spatial-object')))return;
    if(typeof spatialState!=='undefined'&&spatialState.drag)return;
    e.preventDefault();points.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.setPointerCapture(e.pointerId);canvas.classList.add('eg-panning');
   });
@@ -9770,8 +9783,8 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
   function end(e){points.delete(e.pointerId);if(!points.size)canvas.classList.remove('eg-panning');}
   for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,end);
   new ResizeObserver(apply).observe(canvas);
-  new MutationObserver(reset).observe(screen,{attributes:true,attributeFilter:['class']});
-  const art=canvas.querySelector('img');if(art)new MutationObserver(reset).observe(art,{attributes:true,attributeFilter:['src']});
+  let opened=screen.classList.contains('open');new MutationObserver(()=>{const now=screen.classList.contains('open');if(now!==opened){opened=now;reset();}}).observe(screen,{attributes:true,attributeFilter:['class']});
+  const art=canvas.querySelector('img');if(art){let last=art.getAttribute('src');new MutationObserver(()=>{const src=art.getAttribute('src');if(src!==last){last=src;reset();}}).observe(art,{attributes:true,attributeFilter:['src']});}
   apply();
  }
  install(document.querySelector('.room-canvas'),document.getElementById('homeInteriorScreen'));
