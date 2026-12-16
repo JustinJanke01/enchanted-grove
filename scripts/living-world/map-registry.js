@@ -1,0 +1,2 @@
+// Registry for independent world maps. No live navigation changes yet.
+(function(){const maps=new Map();window.EGWorldMaps={register(map){if(!map.id||maps.has(map.id))throw new Error('Invalid or duplicate map');maps.set(map.id,Object.freeze(map));},get(id){return maps.get(id)},list(){return [...maps.values()]},defaultId:'enchanted-grove'};})();
