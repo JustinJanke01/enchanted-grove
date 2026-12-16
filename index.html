@@ -9793,6 +9793,10 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
 
 <style id="eg-cottage-camera-style">
 .home-interior-stage{padding:0!important;overflow:hidden}.home-interior-stage>.eg-cottage-camera-controls{left:auto;right:10px;top:10px}.home-interior-stage .eg-cottage-camera .home-interior-art{border-radius:0}
+#spatialDecor .eg-decor-viewport{position:relative;overflow:hidden;flex:1 1 0;min-width:0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+#spatialDecor .eg-decor-viewport #spatialStage{border:0!important;border-radius:0!important;max-width:100%!important;flex:none!important;width:min(100%,calc((100dvh - 110px)*16/9))!important}
+@media(max-width:760px){#spatialDecor .eg-decor-viewport #spatialStage{width:var(--eg-decor-canvas-width,100%)!important}}
+#spatialDecor .eg-decor-viewport>.eg-cottage-camera-controls{right:10px;top:10px}
 .eg-cottage-camera{transform-origin:0 0!important;touch-action:none;user-select:none;cursor:grab}
 .eg-cottage-camera.eg-panning{cursor:grabbing}
 .eg-cottage-camera-controls{position:absolute;display:flex;flex-direction:column;gap:6px;z-index:2147483000;transform-origin:0 0;touch-action:none}
@@ -9803,7 +9807,7 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
 (function(){
  function install(canvas,screen){
   if(!canvas||!screen)return;
-  let z=1,x=0,y=0;const points=new Map();const full=screen.id==='homeInteriorScreen',viewport=canvas.parentElement;
+  let z=1,x=0,y=0;const points=new Map();const decor=screen.id==='spatialDecor';let viewport=canvas.parentElement;if(decor){const wrapper=document.createElement('div');wrapper.className='eg-decor-viewport';canvas.before(wrapper);wrapper.append(canvas);viewport=wrapper;}const full=true;
   canvas.classList.add('eg-cottage-camera');
   const controls=document.createElement('div');controls.className='eg-cottage-camera-controls';controls.setAttribute('aria-label','Room camera');
   const buttons=[['+','Zoom in',()=>zoom(z*1.25)],['−','Zoom out',()=>zoom(z/1.25)],['⌂','Reset room view',reset]].map(([label,name,action])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-label',name);b.title=name;b.onclick=action;controls.appendChild(b);return b;});
@@ -9817,7 +9821,7 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
    buttons[0].disabled=z>=2.5-1e-6;buttons[1].disabled=z<=1+1e-6;
   }
   function reset(){z=1;x=0;y=0;points.clear();canvas.classList.remove('eg-panning');apply();}
-  function zoom(next,cx=canvas.offsetWidth/2,cy=canvas.offsetHeight/2){
+  function zoom(next,cx=viewport.clientWidth/2-canvas.offsetLeft,cy=viewport.clientHeight/2-canvas.offsetTop){
    next=Math.max(1,Math.min(2.5,next));if(next<1.000001){reset();return}x=cx-(cx-x)*next/z;y=cy-(cy-y)*next/z;z=next;apply();
   }
   function local(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left+x,y:e.clientY-r.top+y};}
