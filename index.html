@@ -632,7 +632,7 @@ button{font:inherit;cursor:pointer;border:0}
 #questDrawer .eg-journal-completed:not([open]){margin-bottom:18px}
 @media(max-width:440px){#questDrawer .eg-journal-card{padding:11px}#questDrawer .eg-journal-bottom{align-items:flex-start}}
 </style>
-<link rel="stylesheet" href="scripts/living-world/living-world.css?v=1">
+<link rel="stylesheet" href="scripts/living-world/living-world.css?v=2">
 <style id="eg-cottage-no-item-labels">.spatial-tag{display:none!important;pointer-events:none!important}#homeInteriorScreen .home-spatial-objects,#homeInteriorScreen .home-spatial-objects *{pointer-events:none!important;user-select:none!important}</style>
 <style>#worldMapDrawer .eg-living-nav polygon{stroke-opacity:0}#worldMapDrawer .eg-living-nav polygon:hover,#worldMapDrawer .eg-living-nav polygon:active,#worldMapDrawer .eg-living-nav polygon:focus-visible{stroke-opacity:1}#worldMapDrawer .eg-living-nav polygon.locked{stroke-opacity:0!important}#worldMapDrawer .eg-living-nav polygon.locked:focus-visible{stroke-opacity:1!important}#worldMapDrawer .kingdom-map-inner,#worldMapDrawer .kingdom-art,#worldMapDrawer #kingdomPins{transition:none!important}</style>
 </head>
@@ -949,9 +949,38 @@ function resetView(){fitWorld()}
 function zoomAt(next,cx=viewport.clientWidth/2,cy=viewport.clientHeight/2){next=clamp(next,Math.min(viewport.clientWidth/1648,viewport.clientHeight/1024,.32),1.35);const wx=(cx-tx)/scale,wy=(cy-ty)/scale;scale=next;tx=cx-wx*scale;ty=cy-wy*scale;applyTransform()}
 function zoomBy(f){zoomAt(scale*f)}
 function showToast(msg){const el=document.getElementById('toast');el.textContent=msg;el.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display='none',2300)}
-viewport.addEventListener('pointerdown',e=>{if(e.target.closest('button')||e.target.closest('.drawer')||e.target.closest('.location-panel'))return;viewport.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1)drag={x:e.clientX,y:e.clientY,tx,ty};if(pointers.size===2){const a=[...pointers.values()];pinchStart={distance:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),scale,cx:(a[0].x+a[1].x)/2,cy:(a[0].y+a[1].y)/2}}});
-viewport.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1&&drag){tx=drag.tx+(e.clientX-drag.x);ty=drag.ty+(e.clientY-drag.y);applyTransform()}else if(pointers.size===2&&pinchStart){const a=[...pointers.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),cx=(a[0].x+a[1].x)/2,cy=(a[0].y+a[1].y)/2;const r=viewport.getBoundingClientRect();if(pinchStart.distance>0)zoomAt(pinchStart.scale*d/pinchStart.distance,cx-r.left,cy-r.top)}});
-['pointerup','pointercancel','lostpointercapture'].forEach(ev=>viewport.addEventListener(ev,e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinchStart=null;if(pointers.size===1){const p=[...pointers.values()][0];drag={x:p.x,y:p.y,tx,ty}}else if(!pointers.size)drag=null}));
+// Treat a click on an artwork hotspot differently from a deliberate pan.
+// Capturing the pointer on pointerdown steals desktop SVG clicks from the location.
+let egHearthsteadGesture=false;
+function egCaptureHearthsteadPointer(id){try{if(!viewport.hasPointerCapture(id))viewport.setPointerCapture(id)}catch(_){}}
+viewport.addEventListener('pointerdown',e=>{
+ if((e.pointerType==='mouse'&&e.button!==0)||e.target.closest('button,.drawer,.location-panel')||pointers.size>=2)return;
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pointers.size===1){egHearthsteadGesture=false;drag={x:e.clientX,y:e.clientY,tx,ty};if(!e.target.closest('.eg-living-nav polygon'))egCaptureHearthsteadPointer(e.pointerId);}
+ else {egHearthsteadGesture=true;for(const id of pointers.keys())egCaptureHearthsteadPointer(id);const a=[...pointers.values()];pinchStart={distance:Math.max(1,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)),scale,cx:(a[0].x+a[1].x)/2,cy:(a[0].y+a[1].y)/2};}
+});
+viewport.addEventListener('pointermove',e=>{
+ if(!pointers.has(e.pointerId))return;
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pointers.size===1&&drag){
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!egHearthsteadGesture&&Math.hypot(dx,dy)<7)return;
+  egHearthsteadGesture=true;egCaptureHearthsteadPointer(e.pointerId);tx=drag.tx+dx;ty=drag.ty+dy;applyTransform();e.preventDefault();
+ }else if(pointers.size===2&&pinchStart){
+  const a=[...pointers.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),cx=(a[0].x+a[1].x)/2,cy=(a[0].y+a[1].y)/2,r=viewport.getBoundingClientRect();
+  if(d>0)zoomAt(pinchStart.scale*d/pinchStart.distance,cx-r.left,cy-r.top);e.preventDefault();
+ }
+},{passive:false});
+function egEndHearthsteadPointer(e){
+ if(!pointers.has(e.pointerId))return;
+ if(egHearthsteadGesture&&e.type==='pointerup'){e.preventDefault();e.stopPropagation();}
+ pointers.delete(e.pointerId);if(pointers.size<2)pinchStart=null;
+ if(pointers.size===1){const p=[...pointers.values()][0];drag={x:p.x,y:p.y,tx,ty};}
+ else {drag=null;egHearthsteadGesture=false;}
+}
+document.addEventListener('pointerup',egEndHearthsteadPointer,true);
+document.addEventListener('pointercancel',egEndHearthsteadPointer,true);
+viewport.addEventListener('lostpointercapture',e=>{if(e.target===viewport&&!viewport.hasPointerCapture(e.pointerId))egEndHearthsteadPointer(e);});
 function openHomeInterior(){closePanels();closeWorldMap();document.getElementById('homeInteriorScreen').classList.add('open');switchHomeRoom('hearth');renderPipHabitat()}
 function closeHomeInterior(){closeRoomPicker();closeExpansionPanel();document.getElementById('homeInteriorScreen').classList.remove('open')}
 function cottageExpanded(){return !!groveItems.homeExpansion?.kitchen}
@@ -6389,11 +6418,11 @@ let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFra
 (function(){const select=document.getElementById('expeditionChallenge'),setup=document.getElementById('expeditionSetup');if(!setup)return;const line=document.createElement('div');line.id='egExpeditionKeeperXpPreview';line.style.cssText='padding:8px 10px;font-weight:bold;color:#456b4a';setup.appendChild(line);function refresh(){const tier=select?.value;line.textContent='✨ Keeper reward: +'+(tier==='advanced'?150:tier==='standard'?100:50)+' XP';}select?.addEventListener('change',refresh);refresh();})();
 </script>
 <script src="scripts/living-world/scenes/hearthstead.js?v=2"></script>
-<script src="scripts/living-world/world-navigation.js?v=2"></script>
+<script src="scripts/living-world/world-navigation.js?v=3"></script>
 <style>#worldMapDrawer .kingdom-map-inner,#worldMapDrawer .kingdom-art,#worldMapDrawer #kingdomPins{width:1648px!important;height:928px!important}#worldMapDrawer #kingdomPins{transform:none!important}#worldMapDrawer .eg-living-nav polygon.locked{fill:#17251c55;stroke-opacity:.65}</style>
 <script src="scripts/living-world/map-registry.js?v=1"></script>
 <script src="scripts/living-world/maps/enchanted-grove.js?v=1"></script>
-<script src="scripts/living-world/map-navigation.js?v=2"></script>
+<script src="scripts/living-world/map-navigation.js?v=3"></script>
 </body>
 <script id="step140-regional-shop-experience-polish">
 /* Step 140 — unify regional shop presentation and show collection progress. */

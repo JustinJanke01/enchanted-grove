@@ -5,3 +5,12 @@
 .eg-living-nav polygon.locked{stroke:#b4b3a4;stroke-dasharray:5 4}
 .eg-living-labels span{position:absolute;transform:translate(-50%,-50%);color:#fff4d7;font:700 20px Georgia;text-shadow:0 2px 3px #201b12,0 0 5px #201b12;white-space:nowrap}
 #world.eg-living-hearthstead .eg-world-travel-sign{z-index:5}
+
+/* Invisible clickable artwork regions in Hearthstead, including hover and locked states. */
+#world.eg-living-hearthstead .eg-living-nav polygon,
+#world.eg-living-hearthstead .eg-living-nav polygon:hover,
+#world.eg-living-hearthstead .eg-living-nav polygon:active,
+#world.eg-living-hearthstead .eg-living-nav polygon:focus-visible,
+#world.eg-living-hearthstead .eg-living-nav polygon.locked{fill:transparent!important;stroke:none!important;stroke-opacity:0!important;outline:none!important;pointer-events:all; -webkit-tap-highlight-color:transparent}
+#world.eg-living-hearthstead .eg-living-labels span{pointer-events:none}
+#world.eg-living-hearthstead .eg-living-labels span.keyboard-focus{text-decoration:underline;text-underline-offset:4px}
