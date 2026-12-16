@@ -13,23 +13,26 @@
   const W=1648,H=928;
   const style=document.createElement('style');style.id='eg-world-camera-layout';
   style.textContent=`
+    #worldMapDrawer{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;overflow:hidden!important}
     #worldMapDrawer.open{display:flex!important;flex-direction:column;box-sizing:border-box;padding-bottom:var(--eg-map-hud-space,66px);overflow:hidden!important}
-    #worldMapDrawer .world-map-head{flex:0 0 auto;padding-top:max(8px,env(safe-area-inset-top));min-height:0}
-    #worldMapDrawer .world-map-content{position:relative!important;inset:auto!important;flex:1 1 auto;min-height:0!important;height:auto!important;width:100%!important;max-width:none!important;padding:0!important;margin:0!important;overflow:hidden!important}
-    #worldMapDrawer #kingdomArtWrap{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;touch-action:none!important;overscroll-behavior:none;cursor:grab;background:radial-gradient(ellipse at center,#45654b,#203b2c)!important}
+    #worldMapDrawer.open .world-map-head{flex:0 0 auto;position:relative!important;z-index:50!important;padding-top:max(8px,env(safe-area-inset-top));min-height:0}
+    #worldMapDrawer.open .world-map-content{display:block!important;position:relative!important;inset:auto!important;flex:1 1 auto;min-height:0!important;height:auto!important;width:100%!important;max-width:none!important;padding:0!important;margin:0!important;overflow:hidden!important}
+    #worldMapDrawer #kingdomArtWrap{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;min-height:0!important;aspect-ratio:auto!important;margin:0!important;touch-action:none!important;overscroll-behavior:none;cursor:grab;background:radial-gradient(ellipse at center,#45654b,#203b2c)!important}
     #worldMapDrawer #kingdomArtWrap.panning{cursor:grabbing}
-    #worldMapDrawer .kingdom-map-inner,#worldMapDrawer .kingdom-art,#worldMapDrawer #kingdomPins{width:1648px!important;height:928px!important}
+    #worldMapDrawer #kingdomArtWrap .kingdom-map-inner,#worldMapDrawer #kingdomArtWrap .kingdom-art,#worldMapDrawer #kingdomArtWrap #kingdomPins{width:1648px!important;height:928px!important;max-width:none!important;max-height:none!important}
     #worldMapDrawer .kingdom-map-inner{inset:auto!important;left:0!important;top:0!important;transform-origin:0 0!important;transition:none!important}
     #worldMapDrawer #kingdomArtWrap.eg-camera-managed:not(.eg-camera-ready) .kingdom-map-inner{visibility:hidden!important}
     #worldMapDrawer .kingdom-art{object-fit:fill!important;pointer-events:none!important;user-select:none;-webkit-user-drag:none}
-    #worldMapDrawer .world-map-zoom{position:absolute!important;right:10px!important;top:10px!important;gap:5px!important;background:#263f31ed!important;border:1px solid #b99b60!important;border-radius:12px!important;padding:5px!important;box-shadow:0 3px 12px #15271955!important}
-    #worldMapDrawer .world-map-zoom button{width:34px;height:34px}
-    #worldMapDrawer .world-map-zoom button:disabled{opacity:.45;cursor:default}
-    #worldMapDrawer .world-map-zoom span{min-width:40px}
-    #worldMapDrawer .map-legend{display:none!important}
+    #worldMapDrawer.open .world-map-zoom{position:absolute!important;z-index:60!important;right:10px!important;top:10px!important;gap:5px!important;background:#263f31ed!important;border:1px solid #b99b60!important;border-radius:12px!important;padding:5px!important;box-shadow:0 3px 12px #15271955!important}
+    #worldMapDrawer.open .world-map-zoom button{width:34px;height:34px}
+    #worldMapDrawer.open .world-map-zoom button:disabled{opacity:.45;cursor:default}
+    #worldMapDrawer.open .world-map-zoom span{min-width:40px}
+    #worldMapDrawer.open .map-legend{display:none!important}
   `;document.head.appendChild(style);
   viewport.classList.add('eg-camera-managed');
-  const controls=drawer.querySelector('.world-map-zoom'),buttons=controls?Array.from(controls.querySelectorAll('button')):[];
+  let controls=drawer.querySelector('.world-map-zoom');
+  if(!controls){controls=document.createElement('div');controls.className='world-map-zoom';controls.innerHTML='<button type="button" aria-label="Zoom out">−</button><span id="kingdomZoomReadout"></span><button type="button" aria-label="Reset map">⌂</button><button type="button" aria-label="Zoom in">+</button>';viewport.parentElement.append(controls);}
+  const buttons=Array.from(controls.querySelectorAll('button'));
   const readout=document.getElementById('kingdomZoomReadout');
   const pointers=new Map();
   let scale=1,tx=0,ty=0,drag=null,pinch=null,gesture=false,initialized=false,atDefault=true,frame=0,oldW=0,oldH=0,retries=0;
@@ -58,7 +61,7 @@
     // Use one slightly wider default on both initial entry and Home/reset.
     atDefault=true;
     const cover=Math.max(w/W,h/H),fit=Math.min(w/W,h/H);
-    scale=Math.max(cover*.98,fit*1.05);
+    scale=Math.max(cover*.88,fit*1.03);
     // Hearthstead is the map's central landmark; retain the relaxed default.
     tx=w/2-W*.5112*scale;ty=h/2-H*.49*scale;initialized=true;apply();
   }
