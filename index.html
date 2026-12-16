@@ -6437,7 +6437,7 @@ let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFra
 <style>#worldMapDrawer .kingdom-map-inner,#worldMapDrawer .kingdom-art,#worldMapDrawer #kingdomPins{width:1648px!important;height:928px!important}#worldMapDrawer #kingdomPins{transform:none!important}#worldMapDrawer .eg-living-nav polygon.locked{fill:#17251c55;stroke-opacity:.65}</style>
 <script src="scripts/living-world/map-registry.js?v=1"></script>
 <script src="scripts/living-world/maps/enchanted-grove.js?v=1"></script>
-<script src="scripts/living-world/map-navigation.js?v=1"></script>
+<script src="scripts/living-world/map-navigation.js?v=2"></script>
 </body>
 <script id="step140-regional-shop-experience-polish">
 /* Step 140 — unify regional shop presentation and show collection progress. */
@@ -10044,7 +10044,7 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
    const width=inner.offsetWidth||1648,height=inner.offsetHeight||928;
    if(w<10||h<10)return;
    const fitScale=Math.min(w/width,h/height);
-   scale=Math.max(.408,minZoom());
+   scale=Math.max(.408,minZoom()*1.15);
    const focusX=width*.5112,focusY=height*.49;
    tx=w/2-focusX*scale;ty=h/2-focusY*scale;apply();
  }
@@ -10076,7 +10076,7 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
  viewport.addEventListener('pointermove',e=>{
    if(!pointers.has(e.pointerId))return;
    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-   if(pointers.size===1&&drag){tx=drag.tx+(e.clientX-drag.x);ty=drag.ty+(e.clientY-drag.y);apply();}
+   if(pointers.size===1&&drag){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>10&&!viewport.hasPointerCapture(e.pointerId))viewport.setPointerCapture(e.pointerId);tx=drag.tx+(e.clientX-drag.x);ty=drag.ty+(e.clientY-drag.y);apply();}
    else if(pointers.size===2&&pinchStart){
      const a=[...pointers.values()],dist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
      const cx=(a[0].x+a[1].x)/2,cy=(a[0].y+a[1].y)/2;
@@ -10635,3 +10635,5 @@ let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFra
 for(const id of ['spatialObjects','roomSpatialObjects']){const layer=document.getElementById(id);if(layer)new MutationObserver(schedule).observe(layer,{childList:true,subtree:true,attributes:true,attributeFilter:['style','src']});}schedule();
 })();
 </script>
+
+<style id="eg-world-map-no-selection">#worldMapDrawer #kingdomPins .eg-living-nav polygon:not(.locked){fill:transparent!important;stroke-opacity:0!important;outline:none!important; -webkit-tap-highlight-color:transparent}#worldMapDrawer #kingdomPins .eg-living-nav polygon.locked{stroke-opacity:0!important}#worldMapDrawer #kingdomPins .eg-living-nav polygon:focus-visible{stroke-opacity:1!important;stroke-dasharray:1 1}#worldMapDrawer #kingdomArtWrap{touch-action:none!important}</style>
