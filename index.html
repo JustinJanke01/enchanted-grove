@@ -2441,7 +2441,7 @@ addSpatialItem=function(id,parentId){_step74AddSpatial(id,parentId);const o=spat
 
 <style>
 /* Step 75: dependable add controls, direct zoom sizing, and per-item curved flip. */
-.spatial-catalog .spatial-choice{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px;padding:6px;}
+.spatial-catalog .spatial-choice{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:5px;padding:6px;}
 .spatial-choice-main{min-width:0;border:0!important;background:transparent!important;padding:0!important;text-align:left!important;display:flex;flex-direction:column;gap:4px;cursor:pointer;}
 .spatial-choice-main img{width:100%;height:68px;object-fit:contain;pointer-events:none;}
 .spatial-choice-main span{font-weight:700;font-size:10px;}
@@ -2475,7 +2475,7 @@ function renderSpatial(){
  if(cat){
   const group=spatialCategoryGroups.find(g=>g.id===spatialActiveCategory)||spatialCategoryGroups[0];
   syncCraftedDecorDefs();const items=Object.entries(spatialDefs).filter(([id,d])=>!d.child&&(group.id==='crafted'?isCraftedDecorItem(id):group.types.includes(d.type)&&spatialOwned(id)));
-  cat.innerHTML=items.length?items.map(([id,d])=>`<div class="spatial-choice"><button type="button" class="spatial-choice-main" data-add-spatial="${id}"><img src="assets/${d.asset}" alt=""><span>＋ ${d.name}</span><small>${d.w} × ${d.h}</small></button><button type="button" class="spatial-choice-flip" data-flip-spatial="${id}" aria-label="Flip ${d.name}" title="Flip before placing">↶</button></div>`).join(''):'<p class="spatial-empty-category">No furnishings in this category yet. More pieces can be crafted or discovered.</p>';
+  cat.innerHTML=items.length?items.map(([id,d])=>`<div class="spatial-choice"><button type="button" class="spatial-choice-main" data-add-spatial="${id}"><img src="assets/${d.asset}" alt=""><span>＋ ${d.name}</span><small>${d.w} × ${d.h}</small></button></div>`).join(''):'<p class="spatial-empty-category">No furnishings in this category yet. More pieces can be crafted or discovered.</p>';
   cat.querySelectorAll('[data-add-spatial]').forEach(btn=>btn.addEventListener('click',()=>chooseSpatialCatalogItem(btn.dataset.addSpatial)));
   cat.querySelectorAll('[data-flip-spatial]').forEach(btn=>btn.addEventListener('click',()=>{const id=btn.dataset.flipSpatial;spatialCatalogFlip[id]=!spatialCatalogFlip[id];btn.textContent=spatialCatalogFlip[id]?'↷':'↶';btn.setAttribute('aria-pressed',String(!!spatialCatalogFlip[id]));}));
  }
@@ -2545,7 +2545,7 @@ function renderSpatial(){
  const tabs=document.getElementById('spatialCategoryTabs');
  if(tabs)tabs.innerHTML=spatialCategoryGroups.map(g=>`<button type="button" class="${spatialActiveCategory===g.id?'active':''}" onclick="setSpatialCategory('${g.id}')">${g.label}</button>`).join('');
  const cat=document.getElementById('spatialCatalog');
- if(cat){syncCraftedDecorDefs();const group=spatialCategoryGroups.find(g=>g.id===spatialActiveCategory)||spatialCategoryGroups[0];const items=Object.entries(spatialDefs).filter(([id,d])=>!d.child&&(group.id==='crafted'?isCraftedDecorItem(id):group.types.includes(d.type)&&spatialOwned(id)));cat.innerHTML=items.length?items.map(([id,d])=>`<div class="spatial-choice"><button type="button" class="spatial-choice-main" data-add-spatial="${id}"><img src="assets/${d.asset}" alt=""><span>＋ ${d.name}</span><small>${d.w} × ${d.h}</small></button><button type="button" class="spatial-choice-flip" data-flip-spatial="${id}" aria-label="Flip ${d.name}" title="Flip before placing">${spatialCatalogFlip[id]?'↷':'↶'}</button></div>`).join(''):'<p class="spatial-empty-category">No furnishings in this category yet. More pieces can be crafted or discovered.</p>';cat.querySelectorAll('[data-add-spatial]').forEach(b=>b.addEventListener('click',()=>chooseSpatialCatalogItem(b.dataset.addSpatial)));cat.querySelectorAll('[data-flip-spatial]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.flipSpatial;spatialCatalogFlip[id]=!spatialCatalogFlip[id];b.textContent=spatialCatalogFlip[id]?'↷':'↶';}));}
+ if(cat){syncCraftedDecorDefs();const group=spatialCategoryGroups.find(g=>g.id===spatialActiveCategory)||spatialCategoryGroups[0];const items=Object.entries(spatialDefs).filter(([id,d])=>!d.child&&(group.id==='crafted'?isCraftedDecorItem(id):group.types.includes(d.type)&&spatialOwned(id)));cat.innerHTML=items.length?items.map(([id,d])=>`<div class="spatial-choice"><button type="button" class="spatial-choice-main" data-add-spatial="${id}"><img src="assets/${d.asset}" alt=""><span>＋ ${d.name}</span><small>${d.w} × ${d.h}</small></button></div>`).join(''):'<p class="spatial-empty-category">No furnishings in this category yet. More pieces can be crafted or discovered.</p>';cat.querySelectorAll('[data-add-spatial]').forEach(b=>b.addEventListener('click',()=>chooseSpatialCatalogItem(b.dataset.addSpatial)));cat.querySelectorAll('[data-flip-spatial]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.flipSpatial;spatialCatalogFlip[id]=!spatialCatalogFlip[id];b.textContent=spatialCatalogFlip[id]?'↷':'↶';}));}
  const o=spatialState.items.find(x=>x.uid===spatialState.selected),d=o&&spatialDefs[o.id];
  const name=document.getElementById('spatialSelectedName');if(name)name.textContent=d?d.name:'Select a furnishing in the room.';
  const foot=document.getElementById('spatialFootprint');if(foot)foot.textContent=d?`Footprint: ${d.w} × ${d.h} · ${o.flip?'Flipped':'Original'}`:'';
@@ -5517,7 +5517,7 @@ function egOpenLibraryArea(key){
   if(cat){
    const group=spatialCategoryGroups.find(g=>g.id===spatialActiveCategory)||spatialCategoryGroups[0];
    const items=Object.entries(spatialDefs).filter(([id,d])=>!d.child&&(group.id==='crafted'?ownedRecipe(id):group.types.includes(d.type)&&spatialOwned(id)));
-   cat.innerHTML=items.length?items.map(([id,d])=>`<div class="spatial-choice"><button type="button" class="spatial-choice-main" data-add-spatial="${id}"><img src="assets/${d.asset}" alt="${d.name}"><span>＋ ${d.name}</span><small>${d.w} × ${d.h}</small></button><button type="button" class="spatial-choice-flip" data-flip-spatial="${id}" aria-label="Flip ${d.name}" title="Flip before placing">${spatialCatalogFlip[id]?'↷':'↶'}</button></div>`).join(''):'<p class="spatial-empty-category">No recipe-crafted decorations yet. Craft a decoration in the Workshop and it will appear here.</p>';
+   cat.innerHTML=items.length?items.map(([id,d])=>`<div class="spatial-choice"><button type="button" class="spatial-choice-main" data-add-spatial="${id}"><img src="assets/${d.asset}" alt="${d.name}"><span>＋ ${d.name}</span><small>${d.w} × ${d.h}</small></button></div>`).join(''):'<p class="spatial-empty-category">No recipe-crafted decorations yet. Craft a decoration in the Workshop and it will appear here.</p>';
    cat.querySelectorAll('[data-add-spatial]').forEach(b=>b.addEventListener('click',()=>chooseSpatialCatalogItem(b.dataset.addSpatial)));
    cat.querySelectorAll('[data-flip-spatial]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.flipSpatial;spatialCatalogFlip[id]=!spatialCatalogFlip[id];b.textContent=spatialCatalogFlip[id]?'↷':'↶';}));
   }
@@ -6877,7 +6877,7 @@ let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFra
       const group=spatialCategoryGroups.find(g=>g.id===spatialActiveCategory)||spatialCategoryGroups[0];
       const items=categoryItems(group);
       cat.innerHTML=items.length?items.map(([id,d])=>
-        `<div class="spatial-choice"><button type="button" class="spatial-choice-main" data-add-spatial="${id}"><img src="assets/${d.asset}" alt="${d.name}"><span>＋ ${d.name}</span><small>${d.w} × ${d.h}</small></button><button type="button" class="spatial-choice-flip" data-flip-spatial="${id}" aria-label="Flip ${d.name}" title="Flip before placing">${spatialCatalogFlip[id]?'↷':'↶'}</button></div>`).join(''):
+        `<div class="spatial-choice"><button type="button" class="spatial-choice-main" data-add-spatial="${id}"><img src="assets/${d.asset}" alt="${d.name}"><span>＋ ${d.name}</span><small>${d.w} × ${d.h}</small></button></div>`).join(''):
         '<p class="spatial-empty-category">No recipe-crafted decorations yet. Craft a decoration in the Workshop and it will appear here.</p>';
       cat.querySelectorAll('[data-add-spatial]').forEach(b=>
         b.addEventListener('click',()=>chooseSpatialCatalogItem(b.dataset.addSpatial)));
@@ -10637,3 +10637,4 @@ for(const id of ['spatialObjects','roomSpatialObjects']){const layer=document.ge
 </script>
 
 <style id="eg-world-map-no-selection">#worldMapDrawer #kingdomPins .eg-living-nav polygon:not(.locked){fill:transparent!important;stroke-opacity:0!important;outline:none!important; -webkit-tap-highlight-color:transparent}#worldMapDrawer #kingdomPins .eg-living-nav polygon.locked{stroke-opacity:0!important}#worldMapDrawer #kingdomPins .eg-living-nav polygon:focus-visible{stroke-opacity:1!important;stroke-dasharray:1 1}#worldMapDrawer #kingdomArtWrap{touch-action:none!important}</style>
+<style id="eg-decorate-catalog-no-flip">#spatialCatalog .spatial-choice-flip,#spatialCatalog [data-flip-spatial]{display:none!important}#spatialCatalog .spatial-choice{grid-template-columns:minmax(0,1fr)!important}</style>
