@@ -650,7 +650,7 @@ button{font:inherit;cursor:pointer;border:0}
   
   <button class="hotspot workshop" onclick="openWorkshop('craft')"><span>🔨</span>Workshop</button>
   <button class="hotspot pip creature-circle-hotspot" onclick="openCreatures()" aria-label="Open Creature Circle"><span>🐾</span>Creature Circle</button>
-  <button class="hotspot square" onclick="showToast('The Village Square is awaiting its next chapter. 🌳')"><span>🌳</span>Village Square</button>
+  
   <button id="egLibraryEntrance" class="hotspot eg-library-entrance" onclick="openGreatLibrary()" aria-label="Open the Great Library"><span>📚</span>Library</button>
   <button class="hotspot carnival-entry" onclick="openMoonlitCarnival()"><span>🎪</span>Carnival</button>
   <button class="hotspot market" onclick="openHearthsteadMarket()"><span>🧺</span>Marketplace</button>
@@ -6430,8 +6430,8 @@ let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFra
 </script><script id="eg-expedition-keeper-xp-preview">
 (function(){const select=document.getElementById('expeditionChallenge'),setup=document.getElementById('expeditionSetup');if(!setup)return;const line=document.createElement('div');line.id='egExpeditionKeeperXpPreview';line.style.cssText='padding:8px 10px;font-weight:bold;color:#456b4a';setup.appendChild(line);function refresh(){const tier=select?.value;line.textContent='✨ Keeper reward: +'+(tier==='advanced'?150:tier==='standard'?100:50)+' XP';}select?.addEventListener('change',refresh);refresh();})();
 </script>
-<script src="scripts/living-world/scenes/hearthstead.js?v=1"></script>
-<script src="scripts/living-world/world-navigation.js?v=1"></script>
+<script src="scripts/living-world/scenes/hearthstead.js?v=2"></script>
+<script src="scripts/living-world/world-navigation.js?v=2"></script>
 </body>
 <script id="step140-regional-shop-experience-polish">
 /* Step 140 — unify regional shop presentation and show collection progress. */
