@@ -7,7 +7,8 @@
 - Existing IDs, names, descriptions, artwork references, item types, and Acorn prices are recorded as found. They are not being changed.
 - No runtime code, shop stock, recipes, inventory, placement data, player saves, or active asset paths are changed by this catalog.
 - Artwork is planned for replacement/rebuild; the catalog is the source-of-truth checklist before generation.
-- Target art standard remains: individual 512×512 PNG, RGBA transparent background, full object visible, artwork contained within 410×410 with at least 51px clear margin, consistent elevated three-quarter isometric view.
+- Target art standard remains: individual 512×512 PNG, RGBA transparent background, full object visible, artwork contained within 410×410 with at least 51px clear margin, consistent shallow three-quarter room perspective, matching `assets/buildings-and-interiors/hearthroom-architecture.png` (not a standard 30° isometric projection).
+- For future furniture, use the actual Hearthroom image as the perspective reference. Match the visible floor plane near the room center: rectangular floor objects should have gently sloped edges, not steep diamond shapes or front-facing vertical art. Round floor objects should be clearly foreshortened. Preserve warm, painterly, stylized storybook shading and readable decorative forms; avoid photoreal textile or product-photography rendering. Use existing Hearthstead Market assets as the style reference, increasing ornament through the tiers without changing the camera angle.
 
 ## Hearthstead Market inventory
 
