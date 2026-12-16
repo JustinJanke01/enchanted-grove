@@ -2,18 +2,18 @@
 (function(){
  'use strict';
  const expected=[
-  ['gem-wonder-1','Worldroot Crystal Throne','worldroot-crystal-throne.png','chair'],
-  ['gem-wonder-2','Prismatic Worldtree Lantern','prismatic-worldtree-lantern.png','lamp'],
-  ['gem-wonder-3','Evermore Starfall Fountain','evermore-starfall-fountain.png','garden'],
-  ['gem-wonder-4','Fivefold Aurora Canopy Bed','fivefold-aurora-canopy-bed.png','bed'],
-  ['gem-wonder-5','Heart of the Grove Bookcase','heart-of-the-grove-bookcase.png','bookcase'],
-  ['gem-wonder-6','Celestial Rootglass Mirror','celestial-rootglass-mirror.png','vanity'],
-  ['gem-wonder-7','Worldsong Chandelier','worldsong-chandelier.png','ceiling'],
-  ['gem-wonder-8','Evergold Conservatory','evergold-conservatory.png','garden'],
-  ['gem-wonder-9','Prismheart Grand Piano','prismheart-grand-piano.png','accent'],
-  ['gem-wonder-10','Ancient Ward Fireplace','ancient-ward-fireplace.png','fireplace'],
-  ['gem-wonder-11','Five Realms Tapestry','five-realms-tapestry.png','wall'],
-  ['gem-wonder-12','Worldtree Sanctuary Seat','worldtree-sanctuary-seat.png','chair']
+  ['gem-wonder-1','Worldroot Crystal Throne','decorations/recipes/worldroot-crystal-throne.png','chair'],
+  ['gem-wonder-2','Prismatic Worldtree Lantern','decorations/recipes/prismatic-worldtree-lantern.png','lamp'],
+  ['gem-wonder-3','Evermore Starfall Fountain','decorations/recipes/evermore-starfall-fountain.png','garden'],
+  ['gem-wonder-4','Fivefold Aurora Canopy Bed','decorations/recipes/fivefold-aurora-canopy-bed.png','bed'],
+  ['gem-wonder-5','Heart of the Grove Bookcase','decorations/recipes/heart-of-the-grove-bookcase.png','bookcase'],
+  ['gem-wonder-6','Celestial Rootglass Mirror','decorations/recipes/celestial-rootglass-mirror.png','vanity'],
+  ['gem-wonder-7','Worldsong Chandelier','decorations/recipes/worldsong-chandelier.png','ceiling'],
+  ['gem-wonder-8','Evergold Conservatory','decorations/recipes/evergold-conservatory.png','garden'],
+  ['gem-wonder-9','Prismheart Grand Piano','decorations/recipes/prismheart-grand-piano.png','accent'],
+  ['gem-wonder-10','Ancient Ward Fireplace','decorations/recipes/ancient-ward-fireplace.png','fireplace'],
+  ['gem-wonder-11','Five Realms Tapestry','decorations/recipes/five-realms-tapestry.png','wall'],
+  ['gem-wonder-12','Worldtree Sanctuary Seat','decorations/recipes/worldtree-sanctuary-seat.png','chair']
  ];
  function audit(){
   const catalog=window.decorCatalog||[],defs=window.spatialDefs||{},recipes=window.egCrossRegionRecipeCatalog||[],groups=window.spatialCategoryGroups||[];
