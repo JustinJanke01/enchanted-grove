@@ -6426,7 +6426,10 @@ const effects=[['glow',-27,2,'#ffda9a'],['glow',0,3,'#fff0aa'],['glow',27,2,'#ff
 function sync(){document.querySelectorAll('.spatial-object').forEach(node=>{const img=node.querySelector('img');if(!img||!/worldsong-chandelier\.png(?:[?#]|$)/i.test(img.getAttribute('src')||''))return;let fx=node.querySelector('.eg-worldsong-fx');if(!fx){fx=document.createElement('span');fx.className='eg-worldsong-fx';fx.setAttribute('aria-hidden','true');effects.forEach(([kind,x,y,c],i)=>{const el=document.createElement('span');el.className='eg-worldsong-'+kind;el.style.cssText='--x:'+x+';--y:'+y+';--c:'+(c||'#fff')+';animation-delay:'+(-i*.55)+'s';fx.appendChild(el)});node.appendChild(fx)}if(img.style.objectFit!=='contain'||img.style.getPropertyPriority('object-fit')!=='important')img.style.setProperty('object-fit','contain','important');const t=img.style.transform||'none';if(fx.style.transform!==t)fx.style.transform=t;})}
 let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;sync()})}}for(const id of ['spatialObjects','roomSpatialObjects']){const layer=document.getElementById(id);if(layer)new MutationObserver(schedule).observe(layer,{childList:true,subtree:true,attributes:true,attributeFilter:['style','src']})}schedule();
 })();
-</script></body>
+</script><script id="eg-expedition-keeper-xp-preview">
+(function(){const select=document.getElementById('expeditionChallenge'),setup=document.getElementById('expeditionSetup');if(!setup)return;const line=document.createElement('div');line.id='egExpeditionKeeperXpPreview';line.style.cssText='padding:8px 10px;font-weight:bold;color:#456b4a';setup.appendChild(line);function refresh(){const tier=select?.value;line.textContent='✨ Keeper reward: +'+(tier==='advanced'?150:tier==='standard'?100:50)+' XP';}select?.addEventListener('change',refresh);refresh();})();
+</script>
+</body>
 <script id="step140-regional-shop-experience-polish">
 /* Step 140 — unify regional shop presentation and show collection progress. */
 (function(){
@@ -6629,6 +6632,10 @@ let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFra
   const before={...(egWorld.resources||{})},acorns=Number(keeper.acorns)||0;
   const result=prior.apply(this,arguments);
   if(companionExpedition.active)return result;
+  const xp=e.tier==='advanced'?150:e.tier==='standard'?100:50;
+  const oldLevel=keeperLevel();keeper.xp=(Number(keeper.xp)||0)+xp;saveKeeper();renderKeeper();
+  const now=keeperLevel();if(now>oldLevel){const newly=regions.filter(r=>r.unlockLevel>oldLevel&&r.unlockLevel<=now);if(newly.length)setTimeout(()=>showToast('🗺️ New region unlocked: '+newly.map(r=>r.name).join(', ')+'!'),900);}
+  companionExpedition.lastReport=(companionExpedition.lastReport||'')+' Keeper earned '+xp+' XP.';const logs=companionExpedition.discoveryLog||[];if(logs.length)logs[logs.length-1].text+=' Keeper earned '+xp+' XP.';saveCompanionExpedition();
   const overlay=document.getElementById('egExpeditionCompletion'),rewards=document.getElementById('egExpeditionCompleteRewards'),story=document.getElementById('egExpeditionCompleteStory');
   if(!overlay||!rewards||!story)return result;
   const section=overlay.querySelector('section');
@@ -6649,6 +6656,7 @@ let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFra
   if(!heading){heading=document.createElement('h3');heading.id='egExpeditionLootHeading';heading.textContent='Treasures brought home';heading.style.cssText='font:700 17px Georgia;margin:16px 0 4px';rewards.before(heading);}
   rewards.replaceChildren();rewards.style.margin='10px 0 18px';
   const chip=(label,amount,icon)=>{if(amount<=0)return;const n=document.createElement('span');n.textContent=icon+' +'+amount+' '+label;n.style.cssText='background:#e5ecd9;padding:10px 12px;border-radius:12px;font:700 13px Arial';rewards.append(n);};
+  chip('Keeper XP',xp,'✨');
   chip('Acorns',(Number(keeper.acorns)||0)-acorns,'🌰');
   Object.entries(egWorld.resources||{}).forEach(([key,value])=>{const delta=(Number(value)||0)-(Number(before[key])||0);if(delta>0)chip(typeof regionalResourceLabel==='function'?regionalResourceLabel(key):key,delta,key==='Sticks'?'🪵':'🎒');});
   const close=document.getElementById('egExpeditionCompleteClose');
