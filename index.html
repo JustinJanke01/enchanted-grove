@@ -2537,7 +2537,7 @@ function spatialObjectMarkup(o,interactive){
  const z=d.type==='rug'?1:d.type==='wall'||d.type==='ceiling'?2:d.type==='bookcase'?3:d.type==='table'?4:d.type==='lamp'?9:6;
  const img=`<img draggable="false" src="assets/${d.asset}" alt="${d.name}" style="transform:${o.flip?'scaleX(-1)':'none'}">`;
  if(interactive)return `<button type="button" class="spatial-object ${selected?'selected':''} ${o.parent?'surface-child':''}" data-type="${d.type}" data-uid="${o.uid}" style="left:${o.x}%;top:${o.y}%;width:${w}%;height:${h}%;z-index:${z};transform:translate(-50%,-50%)" onpointerdown="beginSpatialDrag(event,'${o.uid}')" onclick="selectSpatialItem('${o.uid}')">${img}</button>`;
- return `<div class="spatial-object ${o.parent?'surface-child':''}" data-type="${d.type}" style="left:${o.x}%;top:${o.y}%;width:${w}%;height:${h}%;z-index:${z};transform:translate(-50%,-50%)">${img}</div>`;
+ return `<div class="spatial-object ${o.parent?'surface-child':''}" data-type="${d.type}" data-uid="${o.uid}" style="left:${o.x}%;top:${o.y}%;width:${w}%;height:${h}%;z-index:${z};transform:translate(-50%,-50%)">${img}</div>`;
 }
 function renderSpatial(){
  const layer=document.getElementById('spatialObjects');
@@ -5490,7 +5490,7 @@ function egOpenLibraryArea(key){
  function syncDefs(){
   if(typeof spatialDefs==='undefined')return;
   Object.entries(recipeDecor).forEach(([id,d])=>{
-   spatialDefs[id]={name:d.name,asset:d.asset,type:d.type,w:d.w,h:d.h,x:50,y:65};
+   spatialDefs[id]={name:d.name,asset:d.asset,type:d.type,w:d.w,h:d.h,x:50,y:65,...spatialDefs[id]};
    const item=(typeof decorCatalog!=='undefined'?decorCatalog:[]).find(x=>x.id===id);
    if(item){item.asset=d.asset;item.kind=d.type==='garden'?'garden':'lighting';item.visual='shared-recipe';}
   });
@@ -6817,7 +6817,7 @@ let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFra
     Object.entries(all).forEach(([id,d])=>{
       const item=catalogItems().find(x=>x.id===id);
       if(item){item.asset=d.asset;item.visual=item.visual||'shared-recipe';item.category=item.category||'decoration';}
-      spatialDefs[id]={name:d.name,asset:d.asset,type:d.type,w:d.w,h:d.h,x:50,y:65};
+      spatialDefs[id]={name:d.name,asset:d.asset,type:d.type,w:d.w,h:d.h,x:50,y:65,...spatialDefs[id]};
     });
   }
   function replaceCardArt(){
@@ -6863,8 +6863,8 @@ let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFra
     if(layer)layer.innerHTML=(spatialState.items||[]).map(o=>{
       const d=spatialDefs[o.id];if(!d)return '';
       const selected=o.uid===spatialState.selected;
-      const sc=Math.max(.7,Math.min(2.1,Number(o.scale)||1.55));
-      const w=d.w*3.2*sc,h=d.h*5*sc;
+      const sc=spatialZoomOf(o);
+      const w=d.w*SPATIAL_BASE_W*sc,h=d.h*SPATIAL_BASE_H*sc;
       const z=d.type==='rug'?1:d.type==='wall'||d.type==='ceiling'?3:
         d.type==='bookcase'?4:d.type==='table'?5:d.type==='lamp'?12:7;
       return `<button type="button" class="spatial-object ${selected?'selected':''} ${o.parent?'surface-child':''}" data-type="${d.type}" data-uid="${o.uid}" style="left:${o.x}%;top:${o.y}%;width:${w}%;height:${h}%;z-index:${z};transform:translate(-50%,-50%)" onpointerdown="beginSpatialDrag(event,'${o.uid}')" onclick="selectSpatialItem('${o.uid}')"><img draggable="false" src="assets/${d.asset}" alt="${d.name}" onerror="this.style.display='none';this.parentElement.classList.add('missing-art')"></button>`;
@@ -6972,7 +6972,7 @@ let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFra
       item.category = 'decoration';
       item.visual = 'step209-crafted-decoration';
       if(typeof spatialDefs !== 'undefined'){
-        spatialDefs[id] = {name:d.name, asset:d.asset, type:d.type, w:d.w, h:d.h, x:50, y:65};
+        spatialDefs[id] = {name:d.name, asset:d.asset, type:d.type, w:d.w, h:d.h, x:50, y:65,...spatialDefs[id]};
       }
       // Keep crafted copies in the Cottage inventory even if an older save only
       // retained the crafted ledger and not the stored list.
@@ -7115,7 +7115,7 @@ let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFra
     Object.entries(defs).forEach(([id,d])=>{
       addCatalogItem(id,d);
       if(typeof spatialDefs!=='undefined'){
-        spatialDefs[id]={name:d.name,asset:d.asset,type:d.type,w:d.w,h:d.h,x:50,y:65};
+        spatialDefs[id]={name:d.name,asset:d.asset,type:d.type,w:d.w,h:d.h,x:50,y:65,...spatialDefs[id]};
       }
       // Recipe cards are backed by the same artwork as the cottage furnishing.
       [window.egMoonpetalRecipeCatalog,window.egSharedRecipeCatalog].forEach(list=>{
@@ -10602,8 +10602,8 @@ new MutationObserver(fix).observe(document.body,{childList:true,subtree:true,att
     const d=item&&spatialDefs[item.id];if(!d)continue;
     const scale=spatialZoomOf(item);
     const w=(d.w*SPATIAL_BASE_W*scale)+'%',h=(d.h*SPATIAL_BASE_H*scale)+'%';
-    if(node.style.width!==w)node.style.width=w;
-    if(node.style.height!==h)node.style.height=h;
+    if(node.style.width!==w||node.style.getPropertyPriority('width')!=='important')node.style.setProperty('width',w,'important');
+    if(node.style.height!==h||node.style.getPropertyPriority('height')!=='important')node.style.setProperty('height',h,'important');
     if(item.id==='gem-wonder-1'){const img=node.querySelector('img');if(img&& (img.style.objectFit!=='contain'||img.style.getPropertyPriority('object-fit')!=='important'))img.style.setProperty('object-fit','contain','important');}
    }
   }
