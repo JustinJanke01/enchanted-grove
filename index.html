@@ -634,6 +634,7 @@ button{font:inherit;cursor:pointer;border:0}
 </style>
 <link rel="stylesheet" href="scripts/living-world/living-world.css?v=1">
 <style id="eg-cottage-no-item-labels">.spatial-tag{display:none!important;pointer-events:none!important}#homeInteriorScreen .home-spatial-objects,#homeInteriorScreen .home-spatial-objects *{pointer-events:none!important;user-select:none!important}</style>
+<style>#worldMapDrawer .eg-living-nav polygon{stroke-opacity:0}#worldMapDrawer .eg-living-nav polygon:hover,#worldMapDrawer .eg-living-nav polygon:active,#worldMapDrawer .eg-living-nav polygon:focus-visible{stroke-opacity:1}#worldMapDrawer .eg-living-nav polygon.locked{stroke-opacity:0!important}#worldMapDrawer .eg-living-nav polygon.locked:focus-visible{stroke-opacity:1!important}#worldMapDrawer .kingdom-map-inner,#worldMapDrawer .kingdom-art,#worldMapDrawer #kingdomPins{transition:none!important}</style>
 </head>
 <body>
 <div class="app">
@@ -10034,7 +10035,8 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
  const pointers=new Map();let drag=null,pinchStart=null;
  let scale=1,tx=0,ty=0;
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
- function apply(){if(viewport.clientWidth&&viewport.clientHeight){const bound=(p,v,n)=>n<=v?(v-n)/2:Math.max(v-n,Math.min(0,p));tx=bound(tx,viewport.clientWidth,1648*scale);ty=bound(ty,viewport.clientHeight,928*scale)}inner.style.setProperty('transform',`translate3d(${tx}px,${ty}px,0) scale(${scale})`,'important');}
+ const minZoom=()=>Math.max(viewport.clientWidth/1648,viewport.clientHeight/928,.12);
+ function apply(){if(!Number.isFinite(scale)||!Number.isFinite(tx)||!Number.isFinite(ty)){scale=minZoom();tx=0;ty=0;}if(viewport.clientWidth&&viewport.clientHeight){scale=Math.max(minZoom(),scale);const bound=(p,v,n)=>n<=v?(v-n)/2:Math.max(v-n,Math.min(0,p));tx=bound(tx,viewport.clientWidth,1648*scale);ty=bound(ty,viewport.clientHeight,928*scale)}inner.style.setProperty('transform',`translate3d(${tx}px,${ty}px,0) scale(${scale})`,'important');}
  function fitWorld(){
    const w=viewport.clientWidth,h=viewport.clientHeight;
    // Start closer than the full-kingdom fit while keeping the map centered.
@@ -10042,12 +10044,12 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
    const width=inner.offsetWidth||1648,height=inner.offsetHeight||928;
    if(w<10||h<10)return;
    const fitScale=Math.min(w/width,h/height);
-   scale=Math.max(.408,Math.max(w/width,h/height)*.792);
+   scale=Math.max(.408,minZoom());
    const focusX=width*.5112,focusY=height*.49;
    tx=w/2-focusX*scale;ty=h/2-focusY*scale;apply();
  }
  function zoomAt(next,cx=viewport.clientWidth/2,cy=viewport.clientHeight/2){
-   next=clamp(next,Math.min(viewport.clientWidth/(inner.offsetWidth||1648),viewport.clientHeight/(inner.offsetHeight||928),.12),2.5);
+   if(!Number.isFinite(next)||!viewport.clientWidth||!viewport.clientHeight)return;next=clamp(next,minZoom(),Math.max(2.5,minZoom()));
    const wx=(cx-tx)/scale,wy=(cy-ty)/scale;
    scale=next;tx=cx-wx*scale;ty=cy-wy*scale;apply();
  }
@@ -10062,8 +10064,8 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
    if(buttons[2])buttons[2].onclick=()=>{userMoved=true;zoomBy(1.18)};
  }
  viewport.addEventListener('pointerdown',e=>{
-   if(e.target.closest('.kingdom-pin')||e.target.closest('button')||e.target.closest('.eg-living-nav polygon'))return;
-   viewport.setPointerCapture(e.pointerId);
+   if(e.target.closest('.kingdom-pin')||e.target.closest('button'))return;
+   if(!e.target.closest('.eg-living-nav polygon'))viewport.setPointerCapture(e.pointerId);
    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
    if(pointers.size===1)drag={x:e.clientX,y:e.clientY,tx,ty};
    if(pointers.size===2){
@@ -10078,7 +10080,7 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
    else if(pointers.size===2&&pinchStart){
      const a=[...pointers.values()],dist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
      const cx=(a[0].x+a[1].x)/2,cy=(a[0].y+a[1].y)/2;
-     const r=viewport.getBoundingClientRect();if(pinchStart.distance>0)zoomAt(pinchStart.scale*dist/pinchStart.distance,cx-r.left,cy-r.top);
+     const r=viewport.getBoundingClientRect();if(pinchStart.distance>8&&dist>8)zoomAt(pinchStart.scale*dist/pinchStart.distance,cx-r.left,cy-r.top);
    }
  });
  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>viewport.addEventListener(ev,e=>{
