@@ -238,7 +238,8 @@ self.addEventListener('fetch',event=>{
  if(req.method!=='GET'||new URL(req.url).origin!==self.location.origin)return;
  const path=new URL(req.url).pathname;
  const recipeArt=/\/assets\/decorations\/recipes\/[^/]+\.png$/.test(path);
- const code=recipeArt||req.mode==='navigate'||/\.(html|js)$/.test(path)||/\/assets\/buildings-and-interiors\/(hearthroom-architecture|cottage-(kitchen|sunroom|reading-loft|garden-room))\.png$/.test(path);
+ const marketplaceArt=/\/assets\/decorations\/hearthstead-market\/level-[1-4][^/]*\/[^/]+\.png$/.test(path);
+ const code=recipeArt||marketplaceArt||req.mode==='navigate'||/\.(html|js)$/.test(path)||/\/assets\/buildings-and-interiors\/(hearthroom-architecture|cottage-(kitchen|sunroom|reading-loft|garden-room))\.png$/.test(path);
  event.respondWith((async()=>{
   const cache=await caches.open(CACHE);
   if(!code){const hit=await cache.match(req);if(hit)return hit;}
