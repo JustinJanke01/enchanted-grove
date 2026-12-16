@@ -23,19 +23,10 @@
     }
   `;
   document.head.appendChild(style);
-  // All anchor coordinates refer to the original square 512px PNG.
-  const glows = [
-    [301,170,'#ffc1ff',14,4.8],[338,173,'#9ae5ff',13,4.8],
-    [318,202,'#fff2b2',10,4.8],[172,221,'#efacff',9,5.4],
-    [317,391,'#bcd8ff',10,5.6],[149,425,'#ffabef',7,5.4]
-  ];
-  const keys = [[112,287],[135,291],[157,295],[181,300],[205,305],[229,310],[253,315]];
-  const notes = [
-    [115,272,'♪','#fbe4a4','5cqmin',5.2,'-3cqmin','-12deg'],
-    [157,279,'♫','#eec5ff','5.4cqmin',5.2,'-1cqmin','8deg'],
-    [204,289,'♪','#a9eaff','4.6cqmin',5.2,'2cqmin','-9deg'],
-    [246,297,'♩','#fff0bb','5cqmin',5.2,'4cqmin','12deg']
-  ];
+  // Normalized 512-unit coordinates from the new padded 768px square sprite.
+  const glows = [[228,183,"#ffc1ff",13,4.8],[261,184,"#9ae5ff",13,4.8],[243,203,"#fff2b2",9,4.8],[354,66,"#d6c8ff",5,5.4],[338,101,"#f7d9ff",5,6.2],[103,303,"#a9c7ff",6,5.6],[203,297,"#a4f4f1",6,5.4],[338,347,"#a5ffc2",6,5.9],[431,225,"#e2b7ff",6,5.1]];
+  const keys = [[116,258],[146,263],[177,269],[207,274],[237,279],[268,285],[298,290]];
+  const notes = [[121,246,"♪","#fbe4a4","5cqmin",5.2,"-3cqmin","-12deg"],[168,253,"♫","#eec5ff","5.4cqmin",5.2,"-1cqmin","8deg"],[221,261,"♪","#a9eaff","4.6cqmin",5.2,"2cqmin","-9deg"],[275,270,"♩","#fff0bb","5cqmin",5.2,"4cqmin","12deg"]];
   const layers = ['spatialObjects','roomSpatialObjects'].map(id=>document.getElementById(id)).filter(Boolean);
   function detail(canvas,kind,x,y,time,delay,vars={},glyph=''){
     const el=document.createElement('span');
