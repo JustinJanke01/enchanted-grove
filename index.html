@@ -632,6 +632,7 @@ button{font:inherit;cursor:pointer;border:0}
 #questDrawer .eg-journal-completed:not([open]){margin-bottom:18px}
 @media(max-width:440px){#questDrawer .eg-journal-card{padding:11px}#questDrawer .eg-journal-bottom{align-items:flex-start}}
 </style>
+<link rel="stylesheet" href="scripts/living-world/living-world.css?v=1">
 </head>
 <body>
 <div class="app">
@@ -6429,6 +6430,8 @@ let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFra
 </script><script id="eg-expedition-keeper-xp-preview">
 (function(){const select=document.getElementById('expeditionChallenge'),setup=document.getElementById('expeditionSetup');if(!setup)return;const line=document.createElement('div');line.id='egExpeditionKeeperXpPreview';line.style.cssText='padding:8px 10px;font-weight:bold;color:#456b4a';setup.appendChild(line);function refresh(){const tier=select?.value;line.textContent='✨ Keeper reward: +'+(tier==='advanced'?150:tier==='standard'?100:50)+' XP';}select?.addEventListener('change',refresh);refresh();})();
 </script>
+<script src="scripts/living-world/scenes/hearthstead.js?v=1"></script>
+<script src="scripts/living-world/world-navigation.js?v=1"></script>
 </body>
 <script id="step140-regional-shop-experience-polish">
 /* Step 140 — unify regional shop presentation and show collection progress. */
