@@ -8,7 +8,7 @@
   const layer = document.createElement('div');
   layer.className = 'eg-ambient-fireflies';
   layer.setAttribute('aria-hidden', 'true');
-  layer.dataset.version = '4';
+  layer.dataset.version = '5';
   layer.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2';
   const style = document.createElement('style');
   style.textContent = `
@@ -70,6 +70,22 @@
       35% { transform:translate(-35%,-50%) scaleX(1); opacity:.85; }
       70% { transform:translate(-15%,-50%) scaleX(.7); opacity:.4; }
     }
+    .eg-ambient-fireflies .eg-warm-light {
+      position:absolute; width:var(--width); height:var(--height);
+      border-radius:50%; pointer-events:none; opacity:0;
+      background:radial-gradient(ellipse, #fff0b8b8 0%, #ffce7799 24%, #ed9a3955 48%, transparent 73%);
+      mix-blend-mode:screen;
+      animation:egWarmLight var(--duration) ease-in-out var(--delay) infinite;
+      animation-play-state:paused;
+    }
+    .eg-ambient-fireflies.eg-running .eg-warm-light { animation-play-state:running; }
+    @keyframes egWarmLight {
+      0%,100% { transform:translate(-50%,-50%) scale(.94); opacity:.5; }
+      22% { transform:translate(-50%,-50%) scale(1.04); opacity:.85; }
+      41% { transform:translate(-50%,-50%) scale(.98); opacity:.64; }
+      63% { transform:translate(-50%,-50%) scale(1.08); opacity:.92; }
+      81% { transform:translate(-50%,-50%) scale(1); opacity:.72; }
+    }
     @media(prefers-reduced-motion:reduce) { .eg-ambient-fireflies { display:none!important; } }
   `;
   document.head.appendChild(style);
@@ -116,6 +132,24 @@
     effect.style.setProperty('--duration',(4.8+(i%4)*.7)+'s');
     effect.style.setProperty('--delay',(-i*1.13)+'s');
     layer.appendChild(effect);
+  });
+  // Approximate building light anchors, to be calibrated against the artwork.
+  const lights = [
+    [.42,.33,60,70],[.52,.34,60,70], // Cottage
+    [.11,.34,54,65],[.18,.37,44,52], // Workshop
+    [.80,.24,48,65], // Library
+    [.85,.43,46,58],[.94,.44,50,60] // Marketplace
+  ];
+  lights.forEach(([x,y,width,height],i) => {
+    const light = document.createElement('span');
+    light.className = 'eg-warm-light';
+    light.style.left = (x*100)+'%';
+    light.style.top = (y*100)+'%';
+    light.style.setProperty('--width',width+'px');
+    light.style.setProperty('--height',height+'px');
+    light.style.setProperty('--duration',(3.8+(i%4)*.9)+'s');
+    light.style.setProperty('--delay',(-i*.93)+'s');
+    layer.appendChild(light);
   });
   world.appendChild(layer);
   let visible = true;
