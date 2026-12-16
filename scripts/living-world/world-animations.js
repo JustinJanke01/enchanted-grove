@@ -8,7 +8,7 @@
   const layer = document.createElement('div');
   layer.className = 'eg-ambient-fireflies';
   layer.setAttribute('aria-hidden', 'true');
-  layer.dataset.version = '3';
+  layer.dataset.version = '4';
   layer.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2';
   const style = document.createElement('style');
   style.textContent = `
@@ -41,6 +41,35 @@
       75% { transform:translate(20px,-83px) scale(1.9); opacity:.32; }
       100% { transform:translate(45px,-125px) scale(2.6); opacity:0; }
     }
+    .eg-ambient-fireflies .eg-water-ripple {
+      position:absolute; width:var(--width); height:12px;
+      border-radius:50%; border:1.5px solid #e9faffbb;
+      box-shadow:0 0 5px #b2e8e977;
+      pointer-events:none; opacity:0;
+      animation:egWaterRipple var(--duration) ease-out var(--delay) infinite;
+      animation-play-state:paused;
+    }
+    .eg-ambient-fireflies .eg-water-glint {
+      position:absolute; width:var(--width); height:5px;
+      border-radius:50%;
+      background:linear-gradient(90deg,transparent,#e8ffffdd,transparent);
+      pointer-events:none; opacity:0;
+      animation:egWaterGlint var(--duration) ease-in-out var(--delay) infinite;
+      animation-play-state:paused;
+    }
+    .eg-ambient-fireflies.eg-running .eg-water-ripple,
+    .eg-ambient-fireflies.eg-running .eg-water-glint { animation-play-state:running; }
+    @keyframes egWaterRipple {
+      0% { transform:translate(-50%,-50%) scale(.35); opacity:0; }
+      20% { opacity:.75; }
+      75% { opacity:.25; }
+      100% { transform:translate(-50%,-50%) scale(1.5); opacity:0; }
+    }
+    @keyframes egWaterGlint {
+      0%,100% { transform:translate(-50%,-50%) scaleX(.45); opacity:0; }
+      35% { transform:translate(-35%,-50%) scaleX(1); opacity:.85; }
+      70% { transform:translate(-15%,-50%) scaleX(.7); opacity:.4; }
+    }
     @media(prefers-reduced-motion:reduce) { .eg-ambient-fireflies { display:none!important; } }
   `;
   document.head.appendChild(style);
@@ -71,6 +100,22 @@
       puff.style.setProperty('--delay',(-i*duration/5-chimney*.7)+'s');
       layer.appendChild(puff);
     }
+  });
+  // Provisional dock-side water anchors; review against actual artwork.
+  const water = [
+    [.82,.87,'ripple',38],[.88,.90,'ripple',52],[.94,.86,'ripple',42],
+    [.79,.91,'glint',48],[.85,.94,'glint',60],[.91,.92,'glint',44],
+    [.96,.91,'glint',50],[.93,.96,'glint',36]
+  ];
+  water.forEach(([x,y,kind,width],i) => {
+    const effect = document.createElement('span');
+    effect.className = 'eg-water-'+kind;
+    effect.style.left = (x*100)+'%';
+    effect.style.top = (y*100)+'%';
+    effect.style.setProperty('--width',width+'px');
+    effect.style.setProperty('--duration',(4.8+(i%4)*.7)+'s');
+    effect.style.setProperty('--delay',(-i*1.13)+'s');
+    layer.appendChild(effect);
   });
   world.appendChild(layer);
   let visible = true;
