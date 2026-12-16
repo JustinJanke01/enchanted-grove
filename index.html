@@ -10345,17 +10345,24 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
   try{const t=getComputedStyle(img).transform;if(t!=='none'){const p=new DOMPoint(x,y).matrixTransform(new DOMMatrix(t).inverse());x=p.x;y=p.y;}}catch(err){}
   const ratio=Math.min(w/(img.naturalWidth||w),h/(img.naturalHeight||h)),iw=(img.naturalWidth||w)*ratio,ih=(img.naturalHeight||h)*ratio;
   const u=(x+iw/2)/iw,v=(y+ih/2)/ih;if(u<0||u>=1||v<0||v>=1)return false;
-  const data=mask(img);if(!data)return u>.1&&u<.9&&v>.1&&v<.9;
+  const data=mask(img);if(!data)return false;
   return data[(Math.floor(v*128)*128+Math.floor(u*128))*4+3]>100;
  }
+ function pickAt(e){
+  const nodes=Array.from(layer.querySelectorAll('.spatial-object')).reverse().sort((a,b)=>(Number(getComputedStyle(b).zIndex)||0)-(Number(getComputedStyle(a).zIndex)||0));
+  return nodes.find(n=>n.dataset.uid===explicit&&hit(n,e))||nodes.find(n=>hit(n,e))||null;
+ }
+ window.egPickDecorationAt=pickAt;
  stage.addEventListener('pointerdown',e=>{
   if(e.button!==0||e.target.closest('.eg-cottage-camera-controls')||!document.getElementById('spatialDecor').classList.contains('open'))return;
-  const nodes=Array.from(layer.querySelectorAll('.spatial-object')).reverse().sort((a,b)=>(Number(getComputedStyle(b).zIndex)||0)-(Number(getComputedStyle(a).zIndex)||0));
-  let chosen=nodes.find(n=>n.dataset.uid===explicit&&hit(n,e))||nodes.find(n=>hit(n,e));
-  explicit=null;
-  if(!chosen){if(e.target.closest('.spatial-object')){e.stopImmediatePropagation();e.preventDefault();}return;}
+  if(e.pointerType==='touch'&&window.egDecorationTouchMode==='camera')return;
+  const chosen=pickAt(e);explicit=null;
+  if(!chosen)return; // Transparent padding falls through to the room camera.
   e.stopImmediatePropagation();e.preventDefault();beginSpatialDrag(e,chosen.dataset.uid);
  },true);
+ function abortDrag(e){if(spatialState.drag?.pointer===e.pointerId){spatialState.drag=null;renderSpatial();saveSpatialSilently();}}
+ stage.addEventListener('pointercancel',abortDrag);
+ stage.addEventListener('lostpointercapture',abortDrag);
  const add=window.addSpatialItem;window.addSpatialItem=function(){
   const before=new Set(spatialState.items.map(o=>o.uid));const result=add.apply(this,arguments);
   const added=spatialState.items.filter(o=>!before.has(o.uid));
@@ -10528,13 +10535,13 @@ for(const id of ['spatialObjects','roomSpatialObjects']){const layer=document.ge
  function down(e){
   if(e.pointerType!=='touch'||!screen.classList.contains('open')||!stage.contains(e.target))return;
   if(!fingers.size){
-   const node=e.target.closest('#spatialObjects .spatial-object[data-uid]');
-   if(!node)return; // Empty-floor gestures belong to the room camera.
-   const item=spatialState.items.find(o=>o.uid===node.dataset.uid);if(!item)return;
-   gesture={uid:item.uid,scale:spatialZoomOf(item),active:false};
+   const node=window.egPickDecorationAt?.(e);
+   const item=node&&spatialState.items.find(o=>o.uid===node.dataset.uid);
+   window.egDecorationTouchMode=item?'furniture':'camera';
+   gesture=item?{uid:item.uid,scale:spatialZoomOf(item),active:false}:null;
   }
-  if(!gesture)return;
   fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(!gesture)return;
   if(fingers.size>=2){
    stop(e);
    if(!gesture.active){
@@ -10561,16 +10568,51 @@ for(const id of ['spatialObjects','roomSpatialObjects']){const layer=document.ge
   fingers.delete(e.pointerId);
   if(gesture?.active){
    stop(e);spatialState.drag=null;
-   if(!fingers.size){gesture=null;renderSpatial();saveSpatialSilently();}
-  }else if(!fingers.size)gesture=null;
+   if(!fingers.size){gesture=null;window.egDecorationTouchMode=null;renderSpatial();saveSpatialSilently();}
+  }else if(!fingers.size){gesture=null;window.egDecorationTouchMode=null;}
  }
  document.addEventListener('pointerdown',down,{capture:true,passive:false});
  document.addEventListener('pointermove',move,{capture:true,passive:false});
  for(const type of ['pointerup','pointercancel'])document.addEventListener(type,end,{capture:true,passive:false});
- new MutationObserver(()=>{if(!screen.classList.contains('open')){fingers.clear();gesture=null;}}).observe(screen,{attributes:true,attributeFilter:['class']});
+ new MutationObserver(()=>{if(!screen.classList.contains('open')){fingers.clear();gesture=null;window.egDecorationTouchMode=null;}}).observe(screen,{attributes:true,attributeFilter:['class']});
 })();
 </script>
 
+<style id="eg-decoration-desktop-sidebar">
+/* Stage owns alpha-aware picking, including transparent areas within image bounds. */
+#spatialDecor #spatialObjects .spatial-object,#spatialDecor #spatialObjects .spatial-object *{pointer-events:none!important}
+#egDesktopDecorToggle{display:none}
+@media (min-width:761px) and (pointer:fine),(min-width:761px) and (min-height:551px){
+ #spatialDecor:not(.viewing){box-sizing:border-box;overflow:hidden}
+ #spatialDecor:not(.viewing) .spatial-head{flex:none;padding:6px 8px;min-height:0}
+ #spatialDecor:not(.viewing) .spatial-head>div{flex:1;min-width:0}
+ #spatialDecor:not(.viewing) .spatial-head small,#spatialDecor:not(.viewing) .spatial-head p{display:none}
+ #spatialDecor:not(.viewing) .spatial-workspace{display:grid!important;grid-template-columns:minmax(0,1fr) clamp(250px,26vw,350px);grid-template-rows:minmax(0,1fr);align-items:stretch!important;justify-content:stretch!important;overflow:hidden!important;min-height:0!important;gap:10px!important;padding:6px 0!important}
+ #spatialDecor:not(.viewing) .eg-decor-viewport{width:100%;height:100%;min-width:0;min-height:0;container-type:size}
+ #spatialDecor:not(.viewing) .eg-decor-viewport #spatialStage{width:min(100%,177.7778cqh)!important;max-width:100%!important;height:auto!important;aspect-ratio:16/9!important;min-height:0!important}
+ #spatialDecor:not(.viewing) .spatial-tools{position:relative!important;inset:auto!important;display:flex!important;flex-direction:column!important;align-self:stretch;width:100%!important;min-height:0!important;max-height:100%!important;height:100%;box-sizing:border-box;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;gap:6px!important;padding:8px!important}
+ #spatialDecor:not(.viewing) .spatial-tools>.spatial-section{flex:none;margin:0;padding-bottom:8px;min-width:0}
+ #spatialDecor:not(.viewing) .spatial-tools>.spatial-section:first-child{order:1;display:block!important;max-height:none!important;overflow:visible!important}
+ #spatialDecor:not(.viewing) #spatialSelectedPanel{order:0;display:block!important}
+ #spatialDecor:not(.viewing) .spatial-tools>.spatial-actions{order:2;flex:none;display:flex!important}
+ #spatialDecor:not(.viewing) .spatial-tools>.spatial-note{order:3;display:block!important}
+ #spatialDecor:not(.viewing) #spatialCategoryTabs{display:flex!important;flex-wrap:wrap!important;gap:4px}
+ #spatialDecor:not(.viewing) #spatialCatalog{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important}
+ #spatialDecor:not(.viewing) #spatialCatalog button{min-width:0;overflow-wrap:anywhere}
+ #spatialDecor:not(.viewing) #egDesktopDecorToggle{display:block;width:auto;height:34px;padding:0 10px;font:700 12px Arial;border-radius:8px;white-space:nowrap}
+ #spatialDecor:not(.viewing).eg-desktop-tools-hidden .spatial-workspace{grid-template-columns:minmax(0,1fr)}
+ #spatialDecor:not(.viewing).eg-desktop-tools-hidden .spatial-tools{display:none!important}
+}
+</style>
+<script id="eg-desktop-decoration-toggle">
+(function(){
+ const root=document.getElementById('spatialDecor'),head=root?.querySelector('.spatial-head'),tools=root?.querySelector('.spatial-tools');if(!root||!head||!tools)return;
+ const button=document.createElement('button');button.type='button';button.id='egDesktopDecorToggle';tools.id=tools.id||'egDecorTools';button.setAttribute('aria-controls',tools.id);
+ function setHidden(hidden){root.classList.toggle('eg-desktop-tools-hidden',hidden);button.textContent=hidden?'Show menu':'Hide menu';button.setAttribute('aria-expanded',String(!hidden));}
+ button.onclick=()=>setHidden(!root.classList.contains('eg-desktop-tools-hidden'));head.insertBefore(button,head.querySelector('button'));setHidden(false);
+ new MutationObserver(()=>{if(!root.classList.contains('open')&&root.classList.contains('eg-desktop-tools-hidden'))setHidden(false);}).observe(root,{attributes:true,attributeFilter:['class']});
+})();
+</script>
 <script src="scripts/evergold-conservatory-animation.js?v=1"></script>
 <script src="scripts/prismheart-grand-piano-animation.js?v=2"></script>
 <script src="scripts/ancient-ward-fireplace-animation.js?v=1"></script>
