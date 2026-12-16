@@ -6,6 +6,5 @@ window.EGLivingHearthstead={art:'assets/living-world/hearthstead/7C852A51-FB9E-4
 {selector:'#egLibraryEntrance',name:'Library',points:'70,18 76,10 80,5 86,12 88,25 86,32 76,35 70,29',label:[80,30]},
 {selector:'.market',name:'Marketplace',points:'76,38 83,32 91,27 99,25 100,54 88,55 76,50',label:[89,51]},
 {selector:'.dock',name:'Expeditions',points:'71,74 77,67 85,62 96,64 100,65 100,84 88,89 76,83',label:[86,77]},
-{selector:'.creature-circle-hotspot',name:'Creature Circle',points:'49,47 55,43 62,44 65,51 63,56 49,56',label:[57,53]},
-{selector:'.square',name:'Village Square',points:'37,46 48,46 48,56 40,59 35,54',label:[42,53]}
+{selector:'.creature-circle-hotspot',name:'Creature Circle',points:'49,47 55,43 62,44 65,51 63,56 49,56',label:[57,53]}
 ]};
