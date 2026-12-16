@@ -6710,6 +6710,7 @@ const previous=window.renderCompanionExpedition;window.renderCompanionExpedition
        item.visual==='shared-'+item.id);
   }
   function owned(id){
+    if(window.egGemTestingEnabled && /^gem-wonder-(?:[1-9]|1[0-2])$/.test(id))return true;
     arrays();
     return !!(typeof groveItems!=='undefined' && (groveItems.crafted.includes(id) ||
       groveItems.stored.includes(id) || groveItems.placed.includes(id) ||
@@ -10453,5 +10454,12 @@ for(let i=0;i<8;i++){const p=document.createElement('span');p.className='eg-thro
 const t=img.style.transform||'none';if(fx.style.transform!==t)fx.style.transform=t;
 });}
 let queued=false;const schedule=()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;sync()})}};new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style','src']});schedule();
+})();
+</script>
+<script id="eg-temporary-gem-testing">
+window.egGemTestingEnabled=true;
+(function(){
+ const prior=spatialOwned;
+ spatialOwned=function(id){return (window.egGemTestingEnabled && /^gem-wonder-(?:[1-9]|1[0-2])$/.test(id))||prior.apply(this,arguments)};
 })();
 </script>
