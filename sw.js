@@ -1,4 +1,4 @@
-const CACHE='enchanted-grove-gem-art-path-v2';
+const CACHE='enchanted-grove-regional-art-v3';
 const ASSETS=[
   "./",
   "./index.html",
@@ -237,7 +237,8 @@ self.addEventListener('fetch',event=>{
  const req=event.request;
  if(req.method!=='GET'||new URL(req.url).origin!==self.location.origin)return;
  const path=new URL(req.url).pathname;
- const code=req.mode==='navigate'||/\.(html|js)$/.test(path)||/\/assets\/buildings-and-interiors\/(hearthroom-architecture|cottage-(kitchen|sunroom|reading-loft|garden-room))\.png$/.test(path);
+ const recipeArt=/\/assets\/decorations\/recipes\/[^/]+\.png$/.test(path);
+ const code=recipeArt||req.mode==='navigate'||/\.(html|js)$/.test(path)||/\/assets\/buildings-and-interiors\/(hearthroom-architecture|cottage-(kitchen|sunroom|reading-loft|garden-room))\.png$/.test(path);
  event.respondWith((async()=>{
   const cache=await caches.open(CACHE);
   if(!code){const hit=await cache.match(req);if(hit)return hit;}
