@@ -10538,3 +10538,18 @@ new MutationObserver(fix).observe(document.body,{childList:true,subtree:true,att
  schedule();
 })();
 </script>
+
+<script id="eg-prismatic-lantern-animation">
+(function(){
+const style=document.createElement('style');style.textContent='.eg-prismatic-fx{position:absolute;inset:0;pointer-events:none}.eg-prismatic-light{position:absolute;width:19%;height:19%;border-radius:50%;background:radial-gradient(ellipse,var(--c),transparent 70%);mix-blend-mode:screen;animation:egPrismPulse 3.8s ease-in-out infinite alternate}.eg-prismatic-wisp{position:absolute;width:2%;aspect-ratio:1;border-radius:50%;background:var(--c);box-shadow:0 0 5px var(--c);animation:egPrismWisp 5s ease-in-out infinite}@keyframes egPrismPulse{0%{opacity:.15;transform:scale(.8)}100%{opacity:.7;transform:scale(1.15)}}@keyframes egPrismWisp{0%,100%{opacity:0;transform:translate(0,0)}30%{opacity:.85}70%{opacity:.6;transform:translate(180%,-350%)}}@media(prefers-reduced-motion:reduce){.eg-prismatic-fx *{animation:none!important}}';document.head.appendChild(style);
+function sync(){document.querySelectorAll('.spatial-object').forEach(node=>{
+const img=node.querySelector('img');if(!img||!/prismatic-worldtree-lantern\.png(?:[?#]|$)/i.test(img.getAttribute('src')||''))return;
+let fx=node.querySelector('.eg-prismatic-fx');if(!fx){fx=document.createElement('span');fx.className='eg-prismatic-fx';fx.setAttribute('aria-hidden','true');
+const colors=['#c997ff','#76e4ff','#ffd276','#91f6a5','#ffb0e0'];
+[[24,35],[65,34],[47,17],[69,56],[43,73]].forEach(([x,y],i)=>{const light=document.createElement('span');light.className='eg-prismatic-light';light.style.cssText='left:'+x+'%;top:'+y+'%;--c:'+colors[i]+';animation-delay:'+(-i*.76)+'s';fx.appendChild(light);const w=document.createElement('span');w.className='eg-prismatic-wisp';w.style.cssText='left:'+(x+8)+'%;top:'+(y+8)+'%;--c:'+colors[i]+';animation-delay:'+(-i)+'s';fx.appendChild(w);});node.appendChild(fx);}
+const t=img.style.transform||'none';if(fx.style.transform!==t)fx.style.transform=t;
+});}
+let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;sync()});}}
+for(const id of ['spatialObjects','roomSpatialObjects']){const layer=document.getElementById(id);if(layer)new MutationObserver(schedule).observe(layer,{childList:true,subtree:true,attributes:true,attributeFilter:['style','src']});}schedule();
+})();
+</script>
