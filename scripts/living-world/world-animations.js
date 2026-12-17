@@ -8,10 +8,48 @@
   const layer = document.createElement('div');
   layer.className = 'eg-ambient-fireflies';
   layer.setAttribute('aria-hidden', 'true');
-  layer.dataset.version = '15';
+  layer.dataset.version = '16';
   layer.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2';
   const style = document.createElement('style');
   style.textContent = `
+    /* Warm translucent light, behind the foreground ambient effects. */
+    .eg-ambient-fireflies .eg-canopy-light {
+      position:absolute; inset:0; pointer-events:none; overflow:hidden;
+    }
+    .eg-canopy-light .eg-sunbeam {
+      position:absolute; pointer-events:none;
+      transform-origin:var(--source-x) var(--source-y);
+      filter:blur(8px); opacity:0;
+      animation:egSunbeamSway var(--duration) ease-in-out var(--delay) infinite paused;
+    }
+    .eg-sunbeam .eg-sunbeam-core {
+      position:absolute; inset:0; pointer-events:none;
+      background:linear-gradient(205deg,#fff5d40a 0%,#fff3c64d 22%,#fff0ad35 47%,#ffecad1c 70%,#ffe6a600 100%);
+    }
+    .eg-canopy-light .eg-sun-dapple {
+      position:absolute; pointer-events:none;
+      width:var(--width); height:var(--height);
+      border-radius:50%;
+      background:radial-gradient(ellipse,#fff4bf52 0%,#ffeabf25 38%,transparent 73%);
+      filter:blur(3px);
+      transform:translate(-50%,-50%);
+      opacity:0;
+      animation:egSunDapple var(--duration) ease-in-out var(--delay) infinite paused;
+    }
+    .eg-ambient-fireflies.eg-running .eg-sunbeam,
+    .eg-ambient-fireflies.eg-running .eg-sun-dapple {animation-play-state:running;}
+    @keyframes egSunbeamSway {
+      0%,100% {transform:rotate(-.5deg) scaleX(.94);opacity:.26;}
+      27% {transform:rotate(.7deg) scaleX(1.03);opacity:.64;}
+      54% {transform:rotate(.05deg) scaleX(.98);opacity:.42;}
+      79% {transform:rotate(-.8deg) scaleX(1.06);opacity:.55;}
+    }
+    @keyframes egSunDapple {
+      0%,100% {transform:translate(-50%,-50%) scale(.84,.91);opacity:.22;}
+      35% {transform:translate(-49%,-52%) scale(1.12,1);opacity:.68;}
+      62% {transform:translate(-52%,-49%) scale(.98,.86);opacity:.36;}
+      84% {transform:translate(-47%,-50%) scale(1.04,1.08);opacity:.55;}
+    }
     .eg-ambient-fireflies .eg-firefly {
       position:absolute; width:11px; height:11px; border-radius:50%;
       background:#fffbe0; box-shadow:0 0 0 1px #836b38,0 0 8px 4px #ffe894,0 0 22px 8px #e6b84499;
@@ -407,6 +445,53 @@
     effect.style.setProperty('--width',(width/artWidth*100)+'%');
     effect.style.setProperty('--height',(height/artHeight*100)+'%');
   }
+  // Sunlight follows openings in the golden and pink tree canopies.
+  // Each narrow source feathers into a wider ray that fades before the
+  // foreground. Coordinates are from the original painting, not the viewport.
+  const sunlight = document.createElement('div');
+  sunlight.className='eg-canopy-light';
+  const sunbeams=[
+    // Western canopy gap, toward the garden path.
+    {outline:[[438,52],[454,57],[354,429],[286,418]],seconds:19.4,delay:-4.1},
+    {outline:[[485,77],[494,79],[424,457],[380,446]],seconds:23.1,delay:-11},
+    // Pink canopy gaps over the open plaza and right-hand path.
+    {outline:[[1092,128],[1109,132],[1017,445],[940,433]],seconds:22.7,delay:-8.2},
+    {outline:[[1502,104],[1517,108],[1339,500],[1248,487]],seconds:25.3,delay:-2.8},
+    {outline:[[1576,118],[1589,124],[1453,532],[1384,521]],seconds:20.9,delay:-14}
+  ];
+  sunbeams.forEach(({outline,seconds,delay})=>{
+    const xs=outline.map(p=>p[0]),ys=outline.map(p=>p[1]);
+    const x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y;
+    const ray=document.createElement('div');
+    ray.className='eg-sunbeam';
+    ray.style.left=(x/artWidth*100)+'%';
+    ray.style.top=(y/artHeight*100)+'%';
+    ray.style.width=(w/artWidth*100)+'%';
+    ray.style.height=(h/artHeight*100)+'%';
+    ray.style.setProperty('--source-x',(((outline[0][0]+outline[1][0])/2-x)/w*100)+'%');
+    ray.style.setProperty('--source-y',(((outline[0][1]+outline[1][1])/2-y)/h*100)+'%');
+    ray.style.setProperty('--duration',seconds+'s');
+    ray.style.setProperty('--delay',delay+'s');
+    const core=document.createElement('i');
+    core.className='eg-sunbeam-core';
+    const clip='polygon('+outline.map(([px,py])=>((px-x)/w*100)+'% '+((py-y)/h*100)+'%').join(',')+')';
+    core.style.clipPath=core.style.webkitClipPath=clip;
+    ray.appendChild(core);
+    sunlight.appendChild(ray);
+  });
+  // Very soft dappled patches on the already sunlit cobblestones/grass,
+  // not extra glowing points or lens flares.
+  const dapples=[[420,466,76,32],[467,484,58,24],[770,457,86,30],
+    [1119,472,107,32],[1256,503,93,33],[1469,529,84,28]];
+  dapples.forEach(([x,y,w,h],i)=>{
+    const dapple=document.createElement('span');
+    dapple.className='eg-sun-dapple';
+    placeOnArt(dapple,x,y,w,h);
+    dapple.style.setProperty('--duration',(13.6+i*1.7)+'s');
+    dapple.style.setProperty('--delay',(-i*2.4-1)+'s');
+    sunlight.appendChild(dapple);
+  });
+  layer.prepend(sunlight);
   // Trace the visible water in the painting rather than animating rectangles.
   // Each strand follows an individual route between measured points.
   // Separate masks keep the moving highlights off rocks, foliage and the bridge.
