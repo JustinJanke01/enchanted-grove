@@ -1,0 +1,106 @@
+/* Ambient motion on the six-region painting. Shares the camera with the art. */
+(function () {
+  'use strict';
+  const drawer = document.getElementById('worldMapDrawer');
+  const pins = document.getElementById('kingdomPins');
+  const stage = drawer?.querySelector('.kingdom-map-inner');
+  if (!stage || pins?.parentElement !== stage || stage.querySelector('.eg-map-fx')) return;
+  const layer = document.createElement('div');
+  layer.className = 'eg-map-fx';
+  layer.setAttribute('aria-hidden','true');
+  const style = document.createElement('style');
+  style.textContent = `
+    .eg-map-fx,.eg-map-fx * {position:absolute;pointer-events:none!important;}
+    .eg-map-fx {inset:0;overflow:hidden;contain:layout paint;}
+    .eg-map-fx span {opacity:0;animation:var(--motion) var(--period) ease-in-out var(--phase) infinite paused;}
+    .eg-map-fx .glow {border-radius:50%;background:radial-gradient(ellipse,var(--tone),transparent 72%);}
+    .eg-map-fx .snow,.eg-map-fx .spark {border-radius:50%;background:var(--tone);box-shadow:0 0 5px var(--tone);}
+    .eg-map-fx .snow,.eg-map-fx .fall {animation-timing-function:linear;}
+    .eg-map-fx .fall {border-radius:50%;background:linear-gradient(transparent,#e5ffffab,white,transparent);}
+    .eg-map-fx .ring {box-sizing:border-box;border:1.6px solid #efffff;border-radius:50%;box-shadow:0 0 3px #54bcea;}
+    .eg-map-fx .smoke {border-radius:50%;background:radial-gradient(ellipse,#fffbf3d9,transparent 72%);}
+    @media (prefers-reduced-motion:no-preference) {
+      #worldMapDrawer.open .eg-map-fx span {animation-play-state:running;}
+    }
+    @keyframes egMapGlow {
+      0%,100% {opacity:.12;transform:scale(.8)}
+      38% {opacity:.88;transform:scale(1.16)}
+      65% {opacity:.32;transform:scale(.96)}
+      79% {opacity:.59;transform:scale(1.04)}
+    }
+    @keyframes egMapSnow {
+      0% {opacity:0;transform:translate(0,0)}
+      18% {opacity:.92}
+      48% {transform:translate(220%,650%)}
+      76% {opacity:.8}
+      100% {opacity:0;transform:translate(-110%,1450%)}
+    }
+    @keyframes egMapSpark {
+      0%,100% {opacity:0;transform:translateY(0) scale(.4)}
+      39% {opacity:1;transform:translate(95%,-145%) scale(1.12)}
+      80% {opacity:.25;transform:translate(-60%,-365%) scale(.6)}
+    }
+    @keyframes egMapFall {
+      0% {opacity:0;transform:translateY(-32%)}
+      23%,70% {opacity:.9}
+      100% {opacity:0;transform:translateY(205%)}
+    }
+    @keyframes egMapRing {
+      0% {opacity:0;transform:scale(.3)}
+      30% {opacity:.85}
+      100% {opacity:0;transform:scale(1.1)}
+    }
+    @keyframes egMapSmoke {
+      0% {opacity:0;transform:scale(.55)}
+      25% {opacity:.75}
+      55% {transform:translate(55%,-125%) scale(1.32);opacity:.5}
+      100% {opacity:0;transform:translate(110%,-260%) scale(1.92)}
+    }
+  `;
+  document.head.appendChild(style);
+  // Centers in source pixels, independent of the camera's stretched display size.
+  function add(kind,x,y,w,h,period,tone='#fff') {
+    const node=document.createElement('span');
+    node.className=kind;
+    const phase=(layer.childElementCount*.618034+.13)%1;
+    Object.assign(node.style,{
+      left:((x-w/2)/1672*100)+'%',top:((y-h/2)/941*100)+'%',
+      width:(w/1672*100)+'%',height:(h/941*100)+'%'
+    });
+    node.style.setProperty('--tone',tone);
+    node.style.setProperty('--motion','egMap'+kind[0].toUpperCase()+kind.slice(1));
+    node.style.setProperty('--period',period+'s');
+    node.style.setProperty('--phase',(-phase*period).toFixed(3)+'s');
+    layer.appendChild(node);
+  }
+  // Whispering Woods lanterns, Hearthstead windows, Frostfall cave and garden glass.
+  [[35,229,32],[132,245,62],[262,206,22],[270,232,24],[301,230,23],
+   [634,440,21],[672,443,22],[765,364,34],[766,398,29],[807,346,18],
+   [805,471,17],[878,344,18],[1026,135,39],[305,618,82]]
+    .forEach(([x,y,w],i)=>add('glow',x,y,w,w*1.12,3.17+(i*13%19)*.17,'#ffcf70ed'));
+  for(const [x,y] of [[645,363],[724,314]]) {
+    for(let i=0;i<3;i++) add('smoke',x+i*2,y-6,16+i*2,18,4.8+i*.27);
+  }
+  // Frostfall flurries finish above the village.
+  for(let i=0;i<32;i++) {
+    const size=2.2+(i%5)*.45;
+    const x=673+(i*137)%496;
+    add('snow',x,12+(i*43)%137,size,size,5.4+(i%7)*.63,'#f7fcff');
+  }
+  // Moonpetal arch and the blue and violet crystals in Crystalbrook.
+  add('glow',1461,232,86,103,6.7,'#dbacffdd');
+  [[1036,730,44],[1215,790,89],[1530,705,97],[1573,796,76]]
+    .forEach(([x,y,w],i)=>add('glow',x,y,w,w,4.3+i*.71,i===2?'#f1aaffec':'#81faffef'));
+  for(const [x,y,color] of [[1459,246,'#ffe9ff'],[318,625,'#ffe9a2'],[193,722,'#fff1ac'],
+    [217,254,'#ffea84'],[1212,802,'#daffff'],[1532,710,'#ffefff']]) {
+    for(let i=0;i<5;i++) add('spark',x+(i-2)*12,y+(i*17%37)-13,3.5,3.5,3.4+i*.58,color);
+  }
+  // Each streak travels about two of its own lengths inside a painted cascade.
+  for(const [x,y,w,h] of [[879,69,17,44],[904,80,14,36],[917,132,33,29],
+    [1264,484,46,35],[1270,661,43,60],[1465,629,34,29],[1395,852,44,32]]) {
+    for(let i=0;i<4;i++) add('fall',x+w*(i/3-.5),y+h*.1,3.2,h/3,1.06+i*.22);
+  }
+  [[918,172,47],[1256,525,59],[1264,733,66],[1461,668,46],[1408,896,66],[944,658,46]]
+    .forEach(([x,y,w],i)=>add('ring',x,y,w,w*.19,3.1+i*.36));
+  stage.insertBefore(layer,pins);
+})();
