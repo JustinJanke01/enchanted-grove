@@ -8,7 +8,7 @@
   const layer = document.createElement('div');
   layer.className = 'eg-ambient-fireflies';
   layer.setAttribute('aria-hidden', 'true');
-  layer.dataset.version = '7';
+  layer.dataset.version = '8';
   layer.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2';
   const style = document.createElement('style');
   style.textContent = `
@@ -42,17 +42,17 @@
       100% { transform:translate(45px,-125px) scale(2.6); opacity:0; }
     }
     .eg-ambient-fireflies .eg-water-ripple {
-      position:absolute; width:var(--width); height:24px;
-      border-radius:50%; border:3px solid #f0ffffed;
-      box-shadow:0 0 2px #397f9c,0 0 9px #b2e8e9bb;
+      position:absolute; width:var(--width); height:var(--height);
+      box-sizing:border-box; border-radius:50%; border:1.5px solid #e6ffffb8;
+      box-shadow:0 0 2px #397f9c55,0 0 5px #b2e8e966;
       pointer-events:none; opacity:0;
       animation:egWaterRipple var(--duration) ease-out var(--delay) infinite;
       animation-play-state:paused;
     }
     .eg-ambient-fireflies .eg-water-glint {
-      position:absolute; width:var(--width); height:9px;
+      position:absolute; width:var(--width); height:var(--height);
       border-radius:50%;
-      background:linear-gradient(90deg,transparent,#ffffff,transparent);
+      background:linear-gradient(90deg,transparent,#eafcffd9,transparent);
       pointer-events:none; opacity:0;
       animation:egWaterGlint var(--duration) ease-in-out var(--delay) infinite;
       animation-play-state:paused;
@@ -61,30 +61,30 @@
     .eg-ambient-fireflies.eg-running .eg-water-glint { animation-play-state:running; }
     @keyframes egWaterRipple {
       0% { transform:translate(-50%,-50%) scale(.35); opacity:0; }
-      15% { opacity:1; }
-      65% { opacity:.75; }
-      100% { transform:translate(-50%,-50%) scale(1.65); opacity:0; }
+      15% { opacity:.8; }
+      65% { opacity:.5; }
+      100% { transform:translate(-50%,-50%) scale(1.45); opacity:0; }
     }
     @keyframes egWaterGlint {
       0%,100% { transform:translate(-50%,-50%) scaleX(.45); opacity:0; }
-      35% { transform:translate(-35%,-50%) scaleX(1); opacity:1; }
-      70% { transform:translate(-15%,-50%) scaleX(.7); opacity:.8; }
+      35% { transform:translate(-50%,-50%) scaleX(1); opacity:.8; }
+      70% { transform:translate(-50%,-50%) scaleX(.7); opacity:.55; }
     }
     .eg-ambient-fireflies .eg-warm-light {
       position:absolute; width:var(--width); height:var(--height);
       border-radius:50%; pointer-events:none; opacity:0;
-      background:radial-gradient(ellipse, #fff9d6 0%, #ffe19ae6 20%, #ffb449b0 38%, #e989343d 59%, transparent 76%);
+      background:radial-gradient(ellipse, #fff4bdad 0%, #ffe19a85 22%, #ffb44955 40%, #e989341c 60%, transparent 75%);
       mix-blend-mode:screen;
       animation:egWarmLight var(--duration) ease-in-out var(--delay) infinite;
       animation-play-state:paused;
     }
     .eg-ambient-fireflies.eg-running .eg-warm-light { animation-play-state:running; }
     @keyframes egWarmLight {
-      0%,100% { transform:translate(-50%,-50%) scale(.94); opacity:.66; }
-      22% { transform:translate(-50%,-50%) scale(1.04); opacity:1; }
-      41% { transform:translate(-50%,-50%) scale(.98); opacity:.75; }
-      63% { transform:translate(-50%,-50%) scale(1.08); opacity:1; }
-      81% { transform:translate(-50%,-50%) scale(1); opacity:.82; }
+      0%,100% { transform:translate(-50%,-50%) scale(.94); opacity:.28; }
+      22% { transform:translate(-50%,-50%) scale(1.04); opacity:.86; }
+      41% { transform:translate(-50%,-50%) scale(.98); opacity:.46; }
+      63% { transform:translate(-50%,-50%) scale(1.08); opacity:.96; }
+      81% { transform:translate(-50%,-50%) scale(1); opacity:.58; }
     }
     .eg-ambient-fireflies .eg-butterfly,.eg-ambient-fireflies .eg-bird {
       position:absolute; pointer-events:none; opacity:0;
@@ -160,37 +160,60 @@
       layer.appendChild(puff);
     }
   });
-  // Provisional dock-side water anchors; review against actual artwork.
+  // The source Hearthstead painting is 1672 × 941. Measure actual landmarks
+  // in artwork pixels, then normalize both positions and sizes so the effects
+  // stay registered to the painting through viewport changes and camera zoom.
+  const artWidth = 1672, artHeight = 941;
+  function placeOnArt(effect,x,y,width,height) {
+    effect.style.left = (x/artWidth*100)+'%';
+    effect.style.top = (y/artHeight*100)+'%';
+    effect.style.setProperty('--width',(width/artWidth*100)+'%');
+    effect.style.setProperty('--height',(height/artHeight*100)+'%');
+  }
+  // Keep the entire expanded ellipse in open water: no dock, boat, rocks,
+  // bridge deck, or lily pads. Smaller glints follow naturally bright water.
   const water = [
-    [.82,.87,'ripple',78],[.88,.90,'ripple',94],[.94,.86,'ripple',82],
-    [.79,.91,'glint',90],[.85,.94,'glint',108],[.91,.92,'glint',84],
-    [.96,.91,'glint',88],[.93,.96,'glint',72],
-    [.89,.83,'glint',82],[.96,.81,'ripple',76],[.76,.86,'glint',72]
+    [899,678,'glint',30,3], // stream under bridge
+    [948,687,'glint',36,3],
+    [937,779,'ripple',67,12], // pool below the waterfall
+    [1068,772,'glint',70,4],
+    [1100,809,'ripple',70,13],
+    [1168,785,'glint',48,4],
+    [1047,868,'glint',56,4],
+    [1134,856,'ripple',83,15],
+    [1225,831,'glint',64,4],
+    [1284,876,'ripple',86,16],
+    [1385,864,'glint',60,4],
+    [1465,883,'ripple',78,15],
+    [1530,856,'glint',54,4],
+    [1261,914,'glint',63,4]
   ];
-  water.forEach(([x,y,kind,width],i) => {
+  water.forEach(([x,y,kind,width,height],i) => {
     const effect = document.createElement('span');
     effect.className = 'eg-water-'+kind;
-    effect.style.left = (x*100)+'%';
-    effect.style.top = (y*100)+'%';
-    effect.style.setProperty('--width',width+'px');
+    placeOnArt(effect,x,y,width,height);
     effect.style.setProperty('--duration',(4.8+(i%4)*.7)+'s');
     effect.style.setProperty('--delay',(-i*1.13)+'s');
     layer.appendChild(effect);
   });
-  // Approximate building light anchors, to be calibrated against the artwork.
+  // Each glow is centered on a painted flame, lantern glass, or lit window
+  // rather than the building itself. Sizes match the individual light sources.
   const lights = [
-    [.42,.33,60,70],[.52,.34,60,70], // Cottage
-    [.11,.34,54,65],[.18,.37,44,52], // Workshop
-    [.80,.24,48,65], // Library
-    [.85,.43,46,58],[.94,.44,50,60] // Marketplace
+    [184,327,36,44],[260,365,65,54],[431,307,25,34], // Workshop and path
+    [677,326,44,47],[822,226,35,42],[941,245,32,34], // Cottage windows
+    [826,321,27,29],[943,325,39,43],[775,315,35,42],[887,317,30,40],
+    [632,492,44,54], // Garden path lantern
+    [1029,137,29,37],[1110,169,29,34], // Hanging tree lanterns
+    [1260,91,25,32],[1330,154,56,95],[1332,238,28,30],[1262,217,24,33], // Library
+    [1495,180,30,38],[1558,166,31,36],
+    [1288,391,23,30],[1307,376,19,24],[1344,380,21,27], // Market stalls
+    [1410,380,27,32],[1456,377,23,30],[1562,370,27,33],
+    [1455,599,35,45] // Dock lantern
   ];
   lights.forEach(([x,y,width,height],i) => {
     const light = document.createElement('span');
     light.className = 'eg-warm-light';
-    light.style.left = (x*100)+'%';
-    light.style.top = (y*100)+'%';
-    light.style.setProperty('--width',Math.round(width*1.25)+'px');
-    light.style.setProperty('--height',Math.round(height*1.25)+'px');
+    placeOnArt(light,x,y,width,height);
     light.style.setProperty('--duration',(3.8+(i%4)*.9)+'s');
     light.style.setProperty('--delay',(-i*.93)+'s');
     layer.appendChild(light);
