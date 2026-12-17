@@ -8,7 +8,7 @@
   const layer = document.createElement('div');
   layer.className = 'eg-ambient-fireflies';
   layer.setAttribute('aria-hidden', 'true');
-  layer.dataset.version = '13';
+  layer.dataset.version = '14';
   layer.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2';
   const style = document.createElement('style');
   style.textContent = `
@@ -202,6 +202,48 @@
       28% {transform:translateY(calc(-1 * var(--bob))) rotate(calc(-1 * var(--tilt)));}
       54% {transform:translateY(.3%) rotate(0deg);}
       78% {transform:translateY(var(--bob)) rotate(var(--tilt));}
+    }
+    /* The painted dock bird keeps its body, head and wing aligned to
+       the original pose. Each soft mask conceals the tiny local motion. */
+    .eg-dock-bird-mask {
+      position:absolute; pointer-events:none; overflow:hidden;
+      mask-repeat:no-repeat; mask-size:100% 100%;
+      -webkit-mask-repeat:no-repeat; -webkit-mask-size:100% 100%;
+    }
+    .eg-dock-bird-art {position:absolute;pointer-events:none;background-repeat:no-repeat;}
+    .eg-dock-bird-body {animation:egDockBirdIdle 11.2s ease-in-out infinite paused;}
+    .eg-dock-bird-head {animation:egDockBirdLook 8.6s ease-in-out -1.2s infinite paused;}
+    .eg-dock-bird-wing {animation:egDockBirdFlutter 13.4s ease-in-out -3.2s infinite paused;}
+    .eg-dock-bird-blink {
+      position:absolute; pointer-events:none; border-radius:50%;
+      background:#2877ae; box-shadow:inset 0 -.45px #24465a;
+      opacity:0; animation:egDockBirdBlink 6.4s linear -2s infinite paused;
+    }
+    .eg-ambient-fireflies.eg-running .eg-dock-bird-body,
+    .eg-ambient-fireflies.eg-running .eg-dock-bird-head,
+    .eg-ambient-fireflies.eg-running .eg-dock-bird-wing,
+    .eg-ambient-fireflies.eg-running .eg-dock-bird-blink {animation-play-state:running;}
+    @keyframes egDockBirdIdle {
+      0%,18%,36%,57%,78%,100% {transform:rotate(0);}
+      12%,30% {transform:rotate(-1.5deg);}
+      47%,67% {transform:rotate(1.15deg);}
+      88% {transform:rotate(-.7deg);}
+    }
+    @keyframes egDockBirdLook {
+      0%,18%,42%,70%,100% {transform:rotate(0);}
+      10% {transform:rotate(-4deg);}
+      28%,34% {transform:rotate(3.8deg);}
+      58% {transform:rotate(-3deg);}
+      82%,88% {transform:rotate(2.8deg);}
+    }
+    @keyframes egDockBirdFlutter {
+      0%,48%,64%,100% {transform:rotate(0) scale(1);}
+      51%,57% {transform:rotate(-5deg) scale(1.07,1.03);}
+      54%,60% {transform:rotate(1.5deg) scale(.97,1);}
+    }
+    @keyframes egDockBirdBlink {
+      0%,41%,44%,87%,90%,100% {opacity:0;}
+      42%,43%,88%,89% {opacity:1;}
     }
     /* Keep the animated fire inside the original stone forge opening. */
     .eg-ambient-fireflies .eg-forge-fire {
@@ -563,6 +605,61 @@
       frame.appendChild(float);
       layer.appendChild(frame);
     });
+  }
+  // Animate the bluebird on the expedition dock's short post (not the
+  // bird silhouettes crossing the sky). Three nested local art patches
+  // preserve the painted feathers, eye and beak without inventing new art.
+  if (sceneArt && typeof CSS !== 'undefined' && (
+      CSS.supports('mask-image','url("x")') || CSS.supports('-webkit-mask-image','url("x")'))) {
+    function birdPatch(parent,parentRect,name,box,outline,pivot) {
+      const [px,py,pw,ph]=parentRect,[x,y,w,h]=box,pad=5;
+      const frame=document.createElement('div');
+      frame.className='eg-dock-bird-mask';
+      frame.dataset.birdPart=name;
+      frame.style.left=((x-px)/pw*100)+'%';
+      frame.style.top=((y-py)/ph*100)+'%';
+      frame.style.width=(w/pw*100)+'%';
+      frame.style.height=(h/ph*100)+'%';
+      const pts=outline.map(([ax,ay])=>(ax-x)+','+(ay-y)).join(' ');
+      const mask='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><defs><filter id="f" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="1.3"/></filter></defs><polygon points="'+pts+'" fill="white" filter="url(#f)"/></svg>';
+      frame.style.maskImage=frame.style.webkitMaskImage='url("data:image/svg+xml,'+encodeURIComponent(mask)+'")';
+      const sprite=document.createElement('div');
+      sprite.className='eg-dock-bird-art eg-dock-bird-'+name;
+      const sx=x-pad,sy=y-pad,sw=w+pad*2,sh=h+pad*2;
+      sprite.style.left=(-pad/w*100)+'%';
+      sprite.style.top=(-pad/h*100)+'%';
+      sprite.style.width=(sw/w*100)+'%';
+      sprite.style.height=(sh/h*100)+'%';
+      sprite.style.backgroundImage='url("'+sceneArt+'")';
+      sprite.style.backgroundSize=(artWidth/sw*100)+'% '+(artHeight/sh*100)+'%';
+      sprite.style.backgroundPosition=(sx/(artWidth-sw)*100)+'% '+(sy/(artHeight-sh)*100)+'%';
+      sprite.style.transformOrigin=((pivot[0]-sx)/sw*100)+'% '+((pivot[1]-sy)/sh*100)+'%';
+      frame.appendChild(sprite);
+      parent.appendChild(frame);
+      return {sprite,rect:[sx,sy,sw,sh]};
+    }
+    // The body mask ends above the feet, which stay painted on the post.
+    const body=birdPatch(layer,[0,0,artWidth,artHeight],'body',[1316,560,71,58],
+      [[1318,609],[1328,601],[1333,593],[1343,581],[1350,576],[1351,569],[1355,563],
+       [1363,562],[1370,565],[1375,570],[1384,572],[1385,577],[1373,579],[1373,587],
+       [1368,596],[1361,603],[1356,604],[1348,601],[1332,613],[1326,616],[1319,613]],[1359,604]);
+    // The head rotates around the neck, giving small inquisitive nods.
+    const head=birdPatch(body.sprite,body.rect,'head',[1348,561,39,31],
+      [[1350,577],[1351,568],[1356,563],[1363,562],[1372,565],[1376,570],[1385,573],
+       [1385,577],[1374,579],[1372,585],[1365,589],[1357,586],[1351,582]],[1358,581]);
+    // A short feather ruffle remains within the upper blue wing.
+    birdPatch(body.sprite,body.rect,'wing',[1331,577,36,29],
+      [[1333,597],[1338,586],[1349,579],[1358,578],[1363,583],[1364,589],[1357,596],
+       [1348,601],[1340,604],[1334,601]],[1357,584]);
+    // Blink over the actual painted eye; it follows the small head movement.
+    const [hx,hy,hw,hh]=head.rect;
+    const blink=document.createElement('i');
+    blink.className='eg-dock-bird-blink';
+    blink.style.left=((1364.5-hx)/hw*100)+'%';
+    blink.style.top=((571.8-hy)/hh*100)+'%';
+    blink.style.width=(4.2/hw*100)+'%';
+    blink.style.height=(2.5/hh*100)+'%';
+    head.sprite.appendChild(blink);
   }
   // The visible Workshop forge opening (not the surrounding brick arch).
   // Artwork coordinates: 229..296 on x, 333..386 on y.
