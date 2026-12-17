@@ -8,7 +8,7 @@
   const layer = document.createElement('div');
   layer.className = 'eg-ambient-fireflies';
   layer.setAttribute('aria-hidden', 'true');
-  layer.dataset.version = '11';
+  layer.dataset.version = '12';
   layer.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2';
   const style = document.createElement('style');
   style.textContent = `
@@ -152,6 +152,39 @@
       50% {transform:rotate(108deg) scaleX(.28);}
       75% {transform:rotate(208deg) scaleX(.92);}
       100% {transform:rotate(325deg) scaleX(.8);}
+    }
+    /* The boat is baked into the painting. A stationary feathered mask
+       blends a slightly moving crop back into the unchanged artwork. */
+    .eg-ambient-fireflies .eg-boat-window {
+      position:absolute; pointer-events:none; overflow:hidden;
+      mask-repeat:no-repeat; mask-size:100% 100%;
+      -webkit-mask-repeat:no-repeat; -webkit-mask-size:100% 100%;
+    }
+    .eg-boat-window .eg-boat-art {
+      position:absolute; pointer-events:none; background-repeat:no-repeat;
+      transform-origin:51% 68%;
+      animation:egBoatRock 7.8s ease-in-out infinite paused;
+    }
+    .eg-ambient-fireflies.eg-running .eg-boat-art,
+    .eg-ambient-fireflies.eg-running .eg-boat-wake {animation-play-state:running;}
+    @keyframes egBoatRock {
+      0%,100% {transform:translateY(0) rotate(0deg);}
+      25% {transform:translateY(-1.4%) rotate(-.9deg);}
+      50% {transform:translateY(.8%) rotate(.15deg);}
+      75% {transform:translateY(1.4%) rotate(.9deg);}
+    }
+    .eg-ambient-fireflies .eg-boat-wake {
+      position:absolute; pointer-events:none; box-sizing:border-box;
+      width:var(--width); height:var(--height); border-radius:50%;
+      border-bottom:1.5px solid #d5f9ffb3;
+      transform:translate(-50%,-50%); opacity:0;
+      animation:egBoatWake var(--duration) ease-out var(--delay) infinite paused;
+    }
+    @keyframes egBoatWake {
+      0% {transform:translate(-50%,-55%) scale(.72,.7);opacity:0;}
+      25% {opacity:.62;}
+      75% {opacity:.32;}
+      100% {transform:translate(-50%,-15%) scale(1.45,1.2);opacity:0;}
     }
     /* Keep the animated fire inside the original stone forge opening. */
     .eg-ambient-fireflies .eg-forge-fire {
@@ -409,6 +442,56 @@
     light.style.setProperty('--duration',(3.8+(i%4)*.9)+'s');
     light.style.setProperty('--delay',(-i*.93)+'s');
     layer.appendChild(light);
+  });
+  // Boat rocking: a local crop of the actual source painting, not a second
+  // boat drawing. The fixed, soft edge hides the transition at rest and
+  // throughout the small rotation. The dock stays outside the main mask.
+  const sceneArt = window.EGLivingHearthstead && window.EGLivingHearthstead.art;
+  if (sceneArt && typeof CSS !== 'undefined' && (
+      CSS.supports('mask-image','url("x")') || CSS.supports('-webkit-mask-image','url("x")'))) {
+    const bx=1306, by=733, bw=260, bh=119, pad=12;
+    const boatWindow=document.createElement('div');
+    boatWindow.className='eg-boat-window';
+    boatWindow.style.left=(bx/artWidth*100)+'%';
+    boatWindow.style.top=(by/artHeight*100)+'%';
+    boatWindow.style.width=(bw/artWidth*100)+'%';
+    boatWindow.style.height=(bh/artHeight*100)+'%';
+    // Coordinates hug the hull but extend a few pixels into the shadow/water.
+    // A 2px feather makes the surrounding painting continuous at the edges.
+    const outline=[[1314,741],[1329,741],[1343,750],[1366,754],[1400,755],
+      [1434,756],[1473,760],[1508,766],[1549,770],[1557,782],[1549,805],
+      [1533,831],[1508,840],[1471,843],[1424,843],[1380,836],[1353,825],
+      [1339,809],[1325,780],[1316,760]];
+    const points=outline.map(([x,y])=>(x-bx)+','+(y-by)).join(' ');
+    const mask='<svg xmlns="http://www.w3.org/2000/svg" width="'+bw+'" height="'+bh+'" viewBox="0 0 '+bw+' '+bh+'"><defs><filter id="f" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2"/></filter></defs><polygon points="'+points+'" fill="white" filter="url(#f)"/></svg>';
+    const maskUrl='url("data:image/svg+xml,'+encodeURIComponent(mask)+'")';
+    boatWindow.style.maskImage=maskUrl;
+    boatWindow.style.webkitMaskImage=maskUrl;
+    const boatArt=document.createElement('span');
+    boatArt.className='eg-boat-art';
+    // Draw with extra padding so the rotated rectangle always covers the
+    // stationary mask. Match the background image's exact sizing and offset.
+    const sampleW=bw+pad*2, sampleH=bh+pad*2;
+    boatArt.style.left=(-pad/bw*100)+'%';
+    boatArt.style.top=(-pad/bh*100)+'%';
+    boatArt.style.width=(sampleW/bw*100)+'%';
+    boatArt.style.height=(sampleH/bh*100)+'%';
+    boatArt.style.backgroundImage='url("'+sceneArt+'")';
+    boatArt.style.backgroundSize=(artWidth/sampleW*100)+'% '+(artHeight/sampleH*100)+'%';
+    boatArt.style.backgroundPosition=((bx-pad)/(artWidth-sampleW)*100)+'% '+((by-pad)/(artHeight-sampleH)*100)+'%';
+    boatWindow.appendChild(boatArt);
+    // The mask stays fixed to the scene; only the padded art inside rocks.
+    layer.appendChild(boatWindow);
+  }
+  // Quiet wake lines just below the hull, independent of mask support.
+  const boatWakes=[[1376,835,60,5],[1430,843,100,7],[1501,837,67,6]];
+  boatWakes.forEach(([x,y,w,h],i)=>{
+    const wake=document.createElement('span');
+    wake.className='eg-boat-wake';
+    placeOnArt(wake,x,y,w,h);
+    wake.style.setProperty('--duration',(4.6+i*.6)+'s');
+    wake.style.setProperty('--delay',(-i*1.5)+'s');
+    layer.appendChild(wake);
   });
   // The visible Workshop forge opening (not the surrounding brick arch).
   // Artwork coordinates: 229..296 on x, 333..386 on y.
