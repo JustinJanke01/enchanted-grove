@@ -8,7 +8,7 @@
   const layer = document.createElement('div');
   layer.className = 'eg-ambient-fireflies';
   layer.setAttribute('aria-hidden', 'true');
-  layer.dataset.version = '16';
+  layer.dataset.version = '17';
   layer.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2';
   const style = document.createElement('style');
   style.textContent = `
@@ -114,16 +114,21 @@
     }
     .eg-ambient-fireflies .eg-water-ripple {
       position:absolute; width:var(--width); height:var(--height);
-      box-sizing:border-box; border-radius:50%; border:1.5px solid #e6ffffb8;
-      box-shadow:0 0 2px #397f9c55,0 0 5px #b2e8e966;
+      box-sizing:border-box; border-radius:50%; border:2.2px solid #eaffffeb;
+      box-shadow:0 0 3px #2d799d99,0 0 7px #b2e8e98c;
       pointer-events:none; opacity:0;
       animation:egWaterRipple var(--duration) ease-out var(--delay) infinite;
       animation-play-state:paused;
     }
+    .eg-ambient-fireflies .eg-water-ripple::after {
+      content:''; position:absolute; inset:16% 12%; border-radius:50%;
+      border:1.1px solid #c9f5ffb8; pointer-events:none;
+    }
     .eg-ambient-fireflies .eg-water-glint {
       position:absolute; width:var(--width); height:var(--height);
       border-radius:50%;
-      background:linear-gradient(90deg,transparent,#eafcffd9,transparent);
+      background:linear-gradient(90deg,transparent,#f4ffff 48%,transparent);
+      box-shadow:0 0 3px #c5f8ff66;
       pointer-events:none; opacity:0;
       animation:egWaterGlint var(--duration) ease-in-out var(--delay) infinite;
       animation-play-state:paused;
@@ -131,15 +136,16 @@
     .eg-ambient-fireflies.eg-running .eg-water-ripple,
     .eg-ambient-fireflies.eg-running .eg-water-glint { animation-play-state:running; }
     @keyframes egWaterRipple {
-      0% { transform:translate(-50%,-50%) scale(.35); opacity:0; }
-      15% { opacity:.8; }
-      65% { opacity:.5; }
-      100% { transform:translate(-50%,-50%) scale(1.45); opacity:0; }
+      0% { transform:translate(-50%,-50%) scale(.36); opacity:0; }
+      13% { opacity:.95; }
+      38% { opacity:1; }
+      66% { opacity:.76; }
+      100% { transform:translate(-50%,-50%) scale(1.5); opacity:0; }
     }
     @keyframes egWaterGlint {
       0%,100% { transform:translate(-50%,-50%) scaleX(.45); opacity:0; }
-      35% { transform:translate(-50%,-50%) scaleX(1); opacity:.8; }
-      70% { transform:translate(-50%,-50%) scaleX(.7); opacity:.55; }
+      35% { transform:translate(-50%,-50%) scaleX(1.06); opacity:1; }
+      70% { transform:translate(-50%,-50%) scaleX(.76); opacity:.72; }
     }
     .eg-ambient-fireflies .eg-warm-light {
       position:absolute; width:var(--width); height:var(--height);
@@ -156,6 +162,19 @@
       41% { transform:translate(-50%,-50%) scale(.98); opacity:.46; }
       63% { transform:translate(-50%,-50%) scale(1.08); opacity:.96; }
       81% { transform:translate(-50%,-50%) scale(1); opacity:.58; }
+    }
+    .eg-ambient-fireflies .eg-lantern-light {
+      background:radial-gradient(ellipse,#fffbd6ec 0%,#ffeabcb8 20%,#ffc36c86 38%,#f3944045 56%,transparent 77%);
+      animation-name:egLanternFlicker;
+    }
+    @keyframes egLanternFlicker {
+      0%,100% {transform:translate(-50%,-50%) scale(.86);opacity:.18;}
+      15% {transform:translate(-50%,-50%) scale(1.08);opacity:.94;}
+      29% {transform:translate(-50%,-50%) scale(.96);opacity:.43;}
+      41% {transform:translate(-50%,-50%) scale(1.14);opacity:1;}
+      57% {transform:translate(-50%,-50%) scale(.90);opacity:.33;}
+      77% {transform:translate(-50%,-50%) scale(1.10);opacity:.90;}
+      90% {transform:translate(-50%,-50%) scale(.96);opacity:.58;}
     }
     /* A small petal travels inside an artwork-relative flight box. The box
        supplies the translation distances without touching the camera. */
@@ -201,28 +220,28 @@
     .eg-boat-window .eg-boat-art {
       position:absolute; pointer-events:none; background-repeat:no-repeat;
       transform-origin:51% 68%;
-      animation:egBoatRock 7.8s ease-in-out infinite paused;
+      animation:egBoatRock 6.6s ease-in-out infinite paused;
     }
     .eg-ambient-fireflies.eg-running .eg-boat-art,
     .eg-ambient-fireflies.eg-running .eg-boat-wake {animation-play-state:running;}
     @keyframes egBoatRock {
       0%,100% {transform:translateY(0) rotate(0deg);}
-      25% {transform:translateY(-1.4%) rotate(-.9deg);}
-      50% {transform:translateY(.8%) rotate(.15deg);}
-      75% {transform:translateY(1.4%) rotate(.9deg);}
+      25% {transform:translateY(-2.1%) rotate(-1.4deg);}
+      50% {transform:translateY(1.0%) rotate(.24deg);}
+      75% {transform:translateY(2.1%) rotate(1.4deg);}
     }
     .eg-ambient-fireflies .eg-boat-wake {
       position:absolute; pointer-events:none; box-sizing:border-box;
       width:var(--width); height:var(--height); border-radius:50%;
-      border-bottom:1.5px solid #d5f9ffb3;
+      border-bottom:2px solid #e5fcffe8;
       transform:translate(-50%,-50%); opacity:0;
       animation:egBoatWake var(--duration) ease-out var(--delay) infinite paused;
     }
     @keyframes egBoatWake {
       0% {transform:translate(-50%,-55%) scale(.72,.7);opacity:0;}
-      25% {opacity:.62;}
-      75% {opacity:.32;}
-      100% {transform:translate(-50%,-15%) scale(1.45,1.2);opacity:0;}
+      25% {opacity:.9;}
+      75% {opacity:.5;}
+      100% {transform:translate(-50%,-15%) scale(1.5,1.25);opacity:0;}
     }
     .eg-ambient-fireflies .eg-lily-window {
       position:absolute; pointer-events:none; overflow:hidden;
@@ -249,9 +268,9 @@
       -webkit-mask-repeat:no-repeat; -webkit-mask-size:100% 100%;
     }
     .eg-dock-bird-art {position:absolute;pointer-events:none;background-repeat:no-repeat;}
-    .eg-dock-bird-body {animation:egDockBirdIdle 11.2s ease-in-out infinite paused;}
-    .eg-dock-bird-head {animation:egDockBirdLook 8.6s ease-in-out -1.2s infinite paused;}
-    .eg-dock-bird-wing {animation:egDockBirdFlutter 13.4s ease-in-out -3.2s infinite paused;}
+    .eg-dock-bird-body {animation:egDockBirdIdle 8.8s ease-in-out infinite paused;}
+    .eg-dock-bird-head {animation:egDockBirdLook 7.0s ease-in-out -1.2s infinite paused;}
+    .eg-dock-bird-wing {animation:egDockBirdFlutter 10.2s ease-in-out -3.2s infinite paused;}
     .eg-dock-bird-blink {
       position:absolute; pointer-events:none; border-radius:50%;
       background:#2877ae; box-shadow:inset 0 -.45px #24465a;
@@ -263,21 +282,21 @@
     .eg-ambient-fireflies.eg-running .eg-dock-bird-blink {animation-play-state:running;}
     @keyframes egDockBirdIdle {
       0%,18%,36%,57%,78%,100% {transform:rotate(0);}
-      12%,30% {transform:rotate(-1.5deg);}
-      47%,67% {transform:rotate(1.15deg);}
-      88% {transform:rotate(-.7deg);}
+      12%,30% {transform:rotate(-2.3deg);}
+      47%,67% {transform:rotate(1.9deg);}
+      88% {transform:rotate(-1.2deg);}
     }
     @keyframes egDockBirdLook {
       0%,18%,42%,70%,100% {transform:rotate(0);}
-      10% {transform:rotate(-4deg);}
-      28%,34% {transform:rotate(3.8deg);}
-      58% {transform:rotate(-3deg);}
-      82%,88% {transform:rotate(2.8deg);}
+      10% {transform:rotate(-6.2deg);}
+      28%,34% {transform:rotate(5.7deg);}
+      58% {transform:rotate(-4.6deg);}
+      82%,88% {transform:rotate(4.4deg);}
     }
     @keyframes egDockBirdFlutter {
       0%,48%,64%,100% {transform:rotate(0) scale(1);}
-      51%,57% {transform:rotate(-5deg) scale(1.07,1.03);}
-      54%,60% {transform:rotate(1.5deg) scale(.97,1);}
+      51%,57% {transform:rotate(-7.6deg) scale(1.10,1.045);}
+      54%,60% {transform:rotate(2.5deg) scale(.96,1);}
     }
     @keyframes egDockBirdBlink {
       0%,41%,44%,87%,90%,100% {opacity:0;}
@@ -289,28 +308,28 @@
       -webkit-mask-repeat:no-repeat; -webkit-mask-size:100% 100%;
     }
     .eg-rabbit-art {position:absolute;pointer-events:none;background-repeat:no-repeat;}
-    .eg-rabbit-body {animation:egRabbitBreathing 3.4s ease-in-out infinite paused;}
-    .eg-rabbit-ears {animation:egRabbitEarTwitch 9.8s ease-in-out -2.1s infinite paused;}
-    .eg-rabbit-nose {animation:egRabbitSniff 7.2s ease-in-out -1.1s infinite paused;}
+    .eg-rabbit-body {animation:egRabbitBreathing 3.0s ease-in-out infinite paused;}
+    .eg-rabbit-ears {animation:egRabbitEarTwitch 7.6s ease-in-out -2.1s infinite paused;}
+    .eg-rabbit-nose {animation:egRabbitSniff 5.9s ease-in-out -1.1s infinite paused;}
     .eg-ambient-fireflies.eg-running .eg-rabbit-body,
     .eg-ambient-fireflies.eg-running .eg-rabbit-ears,
     .eg-ambient-fireflies.eg-running .eg-rabbit-nose {animation-play-state:running;}
     @keyframes egRabbitBreathing {
       0%,100% {transform:scale(1);}
-      46% {transform:scale(1.018,1.027);}
-      72% {transform:scale(1.009,1.012);}
+      46% {transform:scale(1.027,1.043);}
+      72% {transform:scale(1.014,1.02);}
     }
     @keyframes egRabbitEarTwitch {
       0%,27%,40%,65%,73%,100% {transform:rotate(0);}
-      30%,36% {transform:rotate(-3.8deg);}
-      33%,38% {transform:rotate(2deg);}
-      68% {transform:rotate(3.1deg);}
-      71% {transform:rotate(-1.9deg);}
+      30%,36% {transform:rotate(-6deg);}
+      33%,38% {transform:rotate(3.4deg);}
+      68% {transform:rotate(4.8deg);}
+      71% {transform:rotate(-3.0deg);}
     }
     @keyframes egRabbitSniff {
       0%,21%,40%,66%,82%,100% {transform:translateY(0) scale(1);}
-      24%,30%,36%,69%,75% {transform:translateY(-3.6%) scale(.98,1.035);}
-      27%,33%,38%,72%,78% {transform:translateY(1.2%) scale(1.02,.99);}
+      24%,30%,36%,69%,75% {transform:translateY(-5%) scale(.97,1.05);}
+      27%,33%,38%,72%,78% {transform:translateY(1.8%) scale(1.03,.98);}
     }
     /* Keep the animated fire inside the original stone forge opening. */
     .eg-ambient-fireflies .eg-forge-fire {
@@ -589,9 +608,10 @@
   water.forEach(([x,y,kind,width,height],i) => {
     const effect = document.createElement('span');
     effect.className = 'eg-water-'+kind;
-    placeOnArt(effect,x,y,width,height);
-    effect.style.setProperty('--duration',(4.8+(i%4)*.7)+'s');
-    effect.style.setProperty('--delay',(-i*1.13)+'s');
+    placeOnArt(effect,x,y,width,height*(kind==='ripple'?1.15:1.25));
+    const period=3.75+((i*7)%13)*.15;
+    effect.style.setProperty('--duration',period.toFixed(2)+'s');
+    effect.style.setProperty('--delay',(-period*((i*.61803398875+.12)%1)).toFixed(3)+'s');
     layer.appendChild(effect);
   });
   // Each glow is centered on a painted flame, lantern glass, or lit window
@@ -608,12 +628,18 @@
     [1410,380,27,32],[1456,377,23,30],[1562,370,27,33],
     [1455,599,35,45] // Dock lantern
   ];
+  // The lanterns are on independent, non-identical clocks. A deterministic
+  // stagger gives each one a different cycle and starting phase on every device.
+  const lanternIndices = new Set([0,2,8,9,10,11,12,16,17,18,19,20,21,22,23,24,25]);
   lights.forEach(([x,y,width,height],i) => {
     const light = document.createElement('span');
-    light.className = 'eg-warm-light';
-    placeOnArt(light,x,y,width,height);
-    light.style.setProperty('--duration',(3.8+(i%4)*.9)+'s');
-    light.style.setProperty('--delay',(-i*.93)+'s');
+    const lantern=lanternIndices.has(i);
+    light.className = 'eg-warm-light'+(lantern?' eg-lantern-light':'');
+    placeOnArt(light,x,y,width*(lantern?1.10:1),height*(lantern?1.10:1));
+    const duration=3.12+((i*17)%29)*.137;
+    const phase=(i*.61803398875+.071)%1;
+    light.style.setProperty('--duration',duration.toFixed(3)+'s');
+    light.style.setProperty('--delay',(-duration*phase).toFixed(3)+'s');
     layer.appendChild(light);
   });
   // Boat rocking: a local crop of the actual source painting, not a second
