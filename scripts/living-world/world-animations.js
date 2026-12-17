@@ -8,7 +8,7 @@
   const layer = document.createElement('div');
   layer.className = 'eg-ambient-fireflies';
   layer.setAttribute('aria-hidden', 'true');
-  layer.dataset.version = '8';
+  layer.dataset.version = '9';
   layer.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2';
   const style = document.createElement('style');
   style.textContent = `
@@ -40,6 +40,39 @@
       40% { transform:translate(-12px,-42px) scale(1.15); opacity:.68; }
       75% { transform:translate(20px,-83px) scale(1.9); opacity:.32; }
       100% { transform:translate(45px,-125px) scale(2.6); opacity:0; }
+    }
+    /* Individual tapered highlights follow the shapes of the painted cascades. */
+    .eg-ambient-fireflies .eg-waterfall {
+      position:absolute; pointer-events:none; overflow:hidden; contain:layout paint;
+    }
+    .eg-waterfall .eg-waterfall-streak {
+      position:absolute; pointer-events:none; border-radius:50%;
+      left:var(--from-x); top:var(--from-y);
+      width:var(--streak-width); height:var(--streak-height);
+      background:linear-gradient(to bottom,transparent,#d3f5ff99 28%,#ffffffec 72%,transparent);
+      transform:translate(-50%,-50%) rotate(var(--tilt));
+      opacity:0;
+      animation:egWaterfallFlow var(--duration) linear var(--delay) infinite paused;
+    }
+    .eg-ambient-fireflies.eg-running .eg-waterfall-streak,
+    .eg-ambient-fireflies.eg-running .eg-waterfall-foam {animation-play-state:running;}
+    @keyframes egWaterfallFlow {
+      0% { left:var(--from-x); top:var(--from-y); opacity:0; }
+      18% {opacity:var(--strength);}
+      75% {opacity:var(--strength);}
+      100% { left:var(--to-x); top:var(--to-y); opacity:0; }
+    }
+    .eg-ambient-fireflies .eg-waterfall-foam {
+      position:absolute; pointer-events:none; border-radius:50%;
+      width:var(--width); height:var(--height);
+      background:radial-gradient(ellipse,#faffffe0 0%,#b9edff99 36%,transparent 72%);
+      opacity:0; transform:translate(-50%,-50%);
+      animation:egWaterfallFoam var(--duration) ease-in-out var(--delay) infinite paused;
+    }
+    @keyframes egWaterfallFoam {
+      0%,100% {transform:translate(-50%,-50%) scale(.55);opacity:0;}
+      25% {opacity:.72;}
+      75% {transform:translate(-50%,-50%) scale(1.3,.85);opacity:.25;}
     }
     .eg-ambient-fireflies .eg-water-ripple {
       position:absolute; width:var(--width); height:var(--height);
@@ -170,6 +203,82 @@
     effect.style.setProperty('--width',(width/artWidth*100)+'%');
     effect.style.setProperty('--height',(height/artHeight*100)+'%');
   }
+  // Trace the visible water in the painting rather than animating rectangles.
+  // Each strand follows an individual route between measured points.
+  // Separate masks keep the moving highlights off rocks, foliage and the bridge.
+  const cascades = [
+    {
+      name:'distant-upper', box:[483,145,80,111],
+      outline:[[489,148],[517,147],[540,150],[548,160],[551,195],[552,218],[558,242],[555,251],[514,254],[486,244],[496,227],[494,194],[491,165]],
+      strands:[
+        [494,150,505,242,3,17,1.42,-6],[502,152,509,246,3,23,1.8,-4],
+        [510,153,517,248,4,20,1.5,-4],[518,152,522,249,3,17,1.95,-2],
+        [526,154,531,247,4,24,1.62,-3],[534,155,538,247,3,18,1.7,-2],
+        [543,162,547,246,3,22,1.48,-3]
+      ]
+    },
+    {
+      name:'distant-lower', box:[482,240,78,87],
+      outline:[[484,244],[506,247],[519,249],[540,246],[555,248],[549,265],[541,284],[543,299],[551,319],[540,325],[523,321],[513,308],[505,289],[498,276],[493,261]],
+      strands:[
+        [490,247,511,292,3,13,1.15,-24],[501,249,516,310,3,16,1.4,-13],
+        [512,251,528,320,4,17,1.16,-13],[523,252,537,321,3,15,1.55,-11],
+        [534,251,538,287,3,12,1.3,-6],[546,250,539,279,3,12,1.18,14]
+      ]
+    },
+    {
+      name:'bridge-cascade', box:[857,690,208,84],
+      outline:[[860,720],[868,716],[877,729],[883,745],[889,760],[915,757],[912,731],[905,709],[897,697],[916,693],[944,694],[971,699],[991,708],[1008,719],[1023,733],[1041,743],[1054,750],[1059,759],[1034,770],[992,769],[949,769],[906,771],[871,769],[861,752]],
+      strands:[
+        [866,720,879,763,3,13,1.05,-16],[874,725,886,765,3,16,1.22,-15],
+        [909,700,929,760,4,18,1.24,-18],[916,698,937,758,4,19,1.08,-19],
+        [927,698,948,760,4,20,1.3,-19],[937,699,957,759,3,21,1.16,-18],
+        [947,701,967,761,4,18,1.1,-18],[959,702,978,759,4,17,1.36,-18],
+        [970,705,990,759,3,18,1.2,-20],[982,711,1002,757,4,16,1.04,-23],
+        [992,717,1014,757,3,16,1.3,-27],[1006,726,1030,756,3,12,1.11,-36],
+        [1021,739,1043,758,3,10,1.22,-46]
+      ]
+    }
+  ];
+  cascades.forEach(({name,box,outline,strands}) => {
+    const [left,top,width,height] = box;
+    const fall = document.createElement('div');
+    fall.className = 'eg-waterfall';
+    fall.dataset.cascade = name;
+    fall.style.left = (left/artWidth*100)+'%';
+    fall.style.top = (top/artHeight*100)+'%';
+    fall.style.width = (width/artWidth*100)+'%';
+    fall.style.height = (height/artHeight*100)+'%';
+    const localX = x => ((x-left)/width*100)+'%';
+    const localY = y => ((y-top)/height*100)+'%';
+    const clip = 'polygon('+outline.map(([x,y])=>localX(x)+' '+localY(y)).join(',')+')';
+    fall.style.clipPath = clip;
+    fall.style.webkitClipPath = clip;
+    strands.forEach(([x0,y0,x1,y1,w,h,duration,tilt],i) => {
+      const streak = document.createElement('span');
+      streak.className = 'eg-waterfall-streak';
+      const vars = {
+        'from-x':localX(x0),'from-y':localY(y0),'to-x':localX(x1),'to-y':localY(y1),
+        'streak-width':(w/width*100)+'%','streak-height':(h/height*100)+'%',
+        'duration':duration+'s','delay':(-((i*.37+.18)%duration))+'s','tilt':tilt+'deg',
+        'strength':(.43+(i%3)*.13).toFixed(2)
+      };
+      Object.entries(vars).forEach(([key,value])=>streak.style.setProperty('--'+key,value));
+      fall.appendChild(streak);
+    });
+    layer.appendChild(fall);
+  });
+  // Small, soft bursts in the existing white foam at the foot of the falls.
+  const foam = [[515,246,15,7],[539,248,19,7],[534,322,17,5],
+    [877,765,18,7],[921,760,24,8],[955,760,26,8],[991,757,22,7],[1026,755,23,7]];
+  foam.forEach(([x,y,w,h],i) => {
+    const splash = document.createElement('span');
+    splash.className = 'eg-waterfall-foam';
+    placeOnArt(splash,x,y,w,h);
+    splash.style.setProperty('--duration',(1.35+(i%4)*.27)+'s');
+    splash.style.setProperty('--delay',(-i*.43)+'s');
+    layer.appendChild(splash);
+  });
   // Keep the entire expanded ellipse in open water: no dock, boat, rocks,
   // bridge deck, or lily pads. Smaller glints follow naturally bright water.
   const water = [
