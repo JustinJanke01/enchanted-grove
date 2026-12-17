@@ -8,7 +8,7 @@
   const layer = document.createElement('div');
   layer.className = 'eg-ambient-fireflies';
   layer.setAttribute('aria-hidden', 'true');
-  layer.dataset.version = '12';
+  layer.dataset.version = '13';
   layer.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2';
   const style = document.createElement('style');
   style.textContent = `
@@ -185,6 +185,23 @@
       25% {opacity:.62;}
       75% {opacity:.32;}
       100% {transform:translate(-50%,-15%) scale(1.45,1.2);opacity:0;}
+    }
+    .eg-ambient-fireflies .eg-lily-window {
+      position:absolute; pointer-events:none; overflow:hidden;
+      mask-repeat:no-repeat; mask-size:100% 100%;
+      -webkit-mask-repeat:no-repeat; -webkit-mask-size:100% 100%;
+    }
+    .eg-lily-window .eg-lily-art {
+      position:absolute; pointer-events:none; background-repeat:no-repeat;
+      transform-origin:50% 70%;
+      animation:egLilyBob var(--duration) ease-in-out var(--delay) infinite paused;
+    }
+    .eg-ambient-fireflies.eg-running .eg-lily-art {animation-play-state:running;}
+    @keyframes egLilyBob {
+      0%,100% {transform:translateY(0) rotate(0deg);}
+      28% {transform:translateY(calc(-1 * var(--bob))) rotate(calc(-1 * var(--tilt)));}
+      54% {transform:translateY(.3%) rotate(0deg);}
+      78% {transform:translateY(var(--bob)) rotate(var(--tilt));}
     }
     /* Keep the animated fire inside the original stone forge opening. */
     .eg-ambient-fireflies .eg-forge-fire {
@@ -493,6 +510,60 @@
     wake.style.setProperty('--delay',(-i*1.5)+'s');
     layer.appendChild(wake);
   });
+  // Water lilies and their adjacent pads are painted into the scene. Use
+  // feathered local copies, with each floating group moving independently.
+  // The rightmost lilies touch the artwork edge, so those bob vertically
+  // without rotation; their source pixels never run out at that edge.
+  if (sceneArt && typeof CSS !== 'undefined' && (
+      CSS.supports('mask-image','url("x")') || CSS.supports('-webkit-mask-image','url("x")'))) {
+    const lilies=[
+      {name:'left-flower',box:[824,801,168,73],duration:6.8,delay:-1.1,bob:'2%',tilt:'.85deg',
+        outline:[[830,840],[837,830],[864,828],[869,806],[892,804],[919,804],[934,812],[937,820],
+          [969,820],[987,824],[990,833],[979,840],[974,844],[982,850],[987,856],[978,865],
+          [950,870],[922,870],[903,861],[877,861],[870,853],[846,853],[830,847]]},
+      {name:'left-loose-pad',box:[977,834,76,31],duration:5.7,delay:-3.3,bob:'3.8%',tilt:'1.05deg',
+        outline:[[979,847],[986,841],[1000,838],[1025,838],[1043,841],[1050,848],
+          [1048,856],[1035,861],[1008,862],[990,858],[980,853]]},
+      {name:'right-flower',box:[1547,772,125,65],duration:7.4,delay:-4.5,bob:'2.2%',tilt:'0deg',
+        outline:[[1551,817],[1560,809],[1573,806],[1572,789],[1592,785],[1597,776],
+          [1618,774],[1639,776],[1657,779],[1664,791],[1672,795],[1672,827],
+          [1640,832],[1621,833],[1607,832],[1599,828],[1575,830],[1555,826]]},
+      {name:'right-loose-pad',box:[1604,834,68,36],duration:6.2,delay:-2.3,bob:'3.2%',tilt:'0deg',
+        outline:[[1607,852],[1614,843],[1633,838],[1655,837],[1672,838],[1672,866],
+          [1647,866],[1625,862],[1612,858]]}
+    ];
+    lilies.forEach(({name,box,outline,duration,delay,bob,tilt})=>{
+      const [x,y,w,h]=box,pad=8;
+      const frame=document.createElement('div');
+      frame.className='eg-lily-window';
+      frame.dataset.lily=name;
+      frame.style.left=(x/artWidth*100)+'%';
+      frame.style.top=(y/artHeight*100)+'%';
+      frame.style.width=(w/artWidth*100)+'%';
+      frame.style.height=(h/artHeight*100)+'%';
+      const points=outline.map(([px,py])=>(px-x)+','+(py-y)).join(' ');
+      const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><defs><filter id="f" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="1.6"/></filter></defs><polygon points="'+points+'" fill="white" filter="url(#f)"/></svg>';
+      frame.style.maskImage=frame.style.webkitMaskImage='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
+      const float=document.createElement('span');
+      float.className='eg-lily-art';
+      const sampleX=Math.max(0,x-pad),sampleY=Math.max(0,y-pad);
+      const sampleW=Math.min(artWidth,x+w+pad)-sampleX;
+      const sampleH=Math.min(artHeight,y+h+pad)-sampleY;
+      float.style.left=((sampleX-x)/w*100)+'%';
+      float.style.top=((sampleY-y)/h*100)+'%';
+      float.style.width=(sampleW/w*100)+'%';
+      float.style.height=(sampleH/h*100)+'%';
+      float.style.backgroundImage='url("'+sceneArt+'")';
+      float.style.backgroundSize=(artWidth/sampleW*100)+'% '+(artHeight/sampleH*100)+'%';
+      float.style.backgroundPosition=(sampleX/(artWidth-sampleW)*100)+'% '+(sampleY/(artHeight-sampleH)*100)+'%';
+      float.style.setProperty('--duration',duration+'s');
+      float.style.setProperty('--delay',delay+'s');
+      float.style.setProperty('--bob',bob);
+      float.style.setProperty('--tilt',tilt);
+      frame.appendChild(float);
+      layer.appendChild(frame);
+    });
+  }
   // The visible Workshop forge opening (not the surrounding brick arch).
   // Artwork coordinates: 229..296 on x, 333..386 on y.
   const forge = document.createElement('div');
