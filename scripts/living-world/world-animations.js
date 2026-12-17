@@ -8,7 +8,7 @@
   const layer = document.createElement('div');
   layer.className = 'eg-ambient-fireflies';
   layer.setAttribute('aria-hidden', 'true');
-  layer.dataset.version = '9';
+  layer.dataset.version = '10';
   layer.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2';
   const style = document.createElement('style');
   style.textContent = `
@@ -118,6 +118,40 @@
       41% { transform:translate(-50%,-50%) scale(.98); opacity:.46; }
       63% { transform:translate(-50%,-50%) scale(1.08); opacity:.96; }
       81% { transform:translate(-50%,-50%) scale(1); opacity:.58; }
+    }
+    /* A small petal travels inside an artwork-relative flight box. The box
+       supplies the translation distances without touching the camera. */
+    .eg-ambient-fireflies .eg-petal-flight {
+      position:absolute; pointer-events:none; opacity:0;
+      animation:egPetalDrift var(--duration) linear var(--delay) infinite paused;
+    }
+    .eg-petal-flight .eg-blossom-petal {
+      position:absolute; left:0; top:0;
+      width:var(--petal-width); height:var(--petal-height);
+      border-radius:75% 32% 68% 34% / 65% 38% 62% 35%;
+      background:radial-gradient(ellipse at 28% 18%,#fff6f4 0%,var(--petal-light) 27%,var(--petal-color) 75%,var(--petal-edge) 100%);
+      box-shadow:0 .3px 1px #743b5b55,inset .6px .6px 1px #fff8f6a6;
+      transform-origin:50% 50%;
+      animation:egPetalFlutter var(--flutter) ease-in-out var(--flutter-delay) infinite paused;
+    }
+    .eg-ambient-fireflies.eg-running .eg-petal-flight,
+    .eg-ambient-fireflies.eg-running .eg-blossom-petal {animation-play-state:running;}
+    @keyframes egPetalDrift {
+      0% {transform:translate(0,0);opacity:0;}
+      10% {opacity:.87;}
+      22% {transform:translate(calc(var(--direction)*18%),15%);}
+      42% {transform:translate(calc(var(--direction)*8%),35%);}
+      62% {transform:translate(calc(var(--direction)*62%),57%);}
+      78% {transform:translate(calc(var(--direction)*44%),76%);opacity:.86;}
+      94% {opacity:.32;}
+      100% {transform:translate(calc(var(--direction)*100%),100%);opacity:0;}
+    }
+    @keyframes egPetalFlutter {
+      0% {transform:rotate(-35deg) scaleX(.8);}
+      25% {transform:rotate(31deg) scaleX(1);}
+      50% {transform:rotate(108deg) scaleX(.28);}
+      75% {transform:rotate(208deg) scaleX(.92);}
+      100% {transform:rotate(325deg) scaleX(.8);}
     }
     .eg-ambient-fireflies .eg-butterfly,.eg-ambient-fireflies .eg-bird {
       position:absolute; pointer-events:none; opacity:0;
@@ -326,6 +360,52 @@
     light.style.setProperty('--duration',(3.8+(i%4)*.9)+'s');
     light.style.setProperty('--delay',(-i*.93)+'s');
     layer.appendChild(light);
+  });
+  // Falling blossom petals begin at the left and right pink tree canopies.
+  // Every entry is an artwork pixel origin and a signed breeze distance;
+  // the fall appears in front of the scene, never spawning from buildings.
+  const petals = [
+    [43,72,118,302,7,9,12.7], [113,46,105,348,9,11,14.2],
+    [207,21,82,260,6,8,11.1], [78,103,144,356,8,10,15.4],
+    [802,40,110,305,7,9,12.8], [859,81,148,363,9,12,15.3],
+    [933,125,-123,300,7,10,13.7], [976,54,180,360,8,11,15.9],
+    [1034,89,-148,342,7,9,12.3], [1100,117,107,281,9,11,13.9],
+    [1166,48,-108,382,6,9,16.4], [1240,24,116,315,7,10,14.8],
+    [1370,28,-130,350,8,10,13.5], [1452,82,-174,390,8,11,16.1],
+    [1503,116,-93,292,7,9,12.4], [1560,55,70,375,8,11,15.1],
+    [1612,100,-142,325,9,12,14.5], [1650,132,-130,296,7,9,13.1]
+  ];
+  const petalPalette = [
+    ['#ffe2ed','#f7a8c8','#d879a2'],
+    ['#ffd1ec','#ee90bd','#c870a1'],
+    ['#ffeef5','#f6bfd6','#df8eae']
+  ];
+  const petalLimit = count === 12 ? 12 : petals.length;
+  // Sample the full list on narrow screens so both canopies remain animated.
+  const selectedPetals = petals.filter((_,i) => petalLimit === petals.length || i%3!==1);
+  selectedPetals.forEach(([x,y,wind,drop,w,h,duration],i) => {
+    const flight = document.createElement('span');
+    flight.className = 'eg-petal-flight';
+    const width = Math.abs(wind);
+    flight.style.left = (x/artWidth*100)+'%';
+    flight.style.top = (y/artHeight*100)+'%';
+    flight.style.width = (width/artWidth*100)+'%';
+    flight.style.height = (drop/artHeight*100)+'%';
+    flight.style.setProperty('--direction',wind<0?'-1':'1');
+    flight.style.setProperty('--duration',duration+'s');
+    flight.style.setProperty('--delay',(-((i*2.73+.8)%duration))+'s');
+    const petal = document.createElement('i');
+    petal.className = 'eg-blossom-petal';
+    const [light,color,edge] = petalPalette[i%petalPalette.length];
+    petal.style.setProperty('--petal-width',(w/width*100)+'%');
+    petal.style.setProperty('--petal-height',(h/drop*100)+'%');
+    petal.style.setProperty('--petal-light',light);
+    petal.style.setProperty('--petal-color',color);
+    petal.style.setProperty('--petal-edge',edge);
+    petal.style.setProperty('--flutter',(3.4+(i%5)*.47)+'s');
+    petal.style.setProperty('--flutter-delay',(-i*.61)+'s');
+    flight.appendChild(petal);
+    layer.appendChild(flight);
   });
   // Wildlife paths use the garden area and upper portion of the map.
   const butterflies = [[.12,.58,'#e5a359'],[.19,.64,'#b39adf'],[.24,.57,'#eaa5c5'],[.32,.70,'#e4ba64']];
