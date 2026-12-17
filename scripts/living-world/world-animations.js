@@ -8,7 +8,7 @@
   const layer = document.createElement('div');
   layer.className = 'eg-ambient-fireflies';
   layer.setAttribute('aria-hidden', 'true');
-  layer.dataset.version = '14';
+  layer.dataset.version = '15';
   layer.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2';
   const style = document.createElement('style');
   style.textContent = `
@@ -244,6 +244,35 @@
     @keyframes egDockBirdBlink {
       0%,41%,44%,87%,90%,100% {opacity:0;}
       42%,43%,88%,89% {opacity:1;}
+    }
+    .eg-rabbit-mask {
+      position:absolute; pointer-events:none; overflow:hidden;
+      mask-repeat:no-repeat; mask-size:100% 100%;
+      -webkit-mask-repeat:no-repeat; -webkit-mask-size:100% 100%;
+    }
+    .eg-rabbit-art {position:absolute;pointer-events:none;background-repeat:no-repeat;}
+    .eg-rabbit-body {animation:egRabbitBreathing 3.4s ease-in-out infinite paused;}
+    .eg-rabbit-ears {animation:egRabbitEarTwitch 9.8s ease-in-out -2.1s infinite paused;}
+    .eg-rabbit-nose {animation:egRabbitSniff 7.2s ease-in-out -1.1s infinite paused;}
+    .eg-ambient-fireflies.eg-running .eg-rabbit-body,
+    .eg-ambient-fireflies.eg-running .eg-rabbit-ears,
+    .eg-ambient-fireflies.eg-running .eg-rabbit-nose {animation-play-state:running;}
+    @keyframes egRabbitBreathing {
+      0%,100% {transform:scale(1);}
+      46% {transform:scale(1.018,1.027);}
+      72% {transform:scale(1.009,1.012);}
+    }
+    @keyframes egRabbitEarTwitch {
+      0%,27%,40%,65%,73%,100% {transform:rotate(0);}
+      30%,36% {transform:rotate(-3.8deg);}
+      33%,38% {transform:rotate(2deg);}
+      68% {transform:rotate(3.1deg);}
+      71% {transform:rotate(-1.9deg);}
+    }
+    @keyframes egRabbitSniff {
+      0%,21%,40%,66%,82%,100% {transform:translateY(0) scale(1);}
+      24%,30%,36%,69%,75% {transform:translateY(-3.6%) scale(.98,1.035);}
+      27%,33%,38%,72%,78% {transform:translateY(1.2%) scale(1.02,.99);}
     }
     /* Keep the animated fire inside the original stone forge opening. */
     .eg-ambient-fireflies .eg-forge-fire {
@@ -660,6 +689,51 @@
     blink.style.width=(4.2/hw*100)+'%';
     blink.style.height=(2.5/hh*100)+'%';
     head.sprite.appendChild(blink);
+  }
+  // The painted garden rabbit has three independently moving patches.
+  // Feathered masks let it breathe and sniff without moving its seated
+  // paws, the nearby foreground rock, or the grass around it.
+  if (sceneArt && typeof CSS !== 'undefined' && (
+      CSS.supports('mask-image','url("x")') || CSS.supports('-webkit-mask-image','url("x")'))) {
+    const rabbitParts=[
+      {name:'body',box:[136,768,68,56],pivot:[171,818],
+        outline:[[140,804],[143,792],[149,786],[157,780],[168,776],[173,769],
+          [185,773],[195,775],[198,783],[199,791],[196,801],[191,810],[188,818],
+          [176,820],[164,820],[153,817],[143,812]]},
+      {name:'ears',box:[140,719,47,43],pivot:[174,754],
+        outline:[[142,732],[144,727],[151,728],[159,731],[160,723],[165,720],
+          [171,724],[177,729],[182,738],[184,748],[181,753],[176,757],
+          [170,760],[160,755],[151,749],[145,742]]},
+      {name:'nose',box:[191,758,21,21],pivot:[198,768],
+        outline:[[194,760],[202,761],[208,764],[211,768],[208,772],[203,776],
+          [197,777],[192,774],[193,766]]}
+    ];
+    rabbitParts.forEach(({name,box,pivot,outline})=>{
+      const [x,y,w,h]=box,pad=5;
+      const frame=document.createElement('div');
+      frame.className='eg-rabbit-mask';
+      frame.dataset.rabbitPart=name;
+      frame.style.left=(x/artWidth*100)+'%';
+      frame.style.top=(y/artHeight*100)+'%';
+      frame.style.width=(w/artWidth*100)+'%';
+      frame.style.height=(h/artHeight*100)+'%';
+      const pts=outline.map(([ax,ay])=>(ax-x)+','+(ay-y)).join(' ');
+      const mask='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><defs><filter id="f" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="1.25"/></filter></defs><polygon points="'+pts+'" fill="white" filter="url(#f)"/></svg>';
+      frame.style.maskImage=frame.style.webkitMaskImage='url("data:image/svg+xml,'+encodeURIComponent(mask)+'")';
+      const sprite=document.createElement('div');
+      sprite.className='eg-rabbit-art eg-rabbit-'+name;
+      const sx=x-pad,sy=y-pad,sw=w+pad*2,sh=h+pad*2;
+      sprite.style.left=(-pad/w*100)+'%';
+      sprite.style.top=(-pad/h*100)+'%';
+      sprite.style.width=(sw/w*100)+'%';
+      sprite.style.height=(sh/h*100)+'%';
+      sprite.style.backgroundImage='url("'+sceneArt+'")';
+      sprite.style.backgroundSize=(artWidth/sw*100)+'% '+(artHeight/sh*100)+'%';
+      sprite.style.backgroundPosition=(sx/(artWidth-sw)*100)+'% '+(sy/(artHeight-sh)*100)+'%';
+      sprite.style.transformOrigin=((pivot[0]-sx)/sw*100)+'% '+((pivot[1]-sy)/sh*100)+'%';
+      frame.appendChild(sprite);
+      layer.appendChild(frame);
+    });
   }
   // The visible Workshop forge opening (not the surrounding brick arch).
   // Artwork coordinates: 229..296 on x, 333..386 on y.
