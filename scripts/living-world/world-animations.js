@@ -8,7 +8,7 @@
   const layer = document.createElement('div');
   layer.className = 'eg-ambient-fireflies';
   layer.setAttribute('aria-hidden', 'true');
-  layer.dataset.version = '10';
+  layer.dataset.version = '11';
   layer.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2';
   const style = document.createElement('style');
   style.textContent = `
@@ -152,6 +152,55 @@
       50% {transform:rotate(108deg) scaleX(.28);}
       75% {transform:rotate(208deg) scaleX(.92);}
       100% {transform:rotate(325deg) scaleX(.8);}
+    }
+    /* Keep the animated fire inside the original stone forge opening. */
+    .eg-ambient-fireflies .eg-forge-fire {
+      position:absolute; overflow:hidden; pointer-events:none; contain:layout paint;
+    }
+    .eg-forge-fire .eg-forge-bloom {
+      position:absolute; inset:10% 2% 0;
+      background:radial-gradient(ellipse at 50% 83%,#fff4c255 0%,#ffbf514d 22%,#ef641b33 45%,transparent 72%);
+      transform-origin:50% 92%;
+      animation:egForgeGlow 2.3s ease-in-out infinite paused;
+    }
+    .eg-forge-fire .eg-forge-flame {
+      position:absolute; bottom:0; left:var(--flame-x);
+      width:var(--flame-w); height:var(--flame-h);
+      transform-origin:50% 97%;
+      border-radius:72% 24% 47% 40% / 82% 70% 22% 18%;
+      background:linear-gradient(to top,#fffbe5f0 0%,#fff09fcf 25%,#ffcc5a9e 51%,#ff8b397d 76%,#ff681a00 100%);
+      opacity:.45;
+      animation:egForgeFlame var(--duration) ease-in-out var(--delay) infinite paused;
+    }
+    .eg-forge-fire .eg-forge-ember {
+      position:absolute; left:var(--ember-x); top:var(--ember-y);
+      width:var(--ember-w); height:var(--ember-h);
+      border-radius:50%;
+      background:#fff3b1;
+      box-shadow:0 0 2px 1px #ffac4d88;
+      opacity:0; pointer-events:none;
+      animation:egForgeEmber var(--duration) ease-out var(--delay) infinite paused;
+    }
+    .eg-ambient-fireflies.eg-running .eg-forge-bloom,
+    .eg-ambient-fireflies.eg-running .eg-forge-flame,
+    .eg-ambient-fireflies.eg-running .eg-forge-ember {animation-play-state:running;}
+    @keyframes egForgeGlow {
+      0%,100% {transform:scale(.92,.93);opacity:.28;}
+      35% {transform:scale(1.06,1.06);opacity:.78;}
+      65% {transform:scale(.97,1.02);opacity:.48;}
+      82% {transform:scale(1.02,.97);opacity:.65;}
+    }
+    @keyframes egForgeFlame {
+      0%,100% {transform:translateX(-50%) scale(.82,.73) skewX(-8deg);opacity:.28;}
+      26% {transform:translateX(-50%) scale(1.04,1.06) skewX(7deg);opacity:.75;}
+      52% {transform:translateX(-50%) scale(.89,.83) skewX(-5deg);opacity:.49;}
+      76% {transform:translateX(-50%) scale(.95,1.12) skewX(9deg);opacity:.68;}
+    }
+    @keyframes egForgeEmber {
+      0% {transform:translate(-50%,-50%) scale(.55);opacity:0;}
+      15% {opacity:.95;}
+      55% {opacity:.72;}
+      100% {transform:translate(var(--ember-drift),var(--ember-rise)) scale(.4);opacity:0;}
     }
     .eg-ambient-fireflies .eg-butterfly,.eg-ambient-fireflies .eg-bird {
       position:absolute; pointer-events:none; opacity:0;
@@ -361,6 +410,52 @@
     light.style.setProperty('--delay',(-i*.93)+'s');
     layer.appendChild(light);
   });
+  // The visible Workshop forge opening (not the surrounding brick arch).
+  // Artwork coordinates: 229..296 on x, 333..386 on y.
+  const forge = document.createElement('div');
+  forge.className = 'eg-forge-fire';
+  const forgeWidth = 67, forgeHeight = 53;
+  forge.style.left = (229/artWidth*100)+'%';
+  forge.style.top = (333/artHeight*100)+'%';
+  forge.style.width = (forgeWidth/artWidth*100)+'%';
+  forge.style.height = (forgeHeight/artHeight*100)+'%';
+  const forgeClip = 'polygon(3% 96%,3% 66%,12% 39%,24% 18%,42% 7%,58% 7%,75% 19%,88% 39%,96% 65%,96% 96%)';
+  forge.style.clipPath = forgeClip;
+  forge.style.webkitClipPath = forgeClip;
+  const bloom = document.createElement('span');
+  bloom.className = 'eg-forge-bloom';
+  forge.appendChild(bloom);
+  // Asymmetric tongues of flame at different heights and rhythms.
+  const flames = [[15,13,20,1.05],[26,17,31,.87],[40,19,37,1.18],
+    [52,17,30,.81],[63,15,39,1.1],[77,13,25,.94],[86,10,17,1.26]];
+  flames.forEach(([x,w,h,duration],i) => {
+    const flame = document.createElement('span');
+    flame.className = 'eg-forge-flame';
+    flame.style.setProperty('--flame-x',x+'%');
+    flame.style.setProperty('--flame-w',(w/forgeWidth*100)+'%');
+    flame.style.setProperty('--flame-h',(h/forgeHeight*100)+'%');
+    flame.style.setProperty('--duration',duration+'s');
+    flame.style.setProperty('--delay',(-i*.19)+'s');
+    forge.appendChild(flame);
+  });
+  const embers = [[18,86,13,27,2,1.6],[30,81,-4,29,2.3,1.8],
+    [42,73,5,22,1.8,1.38],[54,83,-7,31,2.1,1.95],
+    [67,76,7,24,1.7,1.55],[80,84,-8,30,2,1.72],
+    [48,90,-6,25,2.5,2.1],[61,92,4,33,1.9,1.82]];
+  embers.forEach(([x,y,drift,rise,size,duration],i) => {
+    const ember = document.createElement('span');
+    ember.className = 'eg-forge-ember';
+    ember.style.setProperty('--ember-x',x+'%');
+    ember.style.setProperty('--ember-y',y+'%');
+    ember.style.setProperty('--ember-w',(size/forgeWidth*100)+'%');
+    ember.style.setProperty('--ember-h',(size/forgeHeight*100)+'%');
+    ember.style.setProperty('--ember-drift',(-50+drift/size*100)+'%');
+    ember.style.setProperty('--ember-rise',(-50-rise/size*100)+'%');
+    ember.style.setProperty('--duration',duration+'s');
+    ember.style.setProperty('--delay',(-i*.29)+'s');
+    forge.appendChild(ember);
+  });
+  layer.appendChild(forge);
   // Falling blossom petals begin at the left and right pink tree canopies.
   // Every entry is an artwork pixel origin and a signed breeze distance;
   // the fall appears in front of the scene, never spawning from buildings.
