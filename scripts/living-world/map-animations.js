@@ -19,7 +19,20 @@
     .eg-map-fx .fall {border-radius:50%;background:linear-gradient(transparent,#e5ffffab,white,transparent);}
     .eg-map-fx .ring {box-sizing:border-box;border:1.6px solid #efffff;border-radius:50%;box-shadow:0 0 3px #54bcea;}
     .eg-map-fx .smoke {border-radius:50%;background:radial-gradient(ellipse,#fffbf3d9,transparent 72%);}
+    .eg-map-fx .eg-mill-face {
+      border-radius:50%; overflow:hidden;
+      /* Leave the original painted axle visible through the center. */
+      -webkit-mask-image:radial-gradient(ellipse,transparent 20%,#000 28%);
+      mask-image:radial-gradient(ellipse,transparent 20%,#000 28%);
+    }
+    .eg-map-fx .eg-mill-rotor {
+      transform-origin:32px 32px;
+      transform-box:view-box;
+      animation:egMillTurn 22s linear infinite paused;
+    }
+    @keyframes egMillTurn {from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
     @media (prefers-reduced-motion:no-preference) {
+      #worldMapDrawer.open .eg-map-fx .eg-mill-rotor {animation-play-state:running;}
       #worldMapDrawer.open .eg-map-fx span {animation-play-state:running;}
     }
     @keyframes egMapGlow {
@@ -102,5 +115,37 @@
   }
   [[918,172,47],[1256,525,59],[1264,733,66],[1461,668,46],[1408,896,66],[944,658,46]]
     .forEach(([x,y,w],i)=>add('ring',x,y,w,w*.19,3.1+i*.36));
+  // Fit the front of the mill wheel to the painted ellipse. Keep the rim,
+  // hub, foreground path and banner stationary. A square viewBox makes
+  // the rotating spokes foreshorten correctly on the screen.
+  const ns='http://www.w3.org/2000/svg';
+  function svgNode(parent,tag,attrs) {
+    const node=document.createElementNS(ns,tag);
+    for(const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
+    parent.appendChild(node);
+    return node;
+  }
+  const face=svgNode(layer,'svg',{class:'eg-mill-face',viewBox:'0 0 64 64',
+    preserveAspectRatio:'none',focusable:'false'});
+  Object.assign(face.style,{left:(883/1672*100)+'%',top:(451/941*100)+'%',
+    width:(45/1672*100)+'%',height:(52/941*100)+'%'});
+  const defs=svgNode(face,'defs',{});
+  const shade=svgNode(defs,'linearGradient',{id:'eg-mill-shade',x1:'0%',y1:'0%',x2:'35%',y2:'100%'});
+  for(const [offset,color] of [[0,'#311c0d'],[.38,'#80532b'],[.65,'#402718'],[1,'#655047']])
+    svgNode(shade,'stop',{offset,'stop-color':color});
+  svgNode(face,'circle',{cx:32,cy:32,r:32,fill:'url(#eg-mill-shade)'});
+  // The mill wall and warm window behind the wheel stay fixed.
+  svgNode(face,'path',{d:'M8 31 L12 16 23 9 29 27Z',fill:'#d8a36c',opacity:.8});
+  svgNode(face,'path',{d:'M38 12 L51 11 58 22 39 29Z',fill:'#f3ae43',opacity:.8});
+  svgNode(face,'path',{d:'M9 50 L56 40 61 54 18 63Z',fill:'#362722',opacity:.5});
+  const rotor=svgNode(face,'g',{class:'eg-mill-rotor'});
+  for(let i=0;i<8;i++){
+    const arm=svgNode(rotor,'g',{transform:'rotate('+(i*45+4)+' 32 32)'});
+    svgNode(arm,'path',{d:'M29 3 L35 3 36 28 28 28Z',fill:'#38200f'});
+    svgNode(arm,'path',{d:'M29 1 L33 1 34 27 28.5 27Z',fill:i%2?'#a36429':'#905324'});
+    svgNode(arm,'path',{d:'M29 2 L30.3 2 30 26 28.6 26Z',fill:'#e3a85a'});
+  }
+  svgNode(face,'circle',{cx:32,cy:32,r:31.7,fill:'none',stroke:'#502c13','stroke-width':2.4});
+  svgNode(face,'circle',{cx:32,cy:32,r:8.7,fill:'none',stroke:'#ab6b31','stroke-width':2});
   stage.insertBefore(layer,pins);
 })();
