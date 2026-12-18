@@ -2157,7 +2157,7 @@ const egWonderDefs=[...egRegions.map(r=>({region:r.id,name:r.wonder,piece:r.piec
 ];
 let egWorld={creatures:{},resources:{Moonwood:0,MoonpetalSilk:0,Riverglass:0,Frostcrystal:0,Sunstone:0,Heartstone:0,Emberglass:0,Memoryglass:0,'Starlight Shards':0},owned:[],wonders:{},encounterXP:0};
 try{const old=JSON.parse(localStorage.getItem(EG_WORLD_KEY)||'null');if(old)egWorld={...egWorld,...old,creatures:{...(old.creatures||{})},resources:{...egWorld.resources,...(old.resources||{})},wonders:{...(old.wonders||{})}}}catch(e){}
-function egSave(){try{localStorage.setItem(EG_WORLD_KEY,JSON.stringify(egWorld))}catch(e){}}
+function egSave(){window.egRecordBerryFinds?.();try{localStorage.setItem(EG_WORLD_KEY,JSON.stringify(egWorld))}catch(e){}}
 egCreatureDefs.forEach(c=>{if(!egWorld.creatures[c.id])egWorld.creatures[c.id]={stats:{...c.stats},bond:0,experience:0,level:1,visits:0};else egWorld.creatures[c.id].stats={...c.stats,...egWorld.creatures[c.id].stats}});
 function egCreatureKnown(id){if(id==='pip')return true;if(id==='clover')return !!cloverFriend?.welcomed;if(id==='brook')return !!brookFriend?.welcomed;if(id==='fern')return !!fernFriend?.welcomed;return false}
 function egLevel(c){return Math.max(1,Math.floor((c.experience||0)/100)+1)}
@@ -4839,6 +4839,25 @@ function trailFruit(v){
  let state={beds:{sunny:null,moss:null,trellis:null}};try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&saved.beds)state={...state,...saved,beds:{...state.beds,...saved.beds}}}catch(e){}
  function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
  function seedCount(id){return Math.max(0,Math.floor(Number(egWorld?.berrySeeds?.[id])||0))}
+ // Keep discoveries in the world save even after planting, feeding, gifts or crafting.
+ window.egRecordBerryFinds=function(){
+  const ledger=egWorld.berryDiscoveries||(egWorld.berryDiscoveries={});
+  let changed=false;
+  for(const v of varieties){
+   if(ledger[v.id])continue;
+   if(seedCount(v.id)||Number(egWorld.resources?.[v.resource])>0||
+      beds.some(b=>state.beds[b.id]?.berry===v.id)||egWorld.fernTrailLog?.seeds?.includes(v.id)){
+    ledger[v.id]=true;changed=true;
+   }
+  }
+  return changed;
+ };
+ if(window.egRecordBerryFinds())egSave();
+ window.egBerryCollection=()=>varieties.map((v,index)=>({
+  ...v,tile:4+index,found:!!egWorld.berryDiscoveries?.[v.id],
+  seeds:seedCount(v.id),growing:beds.filter(b=>state.beds[b.id]?.berry===v.id).length,
+  fruit:Number(egWorld.resources?.[v.resource])||0,harvest:berryHarvestRange(v).join('–')
+ }));
  const receipts={};
  let selectedSeed='';
  function render(){
@@ -10819,7 +10838,21 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
 <style>.eg-heirloom-shelf-row{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid #ddcfaa;border-radius:8px;margin:5px 0}.eg-heirloom-shelf-row img{width:42px;height:42px;object-fit:contain;image-rendering:pixelated}.eg-heirloom-shelf-row small{display:block;color:#657b69}</style>
 
 <link rel="stylesheet" href="scripts/library/library.css?v=scene-7">
-<script src="scripts/library/library.js?v=scene-15"></script>
+<style>
+#greatLibraryScreen .almanacSwitch{display:flex;gap:6px;background:#ded1ae;border-radius:14px;padding:4px;margin:10px 0 16px}
+#greatLibraryScreen .almanacSwitch button{flex:1;cursor:pointer;font:700 15px Georgia;border:0;border-radius:10px;color:#45563c;background:transparent;padding:12px 5px}
+#greatLibraryScreen .almanacSwitch button[aria-pressed=true]{color:#fff7dd;background:#436344}
+#greatLibraryScreen .berryPages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:14px}
+#greatLibraryScreen .berryPage{background:#fff9e8;border:1px solid #c9b584;border-radius:15px;overflow:hidden;color:#374e38}
+#greatLibraryScreen .berryPage .bedScene{display:flex;align-items:end;padding:0;box-sizing:border-box}
+#greatLibraryScreen .berryPage .bedScene b{margin:10px;padding:6px 12px;border-radius:18px;background:#244735eb;color:#fffbea;font:700 12px Georgia}
+#greatLibraryScreen .berryPage.unseen .bedScene{filter:grayscale(.85);opacity:.78}
+#greatLibraryScreen .berryPage section{padding:13px}
+#greatLibraryScreen .berryPage h4{margin:0 0 7px;color:#344e33;font:700 19px Georgia}
+#greatLibraryScreen .berryPage p{font:14px/1.45 Georgia;margin:6px 0;color:#604d36}
+#greatLibraryScreen .berryPage footer{margin-top:9px;border-top:1px solid #dacba7;padding-top:9px;color:#385734;font:600 12px/1.5 Arial}
+</style>
+<script src="scripts/library/library.js?v=scene-16"></script>
 
 <style>#world #egLibraryEntrance{display:flex!important;visibility:visible!important;z-index:5;left:53%!important;top:23%!important}</style>
 
