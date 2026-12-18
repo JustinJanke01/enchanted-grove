@@ -11049,6 +11049,32 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
 <style id="eg-precise-decoration-picking-style">
 #egPlacedFurniturePicker{grid-column:1/-1;width:100%;min-height:30px;border:1px solid #c6a768;border-radius:8px;background:#fffaf0;color:#3c4835;font:12px Arial}
 </style>
+<style id="moonpetal-furniture-perspective">
+/* Glacial Oak Bookshelf reference: front rails descend approximately 6 degrees.
+   Add only the missing slope, in local coordinates before player rotations and flips.
+   A zero-duration additive effect keeps inline transforms and the picking matrix in sync. */
+@supports (animation-composition:add) {
+ img[src*="meadow-blossom-blanket-basket.png"] { --eg-meadow-angle:1deg; }
+ img[src*="meadow-blossom-fountain.png"] { --eg-meadow-angle:5deg; }
+ img[src*="meadow-butterfly-perch.png"] { --eg-meadow-angle:2deg; }
+ img[src*="meadow-dreambloom-canopy-bed.png"] { --eg-meadow-angle:2deg; }
+ img[src*="meadow-lavender-reading-chair.png"] { --eg-meadow-angle:1deg; }
+ img[src*="meadow-moonflower-lantern.png"] { --eg-meadow-angle:4deg; }
+ img[src*="meadow-moonpetal-rug.png"] { --eg-meadow-angle:5deg; }
+ img[src*="meadow-petalwind-sconces.png"] { --eg-meadow-angle:1.5deg; }
+ img[src*="meadow-sakura-side-table.png"] { --eg-meadow-angle:2deg; }
+ img[src*="meadow-starlight-vanity.png"] { --eg-meadow-angle:2deg; }
+ img[src*="meadow-willow-birdhouse.png"] { --eg-meadow-angle:2deg; }
+ img[src*="meadow-wisteria-storycase.png"] { --eg-meadow-angle:3deg; }
+ @keyframes egMeadowPerspective {
+   from,to { transform:skewY(var(--eg-meadow-angle,0deg)); }
+ }
+ img[src*="moonpetal-meadow/meadow-"] {
+   animation:egMeadowPerspective 0s both !important;
+   animation-composition:add !important;
+ }
+}
+</style>
 <style id="moonmoss-floor-angle">
 /* Keep the floor projection aligned with the room as the rug rotates. */
 .spatial-object img[src*="woods-moonmoss-rug.png"]{
