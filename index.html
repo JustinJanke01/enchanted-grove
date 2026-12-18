@@ -4920,10 +4920,13 @@ function trailFruit(v){
  const KEY='egCloverArchiveExpeditionV1';
  const knownKey='enchantedGroveKnownRecipesV1';
  const style=document.createElement('style');
- style.textContent=`.eg-archive-screen{position:fixed;inset:0;z-index:180;display:none;align-items:center;justify-content:center;padding:16px;background:#17251dcc;overflow:auto}.eg-archive-screen.open{display:flex}.eg-archive-card{width:min(620px,100%);max-height:92vh;overflow:auto;border:2px solid #c8ad73;border-radius:20px;background:linear-gradient(155deg,#fff9e9,#e9eedf);color:#46543c;box-shadow:0 16px 55px #101b17aa}.eg-archive-card>img{display:block;width:100%;height:185px;object-fit:cover}.eg-archive-copy{padding:18px}.eg-archive-copy small{font:700 9px Arial;letter-spacing:2px;color:#98784a}.eg-archive-copy h2{font:700 25px Georgia;margin:6px 0;color:#425b3d}.eg-archive-copy p{font:13px/1.5 Arial;color:#6d6a55}.eg-archive-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.eg-archive-actions button{border:0;border-radius:20px;padding:11px 15px;background:#627d4e;color:#fff9e8;font:bold 12px Arial;cursor:pointer}.eg-archive-actions button.secondary{background:#e7dfc8;color:#4e573e}.eg-archive-result{display:flex;align-items:center;gap:12px;margin-top:14px;padding:13px;border:1px solid #d3bd83;border-radius:13px;background:#fffdf3}.eg-archive-result .icon{font-size:34px}.eg-archive-result b{display:block;font:700 16px Georgia;color:#455e3d}.eg-archive-result small{display:block;margin-top:4px;font:10px Arial;letter-spacing:0;color:#83765a}.eg-archive-result[hidden]{display:none}.eg-meadow-archive-button{background:#f6e8c7!important;color:#344b36!important;border:1px solid #c8ad73!important}`;
+ style.textContent=`.eg-archive-screen{position:fixed;inset:0;z-index:180;display:none;align-items:center;justify-content:center;padding:16px;background:#17251dcc;overflow:auto}.eg-archive-screen.open{display:flex}.eg-archive-card{width:min(620px,100%);max-height:92vh;overflow:auto;border:2px solid #c8ad73;border-radius:20px;background:linear-gradient(155deg,#fff9e9,#e9eedf);color:#46543c;box-shadow:0 16px 55px #101b17aa}.archive-guide{display:flex;gap:10px;align-items:center;background:#f5ecdf;border-radius:14px;padding:10px;margin:12px 0 16px}.archive-guide img{width:54px;height:54px;object-fit:contain}.archive-guide p{margin:3px 0 0}.archive-guide b{color:#794662;font:700 16px Georgia}#archiveCount label{display:flex;justify-content:space-between;font:14px Georgia}#archiveProgress{display:block;width:100%;height:9px;margin-top:7px;accent-color:#85567c}.eg-archive-actions button:disabled{background:#dad8cc;color:#565745;cursor:default}.eg-archive-card>img{display:block;width:100%;height:185px;object-fit:cover}.eg-archive-copy{padding:18px}.eg-archive-copy small{font:700 9px Arial;letter-spacing:2px;color:#98784a}.eg-archive-copy h2{font:700 25px Georgia;margin:6px 0;color:#425b3d}.eg-archive-copy p{font:13px/1.5 Arial;color:#6d6a55}.eg-archive-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.eg-archive-actions button{border:0;border-radius:20px;padding:11px 15px;background:#627d4e;color:#fff9e8;font:bold 12px Arial;cursor:pointer}.eg-archive-actions button.secondary{background:#e7dfc8;color:#4e573e}.eg-archive-result{display:flex;align-items:center;gap:12px;margin-top:14px;padding:13px;border:1px solid #d3bd83;border-radius:13px;background:#fffdf3}.eg-archive-result .icon{font-size:34px}.eg-archive-result b{display:block;font:700 16px Georgia;color:#455e3d}.eg-archive-result small{display:block;margin-top:4px;font:10px Arial;letter-spacing:0;color:#83765a}.eg-archive-result[hidden]{display:none}.eg-meadow-archive-button{background:#f6e8c7!important;color:#344b36!important;border:1px solid #c8ad73!important}`;
  document.head.appendChild(style);
  const modal=document.createElement('section');modal.id='egCloverArchiveScreen';modal.className='eg-archive-screen';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','The Forgotten Archive');
- modal.innerHTML=`<div class="eg-archive-card"><img src="assets/world-and-regions/moonpetal-meadow.png" alt="Moonpetal Meadow"><div class="eg-archive-copy"><small>MOONPETAL MEADOW · CLOVER'S DISCOVERY PLACE</small><h2>📜 The Forgotten Archive</h2><p>Behind the flower-covered stones, Clover searches the old shelves and scattered journals for a crafting recipe the Keepers left behind.</p><p id="egArchiveStatus">Send Clover exploring. She'll return right away with one recipe you haven't learned yet.</p><div class="eg-archive-result" id="egArchiveResult" hidden><span class="icon" id="egArchiveIcon">✧</span><div><b id="egArchiveRecipe"></b><small>NEW RECIPE ADDED TO YOUR WORKSHOP BOOK</small></div></div><div class="eg-archive-actions"><button id="egSendClover">🌸 Send Clover exploring</button><button class="secondary" onclick="closeCloverArchive()">Return to Meadow</button></div></div></div>`;
+ modal.innerHTML=`<div class="eg-archive-card"><img src="assets/world-and-regions/moonpetal-twilight.webp" alt="" style="height:clamp(75px,18dvh,155px);object-position:75% 20%"><div class="eg-archive-copy"><small>MOONPETAL MEADOW</small><h2>The Forgotten Archive</h2>
+ <div class="archive-guide"><img src="assets/characters/pixel/clover-pixel.png" alt=""><div><b>Clover</b><p>“I can bring back one new recipe each day. Look for it in your Workshop book!”</p></div></div>
+ <div id="archiveCount" hidden><label for="archiveProgress">Recipes discovered <strong id="archiveTally"></strong></label><progress id="archiveProgress"></progress></div>
+ <p id="egArchiveStatus" role="status"></p><div class="eg-archive-result" id="egArchiveResult" hidden><span class="icon" id="egArchiveIcon">✧</span><div><b id="egArchiveRecipe"></b><small>NEW RECIPE ADDED TO YOUR WORKSHOP BOOK</small></div></div><div class="eg-archive-actions"><button id="egSendClover">🌸 Send Clover exploring</button><button class="secondary" onclick="closeCloverArchive()">Return to Meadow</button></div></div></div>`;
  document.body.appendChild(modal);
  window.openCloverArchive=function(){modal.classList.add('open');refresh();};
  window.closeCloverArchive=function(){modal.classList.remove('open');};
@@ -10455,12 +10458,18 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
   const b=document.getElementById('egSendClover'),line=document.getElementById('egArchiveStatus');if(!b||!line)return;
   normalizeArchiveDate();
   const info=window.egRefreshFullArchive?.();
+  if(info?.total){
+   const progress=document.getElementById('archiveProgress');
+   progress.max=info.total;progress.value=info.learned;
+   document.getElementById('archiveTally').textContent=info.learned+' / '+info.total;
+   document.getElementById('archiveCount').hidden=false;
+  }
   const locked=typeof keeperLevel==='function'&&keeperLevel()<5,used=localStorage.getItem(key)===localDayKey();
   b.disabled=locked||used||info?.remaining===0;
   if(locked){b.textContent='Unlock at Keeper Level 5';line.textContent='The Archive opens at Keeper Level 5.';}
   else if(info?.remaining===0){b.textContent='Archive fully explored';}
-  else if(used){b.textContent='Clover has explored today';line.textContent='Clover has already searched today. Come back tomorrow for another discovery.';}
-  else{b.textContent='🌸 Send Clover exploring';}
+  else if(used){b.textContent='Clover has explored today';line.textContent='Come back tomorrow for another discovery.';}
+  else{b.textContent='Send Clover exploring';line.textContent='Clover is ready for today’s search.';}
  }
  function refresh(){
   const today=localDayKey();if(today===lastDay)return;
@@ -10474,6 +10483,10 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
  }
  const garden=document.getElementById('woodsBerryGarden'),archive=document.getElementById('egCloverArchiveScreen');
  if(garden)new MutationObserver(()=>{if(garden.classList.contains('open')){refresh();window.egRenderWoodsBerrySeeds?.();}}).observe(garden,{attributes:true,attributeFilter:['class']});
+ const discovery=document.getElementById('egArchiveResult');
+ if(discovery)new MutationObserver(()=>{
+  if(!discovery.hidden && archive?.classList.contains('open'))archiveStatus();
+ }).observe(discovery,{attributes:true,attributeFilter:['hidden']});
  if(archive)new MutationObserver(()=>{if(archive.classList.contains('open')){refresh();archiveStatus();}}).observe(archive,{attributes:true,attributeFilter:['class']});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
  window.addEventListener('pageshow',refresh);window.addEventListener('focus',refresh);
