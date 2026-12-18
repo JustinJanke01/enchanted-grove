@@ -21,6 +21,18 @@ controls.id='egDecorateRotationControl';
 controls.className='eg-decorate-rotation';
 panel.appendChild(controls);
 const rows=[];
+let hold=null;
+function stopHold(e){
+ if(!hold||(e?.pointerId!=null&&e.pointerId!==hold.id))return;
+ clearTimeout(hold.timer);
+ hold=null;
+}
+window.addEventListener('pointerup',stopHold,true);
+window.addEventListener('pointercancel',stopHold,true);
+window.addEventListener('blur',()=>stopHold());
+document.addEventListener('visibilitychange',()=>stopHold());
+controls.addEventListener('contextmenu',e=>e.preventDefault());
+controls.addEventListener('dblclick',e=>e.preventDefault());
 for(const [key,title,normalize] of [['rotation','Rotation',signed],['perspectiveAngle','Perspective',tilt]]){
  const row=document.createElement('div');
  row.setAttribute('role','group');
@@ -34,13 +46,45 @@ for(const [key,title,normalize] of [['rotation','Rotation',signed],['perspective
   b.textContent=delta<0?'−':delta>0?'+':'0°';
   b.title=delta?(delta<0?'Decrease ':'Increase ')+title+' by 0.5°':'Reset '+title+' to 0°';
   b.setAttribute('aria-label',b.title);
-  b.onclick=()=>{
+  const adjust=()=>{
    const item=selected();if(!item)return;
    item[key]=delta?normalize(value(item)+delta):0;
    applyRotation(document.getElementById('spatialObjects'));
    sync();
    saveSpatialSilently();
   };
+  let repeated=false;
+  b.onclick=e=>{
+   if(repeated&&e.detail!==0){repeated=false;return;}
+   adjust();
+  };
+  if(delta){
+   b.onpointerdown=e=>{
+    if(e.button!==0||!e.isPrimary||b.disabled)return;
+    stopHold();
+    repeated=false;
+    const h=hold={id:e.pointerId,item:selected()};
+    b.setPointerCapture(e.pointerId);
+    function tick(){
+     if(hold!==h)return;
+     if(b.disabled||!h.item||selected()!==h.item||!b.getClientRects().length)return stopHold();
+     repeated=true;
+     adjust();
+     if(hold===h&&!b.disabled)h.timer=setTimeout(tick,100);
+     else stopHold();
+    }
+    h.timer=setTimeout(tick,400);
+   };
+   b.onlostpointercapture=stopHold;
+   b.onpointermove=e=>{
+    if(!hold||hold.id!==e.pointerId)return;
+    const r=b.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){
+     repeated=true;
+     stopHold(e);
+    }
+   };
+  }
   row.appendChild(b);
   return b;
  });
@@ -72,7 +116,7 @@ style.textContent=`
 #egDecorateRotationControl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:6px;padding:6px 0}
 #egDecorateRotationControl>div{display:grid;grid-template-columns:1fr 1.45fr 1fr;gap:2px;text-align:center}
 #egDecorateRotationControl strong{grid-column:1/-1;font-size:13px}
-#egDecorateRotationControl button{min-width:0;min-height:42px;padding:0;border:1px solid #beac80;border-radius:8px;background:#fff9e9;color:#304d37;font:700 20px system-ui}
+#egDecorateRotationControl button{touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;min-width:0;min-height:42px;padding:0;border:1px solid #beac80;border-radius:8px;background:#fff9e9;color:#304d37;font:700 20px system-ui}
 #egDecorateRotationControl button:nth-child(3){font-size:13px;background:#f4ecd7;font-variant-numeric:tabular-nums}
 #egDecorateRotationControl button:disabled{opacity:.45}
 #egDecorateRotationControl button:active{background:#dce5cc}
