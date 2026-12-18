@@ -9404,7 +9404,7 @@ function closeMoonlitCarnival(){
 
 <script src="competitions/mountain-games.js" defer></script>
 
-<script src="scripts/level-milestones.js"></script>
+<script src="scripts/level-milestones.js?v=2"></script>
 
 <script src="scripts/pip-hearthstead-greetings.js"></script>
 
@@ -9818,11 +9818,11 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
  if(activePopup||document.querySelector('.eg-level-modal'))return;
  const reward=rewards.find(r=>keeperLevel()>=r[0]&&!claimed()[r[0]]&&!dismissed.has(r[0]));if(!reward)return;
  const [lv,acorns,gems,icon,name]=reward;
- const overlay=document.createElement('div');overlay.className='eg-level-modal eg-milestone-popup';overlay.style.zIndex='2147483646';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
+ const overlay=document.createElement('dialog');overlay.className='eg-level-modal eg-milestone-popup';overlay.setAttribute('aria-label','Level '+lv+' milestone rewards');overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
  const card=document.createElement('div');card.className='eg-level-card';card.style.maxHeight='85dvh';card.style.overflow='auto';
  card.innerHTML='<div style="font-size:44px">'+icon+'</div><h2>Level '+lv+' milestone!</h2><p>'+levelTitle(lv)+'</p><p>Pip: Wonderful work, Keeper! Hearthstead has a little more magic waiting for you.</p><ul><li>🌰 '+acorns.toLocaleString()+' Acorns</li><li>💎 '+gems+' Gemstones</li><li>'+icon+' '+name+'</li></ul>';
  const btn=document.createElement('button');btn.textContent='Claim Rewards';btn.onclick=()=>{claim(lv);overlay.remove();activePopup=null;offer();};card.appendChild(btn);
- const later=document.createElement('button');later.textContent='Later';later.style.marginLeft='8px';later.onclick=()=>{dismissed.add(lv);overlay.remove();activePopup=null;};card.appendChild(later);overlay.appendChild(card);activePopup=overlay;document.body.appendChild(overlay);
+ const later=document.createElement('button');later.textContent='Later';later.style.marginLeft='8px';later.onclick=()=>{dismissed.add(lv);overlay.remove();activePopup=null;};card.appendChild(later);overlay.appendChild(card);activePopup=overlay;window.egShowLevelNotice(overlay,btn);
  }
  const dismissed=new Set();
  new MutationObserver(()=>{if(!document.querySelector('.eg-level-modal'))offer();}).observe(document.body,{childList:true});
