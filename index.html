@@ -6875,7 +6875,11 @@ let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFra
  document.addEventListener('DOMContentLoaded',()=>{
   const scene=document.getElementById('suncrestScene');
   if(!scene||document.getElementById('sunMap'))return;
-  scene.insertAdjacentHTML('beforeend','<header class="sunHeader">Suncrest Gardens<button type="button" onclick="closeSuncrestScene()">← World Map</button></header><div class="sunView"><div id="sunMap"><img draggable="false" src="assets/world-and-regions/suncrest-terraces.webp" alt="Conservatory on the left, outfitters on the right and Marigold’s birdhouse below"></div></div>');
+  scene.insertAdjacentHTML('beforeend','<header class="meadow-head sunHeader"><h2>Suncrest Gardens</h2><button type="button" onclick="closeSuncrestScene()">← Back to World Map</button></header><div class="sunView"><div id="sunMap"><img draggable="false" src="assets/world-and-regions/suncrest-terraces.webp" alt="Conservatory on the left, outfitters on the right and Marigold’s birdhouse below"></div></div>');
+  const songbird=document.createElement('div');
+  songbird.id='sunSongbird';songbird.setAttribute('aria-hidden','true');
+  songbird.innerHTML='<img src="assets/characters/pixel/marigold-pixel.png" alt=""><i>♪</i><i>♫</i><i>♪</i>';
+  document.getElementById('sunMap').append(songbird);
   setupRegion('suncrestScene','sunMap',[
    ['Suncrest Conservatory',1,3,39,43,()=>window.openMarigoldShop(),91],
    ['Suncrest Outfitters',66,12,33,42,()=>window.openSunGear(),91],
@@ -9597,7 +9601,7 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
 <script src="scripts/step302-regional-shop-render-routing.js"></script>
 <script src="scripts/step303-hearthstead-tiered-marketplace.js?v=56-sage-floor-flat-v3"></script>
 <script src="scripts/step304-decorate-rotation.js"></script>
-<script src="scripts/step305-regional-shop-artwork-paths.js?v=2"></script>
+<script src="scripts/step305-regional-shop-artwork-paths.js?v=3"></script>
 <script src="scripts/step306-frostfall-artwork-reconciliation.js"></script>
 <script src="scripts/step307-recipe-artwork-reconciliation.js?v=archive1"></script>
 
@@ -11497,9 +11501,9 @@ for(const id of ['spatialObjects','roomSpatialObjects']){const layer=document.ge
 #suncrestScene.open .suncrest-sheet{display:none!important}
 #suncrestScene .sunView{position:relative;width:100%;flex:1;min-height:0;background:linear-gradient(#8baea3,#436c58)}
 #sunMap>img{display:block;width:100%;height:100%;pointer-events:none}
-#suncrestScene .sunHeader{background:#234c3f;color:#fff4d4;display:flex;width:100%;align-items:center;justify-content:space-between;padding:12px 16px;box-sizing:border-box;font:bold 19px Georgia}
-.sunHeader button,#sunGear button,#sunGear select{min-height:40px;border:0;border-radius:18px;padding:8px 13px;background:#285b51;color:white;font:600 14px Georgia;cursor:pointer}
-.sunHeader button{color:#314e40;background:#fff1cf}
+#suncrestScene .sunHeader{background:linear-gradient(110deg,#284f40,#697043);width:100%;box-sizing:border-box}
+#sunGear button,#sunGear select{min-height:40px;border:0;border-radius:18px;padding:8px 13px;background:#285b51;color:white;font:600 14px Georgia;cursor:pointer}
+
 #sunGear{box-sizing:border-box;width:min(510px,94vw);max-height:90dvh;overflow:auto;border:2px solid #d1af68;border-radius:22px;padding:18px;background:linear-gradient(#fff5d9,#f4eedc);color:#354f42;font:15px/1.4 Georgia}
 #sunGear::backdrop{background:#102b29b8}
 #sunGear h2{margin:0;font:700 23px Georgia}
@@ -11570,6 +11574,30 @@ for(const id of ['spatialObjects','roomSpatialObjects']){const layer=document.ge
 })();
 </script>
 <style id="suncrest-motion">
+#sunSongbird{position:absolute;left:50.38%;top:59.95%;width:7.9%;aspect-ratio:1;z-index:2;pointer-events:none;container-type:inline-size}
+#sunSongbird img{display:block;width:100%;height:100%;transform-origin:61% 96%;filter:drop-shadow(0 2px 2px #45200080)}
+#sunSongbird i{position:absolute;left:97%;top:16%;opacity:0;font:bold 32cqw/1 Georgia;color:#fff9c1;text-shadow:0 1px 3px #432113,0 0 4px #84421a}
+@media(prefers-reduced-motion:no-preference){
+ #suncrestScene.open .singingEnabled #sunSongbird img{animation:sunChirp 18s ease-in-out -11s infinite}
+ #suncrestScene.open .singingEnabled #sunSongbird i{animation:sunSong 18s ease-out -11s infinite}
+ #suncrestScene.open .singingEnabled #sunSongbird i:nth-of-type(2){animation-delay:-10.43s;color:white;left:103%}
+ #suncrestScene.open .singingEnabled #sunSongbird i:nth-of-type(3){animation-delay:-9.8s}
+}
+@keyframes sunChirp{
+ 0%,21%,25%,46%,50%,82%,85%,88%,91%,96%,100%{transform:none}
+ 23%,48%{transform:rotate(4deg)}
+ 83.5%,86.5%,89.5%,93%{transform:rotate(-8deg) scale(.97,1.045)}
+}
+@keyframes sunSong{
+ 0%,82%,94%,100%{opacity:0}
+ 82%{transform:translate(0,0) scale(.45)}
+ 84%{opacity:1}
+ 88%{opacity:1;transform:translate(72%,-85%) rotate(12deg)}
+ 94%{transform:translate(130%,-220%) rotate(-12deg)}
+}
+#workshopContent .regional-catalog .eg-market-art:has(img[src*="suncrest-gardens/"]){display:grid;place-items:center;box-sizing:border-box;height:clamp(122px,33vw,172px);padding:6px;background:radial-gradient(ellipse at 50% 42%,#fff9dc,#e5ead4);border:1px solid #e4d4ab;border-radius:12px;grid-template:100% / 100%}
+#workshopContent .regional-catalog .eg-market-art img[src*="suncrest-gardens/"]{width:100%!important;height:100%!important;max-height:100%!important;object-fit:contain!important;transform:none!important}
+
 #sunEffects{position:absolute;inset:0;overflow:hidden;pointer-events:none;display:none;z-index:1}
 @media(prefers-reduced-motion:no-preference){
  #suncrestScene.open #sunEffects:not([hidden]):not([data-detail="off"]){display:block}
@@ -11608,7 +11636,10 @@ document.addEventListener('DOMContentLoaded',()=>{
  scatter('drop','brookDrop',[[234,778,5,.82,11],[116,523,4,.7,6],[55,410,4,.65,5],[261,778,4,.92,11],[139,522,4,.79,6],[215,777,4,.71,11],[69,410,3,.77,5]],2,5);
  scatter('ripple','brookRipple',[[245,825,84,2.5],[125,552,65,2.1],[212,731,49,3.4],[64,436,36,2.7],[284,869,54,3.1],[115,581,55,3.5]],1,4);
  scatter('petal','mmFlutter',[[672,280,11,8.2],[1050,367,10,7.4],[183,262,9,8.7],[1464,438,11,9.8],[477,410,10,7.8],[900,381,8,8.9],[1180,389,9,7.1],[295,357,10,9.4]],1,5);
- function sync(){fx.dataset.detail=quality?.value||'balanced';fx.hidden=document.hidden}
+ function sync(){
+  fx.dataset.detail=quality?.value||'balanced';fx.hidden=document.hidden;
+  map.classList.toggle('singingEnabled',!document.hidden&&fx.dataset.detail!=='off');
+ }
  quality?.addEventListener('change',sync);
  document.addEventListener('visibilitychange',sync);
  window.addEventListener('pageshow',sync);
