@@ -1,8 +1,8 @@
 # Cottage decoration perspective
 
-Use the Suncrest and Crystalbrook paired sconces as the starting references for wall lights. Keep some side depth on the backplate and show a little of the top of each shade. Keep upright features vertical and both lamps on a single wall plane.
+Use whispering-woods/woods-fernwhisper-sconce.png as the visual reference for wall sconces. Match its side profile, upright wall contact and compact curved arm. Keep the back edge vertical and the lamps hanging straight down. For pairs, support both lamps on one upright bracket. Mirror the whole fixture for the opposite wall.
 
-Start around 17 degrees, with a rise of about 31 pixels per 100 horizontal pixels between matching points on the lamps. Mirror for the opposite wall. Compare both silhouettes at game size and adjust by eye. Avoid deriving the projection from one room’s trim.
+Compare at game size alongside Fernwhisper. Judge depth by the bracket and hanging shades. Do not set the wall angle from the line between the bulbs or a single room’s trim.
 
 For freestanding pieces match the three-quarter view of the nearby furniture. For rugs match the floor plane. The wall slope applies only to wall pieces.
 
