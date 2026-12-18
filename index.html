@@ -9495,17 +9495,17 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
  if(typeof hearthsteadMarket==='undefined'||typeof artisanShops==='undefined'||typeof spatialDefs==='undefined')return;
  const collection=[
   {id:'brook-rippleglass-lantern',name:'Rippleglass Lantern',desc:'A glowing glass orb catches the movement of the river in its carved driftwood frame.',asset:'brook-rippleglass-lantern.png',type:'lamp',w:1.8,h:2.8,acorns:100,icon:'🏮'},
-  {id:'brook-riverstone-pouf',name:'Riverstone Resting Pouf',desc:'A soft cushion rests on a ring of smooth river stones, perfect beside a reading nook.',asset:'brook-riverstone-pouf.png',type:'ottoman',w:2.3,h:1.8,acorns:110,icon:'🪨'},
-  {id:'brook-tideweave-basket',name:'Tideweave Blanket Basket',desc:'A sturdy woven basket holds soft aqua and cream throws gathered beside the falls.',asset:'brook-tideweave-basket.png',type:'accent',w:2.1,h:2.1,acorns:90,icon:'🧺'},
-  {id:'brook-shelllight-sconces',name:'Pearlglow Shell Sconces',desc:'Twin luminous shells and crystal drops bring a gentle riverside glow to the wall.',asset:'brook-shelllight-sconces.png',type:'lamp',w:2.3,h:2.7,acorns:155,icon:'🐚'},
-  {id:'brook-rippleglass-table',name:'Rippleglass Side Table',desc:'A clear water-patterned tabletop shimmers above a driftwood and crystal base.',asset:'brook-rippleglass-table.png',type:'table',w:2.6,h:2.5,acorns:150,icon:'💧'},
-  {id:'brook-bluebird-birdhouse',name:'Bluebird Brookhouse',desc:'A tiny timber birdhouse rests among river plants, smooth stones, and bright blossoms.',asset:'brook-bluebird-birdhouse.png',type:'plant',w:2.5,h:3.0,acorns:165,icon:'🐦'},
+  {id:'brook-riverstone-pouf',name:'Riverstone Resting Pouf',desc:'A soft cushion rests on a ring of smooth river stones, perfect beside a reading nook.',asset:'brook-riverstone-pouf.png',type:'ottoman',w:2.5,h:2.2,acorns:110,icon:'🪨'},
+  {id:'brook-tideweave-basket',name:'Tideweave Blanket Basket',desc:'A sturdy woven basket holds soft aqua and cream throws gathered beside the falls.',asset:'brook-tideweave-basket.png',type:'accent',w:2.2,h:2.1,acorns:90,icon:'🧺'},
+  {id:'brook-shelllight-sconces',name:'Pearlglow Shell Sconces',desc:'Two glowing shells hang from a single carved driftwood rail set with riverglass.',asset:'brook-shelllight-sconces.png',type:'lamp',w:2.6,h:2.8,acorns:155,icon:'🐚'},
+  {id:'brook-rippleglass-table',name:'Rippleglass Side Table',desc:'A rippled riverglass top rests on a twisting driftwood pedestal.',asset:'brook-rippleglass-table.png',type:'table',w:2.8,h:2.7,acorns:150,icon:'💧'},
+  {id:'brook-bluebird-birdhouse',name:'Bluebird Brookhouse',desc:'A tiny timber birdhouse rests among river plants, smooth stones, and bright blossoms.',asset:'brook-bluebird-birdhouse.png',type:'plant',w:2.6,h:3.1,acorns:165,icon:'🐦'},
   {id:'brook-waterfall-storycase',name:'Waterfall Storycase',desc:'A living stone-and-wood bookcase carries a little waterfall past treasured books and crystals.',asset:'brook-waterfall-storycase.png',type:'bookcase',w:3.0,h:3.9,acorns:250,icon:'📚'},
-  {id:'brook-shellkeeper-chair',name:'Shellkeeper Reading Chair',desc:'A plush aqua chair with shell details and flowing carved arms invites a quiet pause.',asset:'brook-shellkeeper-chair.png',type:'chair',w:2.7,h:2.8,acorns:260,icon:'🪑'},
-  {id:'brook-currentweave-rug',name:'Currentweave River Rug',desc:'A braided rug traces the winding river around lily pads and water flowers.',asset:'brook-currentweave-rug.png',type:'rug',w:3.3,h:2.2,acorns:180,icon:'🌊'},
-  {id:'brook-riverkeeper-desk',name:'Riverkeeper Writing Desk',desc:'A polished desk with crystal accents and curling driftwood legs for letters and maps.',asset:'brook-riverkeeper-desk.png',type:'desk',w:3.2,h:2.7,acorns:275,icon:'✒️'},
-  {id:'brook-crystal-tier-fountain',name:'Crystalbrook Cascade Fountain',desc:'A tiered stone fountain spills clear water past glowing blue crystals.',asset:'brook-crystal-tier-fountain.png',type:'garden',w:3.4,h:3.5,acorns:320,icon:'⛲'},
-  {id:'brook-tideveil-canopy-bed',name:'Tideveil Canopy Bed',desc:'An ornate driftwood bed is dressed in flowing aqua curtains and river-patterned linens.',asset:'brook-tideveil-canopy-bed.png',type:'bed',w:4.3,h:4.1,acorns:350,icon:'🛏️'}
+  {id:'brook-shellkeeper-chair',name:'Shellkeeper Reading Chair',desc:'A plush aqua chair with shell details and flowing carved arms invites a quiet pause.',asset:'brook-shellkeeper-chair.png',type:'chair',w:2.8,h:3.0,acorns:260,icon:'🪑'},
+  {id:'brook-currentweave-rug',name:'Currentweave River Rug',desc:'A braided rug traces the winding river around lily pads and water flowers.',asset:'brook-currentweave-rug.png',type:'rug',w:3.8,h:3.4,acorns:180,icon:'🌊'},
+  {id:'brook-riverkeeper-desk',name:'Riverkeeper Writing Desk',desc:'A feather quill and a map sit beneath rows of letter cubbies, ready for the next expedition.',asset:'brook-riverkeeper-desk.png',type:'desk',w:3.5,h:3.2,acorns:275,icon:'✒️'},
+  {id:'brook-crystal-tier-fountain',name:'Crystalbrook Cascade Fountain',desc:'A tiered stone fountain spills clear water past glowing blue crystals.',asset:'brook-crystal-tier-fountain.png',type:'garden',w:3.8,h:3.8,acorns:320,icon:'⛲'},
+  {id:'brook-tideveil-canopy-bed',name:'Tideveil Canopy Bed',desc:'An ornate driftwood bed is dressed in flowing aqua curtains and river-patterned linens.',asset:'brook-tideveil-canopy-bed.png',type:'bed',w:4.4,h:4.2,acorns:350,icon:'🛏️'}
  ];
  const existing=new Set(hearthsteadMarket.map(x=>x.id));
  collection.forEach(item=>{if(!existing.has(item.id))hearthsteadMarket.push(item);});
@@ -9601,7 +9601,7 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
 <script src="scripts/step302-regional-shop-render-routing.js"></script>
 <script src="scripts/step303-hearthstead-tiered-marketplace.js?v=56-sage-floor-flat-v3"></script>
 <script src="scripts/step304-decorate-rotation.js"></script>
-<script src="scripts/step305-regional-shop-artwork-paths.js?v=4"></script>
+<script src="scripts/step305-regional-shop-artwork-paths.js?v=5"></script>
 <script src="scripts/step306-frostfall-artwork-reconciliation.js"></script>
 <script src="scripts/step307-recipe-artwork-reconciliation.js?v=archive1"></script>
 
@@ -11574,6 +11574,8 @@ for(const id of ['spatialObjects','roomSpatialObjects']){const layer=document.ge
 })();
 </script>
 <style id="suncrest-motion">
+#workshopContent .regional-catalog .eg-market-art:has(img[src*="crystalbrook/"]){display:grid;place-items:center;box-sizing:border-box;height:clamp(122px,33vw,172px);padding:6px;background:radial-gradient(ellipse at 50% 42%,#f6fffc,#d3e9e9);border:1px solid #adcac9;border-radius:12px;grid-template:100% / 100%}
+#workshopContent .regional-catalog .eg-market-art img[src*="crystalbrook/"]{width:100%!important;height:100%!important;max-height:100%!important;object-fit:contain!important;transform:none!important}
 #sunSongbird{position:absolute;left:50.38%;top:59.95%;width:7.9%;aspect-ratio:1;z-index:2;pointer-events:none;container-type:inline-size}
 #sunSongbird img{display:block;width:100%;height:100%;transform-origin:61% 96%;filter:drop-shadow(0 2px 2px #45200080)}
 #sunSongbird i{position:absolute;left:97%;top:16%;opacity:0;font:bold 32cqw/1 Georgia;color:#fff9c1;text-shadow:0 1px 3px #432113,0 0 4px #84421a}
