@@ -668,7 +668,7 @@ button{font:inherit;cursor:pointer;border:0}
  <section class="location-panel" id="locationPanel"><div class="panel-head"><h2 id="locationTitle">Location</h2><button class="close" onclick="closePanels()">✕</button></div><p id="locationDesc"></p><div class="panel-actions"><button class="primary" id="locationAction" onclick="locationAction()">Explore</button><button class="secondary" onclick="closePanels()">Back to village</button></div></section>
  <aside class="settings-drawer" id="calendarDrawer" aria-label="Grove calendar"><div class="drawer-head"><div><div class="eyebrow">HEARTHSTEAD · THE PASSING SEASONS</div><h2>Grove Calendar</h2></div><button class="close" onclick="closePanels()" aria-label="Close calendar">✕</button></div><p class="intro">A gentle look at today and the week ahead. There are no attendance streaks or missed-day penalties here.</p><div class="settings-card"><h3 id="groveCalendarMonth">This month</h3><div id="groveCalendarGrid" class="grove-calendar-grid" aria-label="Calendar dates"></div><p class="save-status" id="groveCalendarToday"></p></div><div class="settings-card"><h3>🌿 Weekly quest board</h3><p>The weekly board turns over on Monday. Daily quests are there whenever you return; taking a break never makes the Grove lose progress.</p></div></aside>
  <aside class="settings-drawer" id="settingsDrawer"><div class="drawer-head"><div><div class="eyebrow">KEEPER’S OPTIONS</div><h2>Settings & Saves</h2></div><button class="close" onclick="closePanels()">✕</button></div><p class="intro">Your Grove is saved in this browser. Make a backup before changing devices or clearing browser data.</p><div class="settings-card"><h3><label for="egMotionQuality">Outdoor animation quality</label></h3><select id="egMotionQuality" aria-describedby="egMotionNote"><option value="high">High</option><option value="balanced" selected>Balanced</option><option value="low">Low</option><option value="off">Off</option></select><p id="egMotionNote" aria-live="polite">Hearthstead and world map effects on this device.</p></div><div class="settings-card"><h3>🌿 Your save</h3><p id="saveStatus">Checking your local save…</p><div class="settings-actions"><button onclick="exportGroveSave()">↓ Export save backup</button><label class="file-label">↑ Import backup<input id="importSaveFile" type="file" accept="application/json,.json" hidden onchange="importGroveSave(event)"></label></div><div class="save-status" id="saveFeedback" role="status" aria-live="polite">Autosaving progress on this device.</div></div><div class="settings-card"><h3>🛡 Storage protection</h3><p id="egPersistenceStatus" role="status" aria-live="polite">Checking browser storage protection…</p><div class="settings-actions"><button type="button" id="egPersistenceRequest">Request storage protection</button></div><p>Even protected storage can be cleared manually. Keep a downloaded backup for device changes or browser resets.</p></div><div class="settings-card"><h3>🌿 Recovery History</h3><p>Up to seven daily backups on this device. Restoring replaces your current progress; a separate recovery copy is kept first.</p><div id="egRecoveryList"></div><div id="egRecoveryFeedback" role="status" aria-live="polite"></div></div><div class="settings-card"><h3>📱 Playing on another device?</h3><p>Export your backup here, send the file to your other device, then import it there. Automatic cloud sync is not connected in this prototype.</p></div><div class="settings-card"><h3>✨ A gentler Grove</h3><p>No streaks, no decay, and no penalty for taking a break. Your progress will be waiting when you return.</p></div></aside>
- <aside class="drawer" id="questDrawer"><div class="drawer-head"><div><div class="eyebrow">HEARTHSTEAD REQUESTS</div><h2>Quest Log</h2></div><button class="close" onclick="closePanels()">✕</button></div><p class="intro">Small acts of care help Hearthstead flourish. Completed quests grant experience and satchel rewards. Choose a quest that fits the time and energy you have today.</p><div class="quest-tabs" role="tablist" aria-label="Quest timeframe"><button class="quest-tab active" data-tab="daily" onclick="selectQuestTab('daily')">☀ Daily</button><button class="quest-tab" data-tab="bonus" onclick="selectQuestTab('bonus')">✨ Bonus</button><button class="quest-tab" data-tab="weekly" onclick="selectQuestTab('weekly')">🌿 Weekly</button><button class="quest-tab" data-tab="monthly" onclick="selectQuestTab('monthly')">🌙 Monthly</button></div><div id="questList"></div></aside>
+ <aside class="drawer" id="questDrawer"><div class="drawer-head"><div><div class="eyebrow">HEARTHSTEAD REQUESTS</div><h2>Quest Log</h2></div><button class="close" onclick="closePanels()">✕</button></div><p class="intro">Small acts of care help Hearthstead flourish. Completed quests grant experience and satchel rewards. Choose a quest that fits the time and energy you have today.</p><div class="eg-quest-sticky"><div id="egQuestActivities" role="group" aria-label="Hearthstead activities" aria-live="polite"><button type="button" id="egQuestGarden" disabled><strong><span aria-hidden="true">🌱</span> Garden</strong><small></small></button><button type="button" id="egQuestExpedition" disabled><strong><span aria-hidden="true">🛶</span> Expeditions</strong><small></small></button><button type="button" id="egQuestTraining" disabled><strong><span aria-hidden="true">💎</span> Training Pools</strong><small></small></button></div><div class="quest-tabs" role="tablist" aria-label="Quest timeframe"><button class="quest-tab active" data-tab="daily" onclick="selectQuestTab('daily')">☀ Daily</button><button class="quest-tab" data-tab="bonus" onclick="selectQuestTab('bonus')">✨ Bonus</button><button class="quest-tab" data-tab="weekly" onclick="selectQuestTab('weekly')">🌿 Weekly</button><button class="quest-tab" data-tab="monthly" onclick="selectQuestTab('monthly')">🌙 Monthly</button></div></div><div id="questList"></div></aside>
  <aside class="creature-drawer" id="creatureDrawer"><div class="drawer-head"><div><div class="eyebrow">YOUR COMPANIONS</div><h2>Creature Circle</h2></div><button class="close" onclick="closePanels()">✕</button></div><p class="intro">Friends of the Grove have their own personalities, talents, and little adventures. Their affection never fades while you are away.</p>
  <div class="gathering-launch"><div><b>🌿 Friends at Hearthstead</b><small>Invite your companions to share a little moment together.</small></div><button onclick="openGroveGathering()">Gather friends</button></div>
 
@@ -724,6 +724,39 @@ button{font:inherit;cursor:pointer;border:0}
  board.innerHTML='<summary aria-label="Toggle Hearthstead activities" title="Hearthstead activities"><span class="eg-ha-heading">🌿 Activities</span><span class="eg-ha-mini" aria-label="Activity statuses"><span data-activity="garden">🌱</span><span data-activity="expedition">🛶</span><span data-activity="training">💎</span></span><span class="eg-ha-count" id="egHaCount"></span><span class="eg-ha-chevron" aria-hidden="true">⌃</span></summary><div class="eg-ha-grid"><button type="button" class="eg-ha-item" id="egHaGarden"><span>🌱</span><strong>Garden</strong><small></small></button><button type="button" class="eg-ha-item" id="egHaExpedition"><span>🛶</span><strong>Expeditions</strong><small></small></button><button type="button" class="eg-ha-item" id="egHaTraining"><span>💎</span><strong>Training</strong><small></small></button></div>';
  viewport.appendChild(board);
  const garden=board.querySelector('#egHaGarden'),expedition=board.querySelector('#egHaExpedition'),training=board.querySelector('#egHaTraining');
+ const questGarden=document.getElementById('egQuestGarden');
+ const questTrip=document.getElementById('egQuestExpedition');
+ const questPool=document.getElementById('egQuestTraining');
+ function displayActivity(button,state,message){
+   const label=button.querySelector('small');
+   if(label.textContent!==message)label.textContent=message;
+   if(button.className!==state)button.className=state;
+   if(button.disabled!==(state==='locked'))button.disabled=state==='locked';
+ }
+ function questActivities(level,occupied,ready,active,trainee){
+   if(level<3){
+     displayActivity(questGarden,'locked','Level 3');
+     displayActivity(questTrip,'locked','Level 3');
+   }else{
+     const best=Math.max(0,...occupied.map(c=>Number(c.progress)||0));
+     const seeds=Object.values(egWorld?.berrySeeds||{}).reduce((sum,n)=>sum+Math.max(0,Math.floor(Number(n)||0)),0);
+     const seedLabel=seeds===1?'1 seed':seeds+' seeds';
+     displayActivity(questGarden,ready.length?'ready':occupied.length<3?'needs':'active',
+       ready.length?'Harvest '+ready.length:!occupied.length?(seeds?'Plant · '+seedLabel:'Needs seeds'):
+       occupied.length<3?occupied.length+'/3 planted · '+seedLabel:'Next crop '+best+'/5');
+     displayActivity(questTrip,active?'active':'needs',active?(Number(active.progress)||0)+'/5 quests':'Send a team');
+   }
+   displayActivity(questPool,level<8?'locked':trainee?'active':'needs',
+     level<8?'Level 8':trainee?trainee.name+' · '+(Number(trainee.training.progress)||0)+'/3':'Start training');
+ }
+ questGarden.addEventListener('click',()=>{if(!questGarden.disabled)garden.click()});
+ questTrip.addEventListener('click',()=>{if(!questTrip.disabled)expedition.click()});
+ questPool.addEventListener('click',()=>{
+   if(questPool.disabled||training.disabled)return;
+   closePanels();
+   training.click();
+   if(document.getElementById('crystalbrookScene')?.classList.contains('open'))window.openBrookTraining?.();
+ });
  function set(button,status,description){button.className='eg-ha-item '+status;button.querySelector('small').textContent=description;const mini=board.querySelector('[data-activity="'+({egHaGarden:'garden',egHaExpedition:'expedition',egHaTraining:'training'}[button.id])+'"]');if(mini){mini.className=status;mini.title=description;mini.setAttribute('aria-label',description)}}
  function update(){
   try{
@@ -742,6 +775,7 @@ button{font:inherit;cursor:pointer;border:0}
    training.setAttribute('aria-disabled',String(!brookUnlocked));
    training.title=brookUnlocked?'Open Crystalbrook training':'Unlock Crystalbrook at Keeper Level 8';
    set(training,!brookUnlocked?'locked':trainees.length?'active':'needs',!brookUnlocked?'Unlocks at Level 8':trainees.length?trainees[0].name+' training':'Pool empty');
+   questActivities(typeof keeperLevel==='function'?keeperLevel():0,occupied,ready,active,trainees[0]);
    const idle=(!occupied.length?1:0)+(!active?1:0)+(brookUnlocked&&!trainees.length?1:0);
    board.querySelector('#egHaCount').textContent=idle?idle+' idle':'All active';
   }catch(err){board.querySelector('#egHaCount').textContent='Tap to explore'}
@@ -751,6 +785,9 @@ button{font:inherit;cursor:pointer;border:0}
  training.addEventListener('click',()=>{if(training.disabled)return;if(typeof openCrystalbrookScene==='function')openCrystalbrookScene()});
  document.addEventListener('click',e=>{if(!board.contains(e.target)||e.target.closest('.eg-ha-item'))board.open=false;setTimeout(update,0)});
  document.addEventListener('visibilitychange',update);
+ document.addEventListener('DOMContentLoaded',update);
+ new MutationObserver(update).observe(document.getElementById('questDrawer'),{attributes:true,attributeFilter:['class']});
+ new MutationObserver(update).observe(document.getElementById('questList'),{childList:true});
  setInterval(update,2500);
  update();
 })();
@@ -9454,6 +9491,22 @@ function closeMoonlitCarnival(){
 @media(max-width:700px){#egGlobalQuestLog{padding:4px 7px;font-size:11px;gap:3px}#egGlobalQuestLog span{font-size:14px}}
 </style>
 
+<style id="eg-quest-activities">
+#questDrawer .eg-quest-sticky{position:sticky;top:-20px;z-index:5;background:#fff8e9;padding:7px 0;scroll-margin-top:8px}
+#questDrawer .eg-quest-sticky .quest-tabs{position:static;margin:6px 0 0}
+#egQuestActivities{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#egQuestActivities button{min-width:0;min-height:52px;padding:6px 2px;border:1px solid #c8bda2;border-radius:10px;background:#f1eee4;color:#514b3e;cursor:pointer;line-height:1.25}
+#egQuestActivities strong,#egQuestActivities small{display:block;white-space:normal;overflow-wrap:anywhere}
+#egQuestActivities strong{font:700 12px/1.25 Georgia,serif}
+#egQuestActivities small{font:12px/1.25 Arial,sans-serif;margin-top:3px}
+#egQuestActivities .needs{background:#fff0d5;border-color:#dbb36e;color:#724312}
+#egQuestActivities .active{background:#e6f0eb;border-color:#a2bea9;color:#305440}
+#egQuestActivities .ready{background:#def3ce;border-color:#719e58;color:#285221;font-weight:bold}
+#egQuestActivities .ready small{font-weight:bold}
+#egQuestActivities button:disabled{cursor:default;color:#696457}
+#egQuestActivities button:focus-visible{outline:2px solid #496b45;outline-offset:1px}
+@media(max-width:390px),(max-height:480px){#egQuestActivities strong span{display:none}#egQuestActivities strong,#egQuestActivities small{font-size:11px}#egQuestActivities button{min-height:44px;padding:4px 1px}}
+</style>
 <style id="eg-compact-activity-hud">
 #egHearthActivity{width:max-content;max-width:calc(100% - 24px);left:12px;bottom:12px;border:1px solid #ad986c;border-radius:12px;background:#fff9e9f5;box-shadow:0 3px 10px #162b2240}
 #egHearthActivity summary{padding:6px 9px;gap:7px;font-size:12px;justify-content:flex-start}
