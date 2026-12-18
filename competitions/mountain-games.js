@@ -52,17 +52,80 @@ function init(){
  #egMountainGames .mg-ranks .current{background:#ffe8b0;border-color:#d4a84a}
  #egMountainGames .mg-events small{font-size:11px}
  @media(prefers-reduced-motion:reduce){#egMountainGames .mg-fill{transition:none}}
+ #mgShelf{background:#fffaf0;border:1px solid #cbb98e;border-radius:13px;margin:10px 0;padding:10px 12px}
+ #mgSummary{cursor:pointer;font:bold 15px/1.5 Georgia;color:#284865}
+ #mgCups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ #mgCups article{display:grid;align-content:start;text-align:center;background:#edf1f3;border:1px solid #d4dfe6;border-radius:9px;padding:7px 3px;font-size:12px}
+ #mgCups article.earned{background:linear-gradient(#fff5c9,#ffe4a1);border-color:#c39b45;color:#684716}
+ #mgCups span{font-size:24px}
+ #mgCollect{width:100%;margin-top:10px}
+ #mgReceipt{display:block;text-align:center;color:#265536}
+ @media(max-width:540px){#mgCups{grid-template-columns:repeat(2,minmax(0,1fr))}}
  @media(max-width:540px){#egMountainGames .mg-panel{padding:13px}#egMountainGames .mg-events{grid-template-columns:repeat(2,minmax(0,1fr))}}
  `;document.head.appendChild(css);
- const overlay=document.createElement('div');overlay.id='egMountainGames';overlay.innerHTML=`<section class="mg-panel" role="dialog" aria-modal="true" aria-labelledby="mgTitle"><div class="mg-top"><div><small>❄️ FROSTFALL PEAKS</small><h2 id="mgTitle">Mountain Games</h2></div><button id="mgClose">✕ Close</button></div><p>Win a medal in each of the five trials with the same companion to unlock the Grand Mountain Relay.</p><div class="mg-row"><label for="mgCompanion">Companion</label><select id="mgCompanion"></select></div><div class="mg-events" id="mgEvents"></div><div id="mgDetail"></div><div class="mg-stage" id="mgStage" hidden><strong id="mgRound"></strong><div class="mg-track"><div class="mg-fill" id="mgFill"></div></div><p id="mgNarration"></p><button id="mgCheer">📣 Cheer!</button><div class="mg-result" id="mgResult" aria-live="polite"></div></div></section>`;
+ const overlay=document.createElement('div');overlay.id='egMountainGames';overlay.innerHTML=`<section class="mg-panel" role="dialog" aria-modal="true" aria-labelledby="mgTitle"><div class="mg-top"><div><small>❄️ FROSTFALL PEAKS</small><h2 id="mgTitle">Mountain Games</h2></div><button id="mgClose">✕ Close</button></div><p>Win a medal in each of the five trials with the same companion to unlock the Grand Mountain Relay.</p><div class="mg-row"><label for="mgCompanion">Companion</label><select id="mgCompanion"></select></div><details id="mgShelf"><summary id="mgSummary"></summary><p>Reach S rank to earn each trophy. Every new medal earns 1 Frostcrystal. Relay medals also earn 1 stick, with 2 bonus gemstones at S rank.</p><div id="mgCups"></div><button type="button" class="mg-primary" id="mgCollect"></button><output id="mgReceipt" aria-live="polite"></output></details><div class="mg-events" id="mgEvents"></div><div id="mgDetail"></div><div class="mg-stage" id="mgStage" hidden><strong id="mgRound"></strong><div class="mg-track"><div class="mg-fill" id="mgFill"></div></div><p id="mgNarration"></p><button id="mgCheer">📣 Cheer!</button><div class="mg-result" id="mgResult" aria-live="polite"></div></div></section>`;
  document.body.appendChild(overlay);
  byId('mgClose').onclick=close;
+ byId('mgCollect').onclick=collect;
  overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
  byId('mgCompanion').onchange=e=>{companionId=e.target.value;render()};
  byId('mgCheer').onclick=()=>{if(!running||cheered)return;cheered=true;byId('mgCheer').disabled=true;byId('mgCheer').textContent='Cheered! +4'};
 }
 function open(){init();byId('egMountainGames').classList.add('open');render()}
 function close(){if(running)return;byId('egMountainGames')?.classList.remove('open')}
+const cups=['Windrunner Cup','Granite Cup','Prism Cup','Everpine Cup','Northern Lights Cup','Summit Crown'];
+function tally(id){
+ const claimed=egWorld.mountainClaims?.[id]||{};
+ const totals={Frostcrystal:0,Sticks:0,Gemstones:0},next={};
+ let medals=0,trophies=0;
+ EVENTS.forEach(([key],i)=>{
+  const won=Math.max(0,Math.min(6,Math.floor(progress(id,key))||0));
+  const paid=Math.max(0,Math.min(6,Math.floor(Number(claimed[key]))||0));
+  const fresh=Math.max(0,won-paid);
+  next[key]=Math.max(won,paid);
+  medals+=won;
+  if(won===6)trophies++;
+  totals.Frostcrystal+=fresh;
+  if(key==='relay'){
+   totals.Sticks+=fresh;
+   if(won===6&&paid<6)totals.Gemstones=2;
+  }
+ });
+ return {totals,next,medals,trophies};
+}
+function rewardsText(t){
+ return Object.entries(t).filter(([,n])=>n).map(([k,n])=>n+' '+({Frostcrystal:'Frostcrystal',Sticks:'Stick',Gemstones:'Gemstone'})[k]+(n===1?'':'s')).join(' · ');
+}
+function renderShelf(){
+ const id=companionId,{totals,medals,trophies}=tally(id);
+ byId('mgCompanion').innerHTML=known().map(f=>`<option value="${f.id}" ${f.id===id?'selected':''}>${f.name}${tally(f.id).totals.Frostcrystal?' · 🎁':''}</option>`).join('');
+ byId('mgSummary').textContent='🏆 Trophy shelf · '+trophies+'/6 · '+medals+'/36 medals'+(totals.Frostcrystal?' · Collect rewards':'');
+ byId('mgCups').innerHTML=EVENTS.map(([key,icon,title],i)=>{
+  const won=progress(id,key),full=won===6;
+  return `<article class="${full?'earned':''}"><span>${full?(key==='relay'?'👑':'🏆'):icon}</span><b>${cups[i]}</b><small>${title}</small><small>${full?'S rank earned':won?'Rank '+RANKS[won-1]+' · '+won+'/6':'0/6 medals'}</small></article>`;
+ }).join('');
+ const btn=byId('mgCollect');
+ btn.disabled=!totals.Frostcrystal;
+ btn.textContent=totals.Frostcrystal?'Collect '+rewardsText(totals):medals?'All rewards collected':'Earn a medal to collect rewards';
+ byId('mgReceipt').textContent='';
+}
+function collect(){
+ if(running||!known().some(f=>f.id===companionId))return;
+ const {totals,next}=tally(companionId);
+ if(!totals.Frostcrystal)return;
+ const resources={...egWorld.resources},mountainClaims={...egWorld.mountainClaims,[companionId]:next};
+ for(const [key,n] of Object.entries(totals))if(n)resources[key]=(Number(resources[key])||0)+n;
+ // Save payment and claim markers together. Leave both untouched on failure.
+ try{
+  if(!save())throw Error('Medal storage unavailable');
+  localStorage.setItem(EG_WORLD_KEY,JSON.stringify({...egWorld,resources,mountainClaims}));
+ }catch(e){byId('mgReceipt').textContent='Could not save. Your rewards are still here. Please try again.';return}
+ Object.assign(egWorld.resources,resources);
+ egWorld.mountainClaims=mountainClaims;
+ renderShelf();
+ byId('mgReceipt').textContent='Added to your satchel · '+rewardsText(totals);
+ if(typeof renderKeeper==='function')renderKeeper();
+}
 const courses={
  sprint:['strength','endurance',['bounds past the starting flags.','skips across the icy bridge.','sprints up the last snowy slope!']],
  boulder:['endurance','agility',['braces against a snow-covered boulder.','nudges it around a bend in the ridge.','pushes the stone onto the summit marker!']],
@@ -89,8 +152,9 @@ function render(){
  const wins=progress(id,eventId),rank=RANKS[wins],locked=eventId==='relay'&&count<5;
  const stage=byId('mgStage');
  stage.hidden=true;
+ byId('mgShelf').hidden=false;renderShelf();
  byId('mgEvents').hidden=false;byId('mgDetail').hidden=false;
- byId('mgCompanion').innerHTML=friends.map(f=>`<option value="${f.id}" ${f.id===id?'selected':''}>${f.name}</option>`).join('');
+
  byId('mgEvents').innerHTML=EVENTS.map(([key,icon,title,stat])=>{
   const n=progress(id,key),focus=stat==='all'?'All five attributes':label(stat);
   const status=key==='relay'&&count<5?'🔒 '+count+'/5 events':n?'🏅 '+RANKS[n-1]+' earned':'Rank E';
@@ -111,6 +175,7 @@ function start(){
  if(running||!friend||!target||(key==='relay'&&medals(id)<5))return;
  const score=rating(id,ev),name=friend.name;
  const scenes=key==='relay'?singles.map(e=>e[2]+' · '+name+' '+courses[e[0]][2][2]):courses[key][2].map(line=>name+' '+line);
+ byId('mgShelf').open=false;byId('mgShelf').hidden=true;
  running=true;cheered=false;round=0;
  byId('mgEvents').hidden=true;byId('mgDetail').hidden=true;byId('mgStage').hidden=false;
  byId('mgCompanion').disabled=true;byId('mgClose').disabled=true;
@@ -128,12 +193,17 @@ function start(){
   let message=won?'🏅 '+name+' earned rank '+RANKS[wins]+' in '+ev[2]+'!':'A brave attempt! Try again or train in Crystalbrook.';
   if(won){
    records[id]??={};records[id][key]=wins+1;
+   if(wins===5)message+=' 🏆 '+cups[EVENTS.indexOf(ev)]+' earned!';
    if(!save())message+=' Progress could not be saved on this device.';
    if(!wins&&key!=='relay'&&medals(id)===5)message+=' Grand Mountain Relay unlocked!';
   }
   byId('mgResult').textContent=message+' Score '+(Math.floor(result*10)/10)+' / '+target+(cheered?' (includes +4 cheer)':'');
   byId('mgCheer').disabled=true;byId('mgCompanion').disabled=false;byId('mgClose').disabled=false;running=false;
-  const back=document.createElement('button');back.textContent='Return to competitions';back.onclick=render;
+  const back=document.createElement('button');back.textContent=won?'View trophy shelf & collect':'Return to competitions';
+  back.onclick=()=>{
+   render();
+   if(won){byId('mgShelf').open=true;byId('mgShelf').scrollIntoView({block:'nearest'})}
+  };
   byId('mgResult').appendChild(document.createElement('br'));byId('mgResult').appendChild(back);
  }
  tick();
