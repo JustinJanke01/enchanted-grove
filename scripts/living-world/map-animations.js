@@ -182,7 +182,30 @@
       64% {transform:translate(29px,-1px) scaleY(.92);opacity:.67}
       84% {transform:translate(7px,2px) scaleY(1.07);opacity:.83}
     }
+    .eg-map-fx .eg-crystal-flow {opacity:0}
+    .eg-crystal-flow .eg-trail {
+      animation:egCrystalPass 15s linear var(--launch) infinite paused;
+      stroke-linecap:round;fill:none;
+    }
+    .eg-crystal-flow .eg-bloom {
+      transform-box:fill-box;transform-origin:center;opacity:0;
+      animation:egCrystalArrival 15s ease-out var(--launch) infinite paused;
+    }
+    @keyframes egCrystalPass {
+      0% {stroke-dashoffset:var(--tail);opacity:0}
+      2% {opacity:.96}
+      21% {stroke-dashoffset:calc(var(--tail) - 100);opacity:1}
+      25%,100% {stroke-dashoffset:calc(var(--tail) - 119);opacity:0}
+    }
+    @keyframes egCrystalArrival {
+      0%,19% {opacity:0;transform:scale(.3)}
+      22% {opacity:1;transform:scale(1)}
+      29%,100% {opacity:0;transform:scale(1.55)}
+    }
     @media (prefers-reduced-motion:no-preference) {
+      #worldMapDrawer.open .eg-crystal-flow {opacity:1}
+      #worldMapDrawer.open .eg-trail,
+      #worldMapDrawer.open .eg-bloom {animation-play-state:running;}
       #worldMapDrawer.open .eg-aurora {opacity:1}
       #worldMapDrawer.open .eg-curtain {animation-play-state:running;}
       #worldMapDrawer.open .eg-woods-swing {opacity:1}
@@ -538,6 +561,33 @@
     for(const [dy,width,opacity] of [[-12,18,.15],[-6,11,.27],[-2,5,.68]])
       svgNode(veil,'path',{d,transform:'translate(0 '+dy+')','stroke-width':width,opacity});
     svgNode(ribbon,'path',{d,'stroke-width':1.25,opacity:.54});
+  });
+  // Artwork-relative Crystalbrook routes. Normalized dash lengths keep
+  // the leading spark and its tapered tail together on unequal paths.
+  const flow=svgNode(layer,'svg',{class:'eg-crystal-flow',viewBox:'0 0 660 240',
+    preserveAspectRatio:'none',focusable:'false'});
+  Object.assign(flow.style,{left:990/1672*100+'%',top:610/941*100+'%',
+    width:660/1672*100+'%',height:240/941*100+'%'});
+  const routes=[
+    ['M46 110 C93 42 159 163 230 164',230,164,'#81efff'],
+    ['M230 164 C310 54 437 202 542 95',542,95,'#e9aeff'],
+    ['M542 95 Q625 84 583 181',583,181,'#91eaff']
+  ];
+  routes.forEach(([d,x,y,tint],i)=>{
+    const wave=svgNode(flow,'g',{});
+    wave.style.setProperty('--launch',(i*3.8-.45)+'s');
+    for(const [length,width,color,alpha] of [[18,5,tint,.22],[11,2.5,tint,.8],[5,1.55,'#edffff',1],[.3,4,'#ffffff',1]]){
+      const trail=svgNode(wave,'path',{class:'eg-trail',d,pathLength:100,stroke:color,
+        'stroke-width':width,'stroke-opacity':alpha,'stroke-dasharray':length+' 200',
+        'stroke-dashoffset':length,opacity:0});
+      trail.style.setProperty('--tail',String(length));
+    }
+    const arrival=svgNode(wave,'g',{transform:'translate('+x+' '+y+')'});
+    const burst=svgNode(arrival,'g',{class:'eg-bloom'});
+    svgNode(burst,'circle',{r:14,fill:tint,opacity:.36});
+    svgNode(burst,'path',{d:'M0 -19 Q2 -2 15 0 Q2 2 0 19 Q-2 2 -15 0 Q-2 -2 0 -19Z',fill:'#fffef5'});
+    for(const [cx,cy] of [[-10,-8],[9,-11],[11,8],[-9,10]])
+      svgNode(burst,'circle',{cx,cy,r:1.7,fill:'#fff'});
   });
   stage.insertBefore(layer,pins);
 })();
