@@ -9616,7 +9616,7 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
  const shop=artisanShops.find(s=>s.id==='peaks');
  if(!shop)return;
  const retired=new Set(shop.stock);
- const collection=rows.map(([slug,name,type,acorns,regionalCost,w,h,icon])=>({id:'peaks-outfitters-'+slug,name,desc:slug==='snowberry-window-box'?'Carved silverpine branches cradle an oval mirror with a soft aurora sheen.':'A winter treasure from Tansy’s Frostfall Outfitters.',asset:'decorations/frostfall-outfitters/alpine/'+(slug==='snowberry-window-box'?'aurora-frostglass-mirror':slug)+'.png',type,acorns,regionalCost,w,h,icon}));
+ const collection=rows.map(([slug,name,type,acorns,regionalCost,w,h,icon])=>({id:'peaks-outfitters-'+slug,name,desc:slug==='snowberry-window-box'?'Carved silverpine branches cradle an oval mirror with a soft aurora sheen.':'A winter treasure from Tansy’s Frostfall Outfitters.',asset:'decorations/frostfall-outfitters/alpine/'+(slug==='snowberry-window-box'?'aurora-frostglass-mirror':slug)+'.png'+(['winterwood-wardrobe','alpine-stone-fireplace','glacial-oak-bookshelf'].includes(slug)?'?v=angle2':''),type,acorns,regionalCost,w,h,icon}));
  for(const item of collection){
   if(!hearthsteadMarket.some(x=>x.id===item.id))hearthsteadMarket.push(item);
   spatialDefs[item.id]={name:item.name,asset:item.asset,type:item.type,w:item.w,h:item.h,x:50,y:item.type==='ceiling'?25:item.type==='wall'?40:66};
@@ -9642,7 +9642,7 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
 <script src="scripts/step302-regional-shop-render-routing.js"></script>
 <script src="scripts/step303-hearthstead-tiered-marketplace.js?v=56-sage-floor-flat-v3"></script>
 <script src="scripts/step304-decorate-rotation.js"></script>
-<script src="scripts/step305-regional-shop-artwork-paths.js?v=10"></script>
+<script src="scripts/step305-regional-shop-artwork-paths.js?v=twilight1"></script>
 <script src="scripts/step306-frostfall-artwork-reconciliation.js"></script>
 <script src="scripts/step307-recipe-artwork-reconciliation.js?v=archive1"></script>
 
