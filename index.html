@@ -3775,7 +3775,15 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
   const scene=document.getElementById('egWorkshopScene');
   if(!scene)return;
   const originalOpenWorkshop=window.openWorkshop;
+  const craftDrawer=document.getElementById('workshopDrawer');
+  function dismissCraftDrawer(){
+    if(!craftDrawer?.classList.contains('open'))return;
+    craftDrawer.classList.remove('open');
+    craftDrawer.setAttribute('aria-hidden','true');
+    document.getElementById('backdrop')?.classList.remove('open');
+  }
   window.egCloseWorkshopScene=function(){
+    dismissCraftDrawer();
     scene.classList.remove('open');scene.setAttribute('aria-hidden','true');
     document.body.style.overflow='';
   };
@@ -3792,7 +3800,20 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
     }
     if(typeof originalOpenWorkshop==='function')return originalOpenWorkshop(tab);
   };
-  scene.addEventListener('click',function(e){if(e.target===scene)window.egCloseWorkshopScene()});
+  // The room stays underneath the crafting panel. Only dismiss layers
+  // that were already open before the click reached the table button.
+  scene.addEventListener('click',function(e){
+    if(!scene.classList.contains('open')||craftDrawer?.contains(e.target))return;
+    if(e.target===scene||e.target.closest('.eg-workshop-close')){
+      e.preventDefault();
+      e.stopPropagation();
+      window.egCloseWorkshopScene();
+    }else if(craftDrawer?.classList.contains('open')){
+      e.preventDefault();
+      e.stopPropagation();
+      dismissCraftDrawer();
+    }
+  },true);
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&scene.classList.contains('open'))window.egCloseWorkshopScene()});
 })();
 </script>
