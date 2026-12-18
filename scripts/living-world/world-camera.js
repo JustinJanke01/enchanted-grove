@@ -48,7 +48,7 @@
     const {w,h}=dimensions();if(!(w>0&&h>0))return;
     if(![scale,tx,ty].every(Number.isFinite)){reset();return;}
     scale=clamp(scale,minZoom(w,h),maxZoom(w,h));
-    tx=bound(tx,w,W*scale);ty=bound(ty,h,H*scale);
+    tx=egBoundCameraAxis(tx,w,W*scale);ty=egBoundCameraAxis(ty,h,H*scale);
     inner.style.setProperty('transform','translate3d('+tx+'px,'+ty+'px,0) scale('+scale+')','important');
     window.kingdomZoom=scale;window.kingdomPanX=tx;window.kingdomPanY=ty;
     if(readout)readout.textContent=Math.round(scale/Math.min(w/W,h/H)*100)+'%';
@@ -106,7 +106,9 @@
       const dx=p.x-drag.x,dy=p.y-drag.y;
       if(!gesture&&Math.hypot(dx,dy)<7)return;
       if(!gesture){atDefault=false;gesture=true;capture(e.pointerId);viewport.classList.add('panning');}
-      tx=drag.tx+dx;ty=drag.ty+dy;apply();e.preventDefault();
+      tx=drag.tx+dx;ty=drag.ty+dy;apply();
+      // Rebase after clamping so reversing direction moves immediately.
+      drag={x:p.x,y:p.y,tx,ty};e.preventDefault();
     }
   },{passive:false});
   function end(e){
