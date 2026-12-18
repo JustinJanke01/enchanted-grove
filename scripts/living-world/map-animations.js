@@ -105,7 +105,39 @@
       36% {transform:translate(33%,66%);opacity:.86}
       44%,100% {transform:translate(21%,57%);opacity:0}
     }
+    .eg-map-fx .pollen {
+      border-radius:50%;background:var(--tone);box-shadow:0 0 4px #ffcc55;
+    }
+    @keyframes egMapPollen {
+      0% {opacity:0;transform:translate(0,0)}
+      22% {opacity:.95}
+      44% {transform:translate(490%,-430%);opacity:.75}
+      72% {transform:translate(630%,-840%);opacity:.87}
+      100% {transform:translate(1040%,-1130%);opacity:0}
+    }
+    .eg-map-fx .eg-suncrest-butterfly {
+      overflow:visible;opacity:0;
+      animation:egGardenLoop var(--loop) ease-in-out var(--lag) infinite paused;
+    }
+    .eg-suncrest-butterfly .eg-garden-wings {
+      transform-box:view-box;transform-origin:12px 10px;
+      animation:egGardenFlutter var(--beat) ease-in-out var(--lag) infinite alternate paused;
+    }
+    @keyframes egGardenLoop {
+      0%,100% {opacity:1;transform:translate(0,0) rotate(-16deg)}
+      19% {transform:translate(125%,-180%) rotate(28deg)}
+      38% {transform:translate(260%,-90%) rotate(55deg)}
+      53% {transform:translate(244%,-62%) rotate(12deg)}
+      73% {transform:translate(92%,-112%) rotate(-42deg)}
+      91% {transform:translate(-44%,-38%) rotate(-24deg)}
+    }
+    @keyframes egGardenFlutter {
+      from {transform:scaleX(.28)}
+      to {transform:scaleX(1)}
+    }
     @media (prefers-reduced-motion:no-preference) {
+      #worldMapDrawer.open .eg-suncrest-butterfly,
+      #worldMapDrawer.open .eg-garden-wings {animation-play-state:running;}
       #worldMapDrawer.open .eg-flock,
       #worldMapDrawer.open .eg-swallow,
       #worldMapDrawer.open .eg-flight-wings {animation-play-state:running;}
@@ -187,7 +219,7 @@
   add('glow',1461,232,86,103,6.7,'#dbacffdd');
   [[1036,730,44],[1215,790,89],[1530,705,97],[1573,796,76]]
     .forEach(([x,y,w],i)=>add('glow',x,y,w,w,4.3+i*.71,i===2?'#f1aaffec':'#81faffef'));
-  for(const [x,y,color] of [[1459,271,'#ffe9ff'],[318,625,'#ffe9a2'],[193,722,'#fff1ac'],
+  for(const [x,y,color] of [[1459,271,'#ffe9ff'],
     [217,254,'#ffea84'],[1212,802,'#daffff'],[1532,710,'#ffefff']]) {
     for(let i=0;i<5;i++) add('spark',x+(i-2)*12,y+(i*17%37)-13,3.5,3.5,3.4+i*.58,color);
   }
@@ -353,5 +385,32 @@
     });
     layer.appendChild(flock);
   });
+  // Small looping flights around the sunflower beds, glasshouse and roses.
+  const gardenFlights=[
+    [109,681,19,'#65daf7'],[192,577,16,'#ff9a52'],
+    [329,688,18,'#ec9edc'],[448,715,17,'#9ae5ff'],[541,839,16,'#ffce67']
+  ];
+  gardenFlights.forEach(([x,y,w,color],i)=>{
+    const butterfly=svgNode(layer,'svg',{class:'eg-suncrest-butterfly',
+      viewBox:'0 0 24 20',focusable:'false'});
+    Object.assign(butterfly.style,{left:x/1672*100+'%',top:y/941*100+'%',
+      width:w/1672*100+'%',height:(w*20/24)/941*100+'%'});
+    butterfly.style.setProperty('--loop',(9.7+i*1.41)+'s');
+    butterfly.style.setProperty('--lag',(-i*3.11-.65)+'s');
+    butterfly.style.setProperty('--beat',(.15+i*.018)+'s');
+    if(i%2) butterfly.style.animationDirection='reverse';
+    const wings=svgNode(butterfly,'g',{class:'eg-garden-wings'});
+    for(const transform of ['translate(0 0)','translate(24 0) scale(-1 1)']){
+      const side=svgNode(wings,'g',{transform});
+      svgNode(side,'path',{d:'M12 11 C10 5 4 0 1 2 Q0 9 6 11 C1 14 5 20 9 17 Q12 16 12 11Z',
+        fill:color,stroke:'#50334a','stroke-width':1.2});
+      svgNode(side,'path',{d:'M3 4 Q6 4 10 10 Q5 9 3 4 M6 13 Q8 12 10 12 Q8 17 6 13',fill:'#fff7cf',opacity:.83});
+    }
+    svgNode(butterfly,'path',{d:'M12 8V16 M12 9L10 5 M12 9L14 5',fill:'none',stroke:'#412b39','stroke-width':1.25,'stroke-linecap':'round'});
+  });
+  for(const [x,y] of [[103,727],[171,601],[301,646],[426,690],[535,830]]){
+    for(let i=0;i<4;i++) add('pollen',x+i*14-22,y+(i*19%31)-12,3+i*.26,3+i*.26,
+      5.2+i*.84,i%2?'#fff5ac':'#ffda64');
+  }
   stage.insertBefore(layer,pins);
 })();
