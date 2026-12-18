@@ -6545,9 +6545,30 @@ let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFra
 #woodsScene .woodTools{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));right:12px;z-index:5;display:flex;gap:4px;padding:4px;background:#183528df;border:1px solid #e4c58a;border-radius:28px}
 .woodTools button{min-width:40px;height:40px;border-radius:24px;border:0;background:#fff0cd;color:#234332;font:bold 15px Georgia;cursor:pointer}
 .woodTools button[aria-pressed=true]{background:#eac16c}
+#wwAtmosphere{display:none;position:absolute;inset:0;pointer-events:none;overflow:hidden}
 @media(prefers-reduced-motion:no-preference){
-#woodsArtWrap:after{content:'';position:absolute;left:48%;top:82%;width:10%;height:6%;border-radius:50%;border:2px solid #d9fff9;pointer-events:none;animation:pondRing 4s ease-out infinite}
-@keyframes pondRing{from{opacity:.7;transform:scale(.65)}to{opacity:0;transform:scale(1.44)}}
+ #woodsScene.open #wwAtmosphere:not([hidden]):not([data-detail="off"]){display:block}
+}
+#wwAtmosphere[data-detail="low"] .wwExtra,#wwAtmosphere:not([data-detail="high"]) .wwFine{display:none}
+#wwAtmosphere i{position:absolute;border-radius:50%;animation:var(--effect) var(--period) ease-in-out var(--offset) infinite}
+.wwLamp{width:6%;aspect-ratio:1;background:radial-gradient(#fffde0 2%,#ffdc65bd 15%,#ffb12055 38%,transparent 70%)}
+.wwRing{aspect-ratio:5.2;border:1.5px solid #e2ffff;border-left-color:#b5fffcb0;border-right-color:#b5fffcb0;box-sizing:border-box}
+.wwGlow{width:clamp(3px,.3%,6px);aspect-ratio:1;background:#fffddd;box-shadow:0 0 4px 2px #fff471,0 0 10px 3px #f5e03877}
+@keyframes wwLight{
+ 0%,100%{opacity:.2;transform:translate(-50%,-50%) scale(.73)}
+ 42%,57%{opacity:.88;transform:translate(-50%,-50%) scale(1.16)}
+ 49%{opacity:.61;transform:translate(-50%,-50%) scale(.97)}
+}
+@keyframes wwWave{
+ 0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}
+ 27%{opacity:.82}
+ 100%{opacity:0;transform:translate(-50%,-50%) scale(1.2)}
+}
+@keyframes wwDrift{
+ 0%,100%{opacity:0;transform:translate(-220%,320%)}
+ 30%{opacity:1;transform:translate(160%,45%)}
+ 65%{opacity:.55;transform:translate(-80%,-260%)}
+ 86%{opacity:0;transform:translate(300%,-500%)}
 }
 </style>
 <script>
@@ -10834,3 +10855,35 @@ for(const id of ['spatialObjects','roomSpatialObjects']){const layer=document.ge
 <script src="scripts/living-world/world-camera.js?v=4"></script>
 <script src="scripts/living-world/map-animations.js?v=12"></script>
 <script src="scripts/living-world/animation-quality.js?v=1"></script>
+<script id="woods-atmosphere">
+(()=>{
+ const map=document.getElementById('woodsArtWrap'),quality=document.getElementById('egMotionQuality');
+ const fx=document.createElement('div');
+ fx.id='wwAtmosphere';fx.setAttribute('aria-hidden','true');
+ // Coordinates on the 1672 × 941 illustration, before camera scaling.
+ function add(kind,effect,x,y,time,phase,detail='',width=0){
+  const n=document.createElement('i');
+  n.className=kind+' '+detail;
+  n.style.cssText='left:'+x/1672*100+'%;top:'+y/941*100+'%;--effect:'+effect+';--period:'+time+'s;--offset:-'+phase+'s';
+  if(width)n.style.width=width/1672*100+'%';
+  fx.append(n);
+ }
+ [[70,196,4.8,.3],[465,263,3.6,2],[389,563,5.2,1.4],[1334,558,4.3,3.5],
+  [572,139,3.9,1.1],[728,345,5.7,4.8],[1020,439,4.5,2.6],[439,97,5.9,.8]]
+ .forEach(([x,y,t,p],i)=>add('wwLamp','wwLight',x,y,t,p,i<4?'':'wwExtra'));
+ add('wwRing','wwWave',887,805,4.6,0,'',170);
+ add('wwRing','wwWave',1033,714,2.9,1,'',119);
+ add('wwRing','wwWave',887,805,4.6,2.3,'wwExtra',170);
+ add('wwRing','wwWave',1033,714,2.9,2.45,'wwFine',119);
+ [[1215,261],[1442,295],[1313,349],[1083,359],[792,292],[575,622],[1153,188],[1495,383],[1260,307],[989,246]]
+ .forEach(([x,y],i)=>add('wwGlow','wwDrift',x,y,4.3+.38*i,i*1.73,i<6?'wwExtra':'wwFine'));
+ function sync(){
+  fx.dataset.detail=quality?.value||'balanced';
+  fx.hidden=document.hidden;
+ }
+ sync();map.append(fx);
+ quality?.addEventListener('change',sync);
+ document.addEventListener('visibilitychange',sync);
+ window.addEventListener('pageshow',sync);
+})();
+</script>
