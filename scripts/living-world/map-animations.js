@@ -202,7 +202,40 @@
       22% {opacity:1;transform:scale(1)}
       29%,100% {opacity:0;transform:scale(1.55)}
     }
+    .eg-meadow-fx .eg-petal-drift,.eg-meadow-fx .eg-violet-wisp {
+      opacity:0;animation:egMeadowFall var(--cycle) linear var(--lag) infinite paused;
+    }
+    .eg-meadow-fx .eg-petal-spin {
+      transform-box:fill-box;transform-origin:center;
+      animation:egMeadowTurn var(--turn) ease-in-out var(--lag) infinite paused;
+    }
+    .eg-meadow-fx .eg-violet-wisp {
+      animation-name:egMeadowFloat;animation-timing-function:ease-in-out;
+    }
+    @keyframes egMeadowFall {
+      0% {opacity:0;transform:translate(0,0)}
+      17% {opacity:.94}
+      29% {transform:translate(16px,29px)}
+      51% {transform:translate(7px,54px)}
+      77% {opacity:.85;transform:translate(28px,81px)}
+      100% {opacity:0;transform:translate(21px,110px)}
+    }
+    @keyframes egMeadowTurn {
+      0% {transform:rotate(-30deg) scaleX(.8)}
+      35% {transform:rotate(85deg) scaleX(.3)}
+      70% {transform:rotate(215deg) scaleX(1)}
+      100% {transform:rotate(330deg) scaleX(.8)}
+    }
+    @keyframes egMeadowFloat {
+      0%,100% {opacity:0;transform:translate(0,0)}
+      22% {opacity:.85;transform:translate(9px,-11px)}
+      49% {opacity:1;transform:translate(20px,-6px)}
+      76% {opacity:.7;transform:translate(11px,-22px)}
+    }
     @media (prefers-reduced-motion:no-preference) {
+      #worldMapDrawer.open .eg-meadow-fx .eg-petal-drift,
+      #worldMapDrawer.open .eg-meadow-fx .eg-petal-spin,
+      #worldMapDrawer.open .eg-meadow-fx .eg-violet-wisp {animation-play-state:running;}
       #worldMapDrawer.open .eg-crystal-flow {opacity:1}
       #worldMapDrawer.open .eg-trail,
       #worldMapDrawer.open .eg-bloom {animation-play-state:running;}
@@ -588,6 +621,36 @@
     svgNode(burst,'path',{d:'M0 -19 Q2 -2 15 0 Q2 2 0 19 Q-2 2 -15 0 Q-2 -2 0 -19Z',fill:'#fffef5'});
     for(const [cx,cy] of [[-10,-8],[9,-11],[11,8],[-9,10]])
       svgNode(burst,'circle',{cx,cy,r:1.7,fill:'#fff'});
+  });
+  // Local coordinates for the flowering trees around Moonpetal's gate.
+  const meadow=svgNode(layer,'svg',{class:'eg-meadow-fx',viewBox:'0 0 500 340',
+    preserveAspectRatio:'none',focusable:'false'});
+  Object.assign(meadow.style,{left:1172/1672*100+'%',top:90/941*100+'%',
+    width:500/1672*100+'%',height:340/941*100+'%'});
+  const mist=svgNode(svgNode(meadow,'defs',{}),'radialGradient',{id:'eg-violet-mist'});
+  for(const [offset,color,opacity] of [[0,'#fffaff',1],[.25,'#e8bcff',.95],[.55,'#ab5aff',.65],[1,'#872cff',0]])
+    svgNode(mist,'stop',{offset,'stop-color':color,'stop-opacity':opacity});
+  const blossoms=[[30,155],[61,128],[94,148],[119,169],[139,104],[164,79],
+    [189,65],[214,111],[337,84],[354,52],[379,98],[404,38],[425,68],[456,94],[477,120]];
+  blossoms.forEach(([x,y],i)=>{
+    const direction=i%3===1?-1:1;
+    const root=svgNode(meadow,'g',{transform:'translate('+x+' '+y+') scale('+direction+' '+(.82+i%4*.08)+')'});
+    const petal=svgNode(root,'g',{class:'eg-petal-drift'});
+    petal.style.setProperty('--cycle',(7.4+(i*7%16)*.33)+'s');
+    petal.style.setProperty('--turn',(2.7+i%5*.5)+'s');
+    petal.style.setProperty('--lag',(-.4-i*3.72)+'s');
+    const blade=svgNode(petal,'g',{class:'eg-petal-spin'});
+    svgNode(blade,'path',{d:'M-3 -3 Q-2 -6 0 -3 Q3 -5 3 -2 Q4 1 0 5 Q-4 2 -3 -3Z',
+      fill:['#ffe3ed','#ffaccd','#ffc0e3'][i%3],stroke:'#ca6594','stroke-width':.55});
+    svgNode(blade,'path',{d:'M-2 -2 Q-2 1 0 3',fill:'none',stroke:'#fff6fa','stroke-width':1});
+  });
+  [[36,229],[113,206],[171,165],[214,204],[355,230],[410,189],[464,218]].forEach(([x,y],i)=>{
+    const anchor=svgNode(meadow,'g',{transform:'translate('+x+' '+y+')'});
+    const wisp=svgNode(anchor,'g',{class:'eg-violet-wisp'});
+    wisp.style.setProperty('--cycle',(5.5+i*.58)+'s');
+    wisp.style.setProperty('--lag',(-1.3-i*2.4)+'s');
+    svgNode(wisp,'circle',{r:9,fill:'url(#eg-violet-mist)'});
+    svgNode(wisp,'path',{d:'M0 3 Q-4 0 1 -5 Q0 -2 2 0 Q3 2 0 3Z',fill:'#fff6ff'});
   });
   stage.insertBefore(layer,pins);
 })();
