@@ -135,7 +135,47 @@
       from {transform:scaleX(.28)}
       to {transform:scaleX(1)}
     }
+    .eg-map-fx .eg-woods-swing {
+      opacity:0;transform-origin:50% 0;
+      animation:egWoodsSwing var(--swing) ease-in-out var(--offset) infinite paused;
+    }
+    .eg-woods-swing .eg-lamp-paint {
+      inset:0;background-repeat:no-repeat;
+      mask-image:linear-gradient(90deg,transparent,#000 18% 82%,transparent);
+      -webkit-mask-image:linear-gradient(90deg,transparent,#000 18% 82%,transparent);
+    }
+    @keyframes egWoodsSwing {
+      0%,100% {transform:rotate(-2.6deg)}
+      25% {transform:rotate(3.2deg)}
+      52% {transform:rotate(-1.9deg)}
+      76% {transform:rotate(2.1deg)}
+    }
+    .eg-map-fx .eg-woods-leaf {
+      opacity:0;animation:egWoodsFall var(--time) linear var(--offset) infinite paused;
+    }
+    .eg-woods-leaf .eg-leaf-blade {
+      transform-box:fill-box;transform-origin:center;
+      animation:egWoodsTumble var(--roll) ease-in-out var(--offset) infinite paused;
+    }
+    @keyframes egWoodsFall {
+      0% {opacity:0;transform:translate(0,0)}
+      12% {opacity:.96}
+      27% {transform:translate(210%,320%)}
+      48% {transform:translate(70%,560%)}
+      70% {transform:translate(350%,850%);opacity:.9}
+      100% {transform:translate(230%,1210%);opacity:0}
+    }
+    @keyframes egWoodsTumble {
+      0% {transform:rotate(-30deg) scaleX(.9)}
+      32% {transform:rotate(100deg) scaleX(.3)}
+      68% {transform:rotate(215deg) scaleX(1)}
+      100% {transform:rotate(330deg) scaleX(.9)}
+    }
     @media (prefers-reduced-motion:no-preference) {
+      #worldMapDrawer.open .eg-woods-swing {opacity:1}
+      #worldMapDrawer.open .eg-woods-swing,
+      #worldMapDrawer.open .eg-leaf-blade,
+      #worldMapDrawer.open .eg-woods-leaf {animation-play-state:running;}
       #worldMapDrawer.open .eg-suncrest-butterfly,
       #worldMapDrawer.open .eg-garden-wings {animation-play-state:running;}
       #worldMapDrawer.open .eg-flock,
@@ -200,12 +240,13 @@
     node.style.setProperty('--period',period+'s');
     node.style.setProperty('--phase',(-phase*period).toFixed(3)+'s');
     layer.appendChild(node);
+    return node;
   }
   // Whispering Woods lanterns, Hearthstead windows, Frostfall cave and garden glass.
-  [[35,229,32],[132,245,62],[262,206,22],[270,232,24],[301,230,23],
+  const mapGlows=[[35,229,32],[132,245,62],[262,206,22],[270,232,24],[301,230,23],
    [634,440,21],[672,443,22],[765,364,34],[766,398,29],[807,346,18],
    [805,471,17],[878,344,18],[1026,135,39],[305,618,82]]
-    .forEach(([x,y,w],i)=>add('glow',x,y,w,w*1.12,3.17+(i*13%19)*.17,'#ffcf70ed'));
+    .map(([x,y,w],i)=>add('glow',x,y,w,w*1.12,3.17+(i*13%19)*.17,'#ffcf70ed'));
   for(const [x,y] of [[645,363],[724,314]]) {
     for(let i=0;i<3;i++) add('smoke',x+i*2,y-6,16+i*2,18,4.8+i*.27);
   }
@@ -412,5 +453,49 @@
     for(let i=0;i<4;i++) add('pollen',x+i*14-22,y+(i*19%31)-12,3+i*.26,3+i*.26,
       5.2+i*.84,i%2?'#fff5ac':'#ffda64');
   }
+  // Only the three unobstructed lamps swing. Their glow inherits the same
+  // pivot as the painted chain and glass, while retaining its own flicker.
+  if (painting?.src && typeof CSS !== 'undefined' &&
+      (CSS.supports('mask-image','linear-gradient(black,transparent)') ||
+       CSS.supports('-webkit-mask-image','linear-gradient(black,transparent)'))) {
+    for (const [index,cx,top,cy,w,h,period] of [
+      [0,35,189,230,30,58,6.8],[3,270,197,233,23,49,7.7],[4,301,196,231,23,48,7.1]
+    ]) {
+      const swing=document.createElement('div');
+      swing.className='eg-woods-swing';
+      const left=cx-w/2;
+      Object.assign(swing.style,{left:left/1672*100+'%',top:top/941*100+'%',
+        width:w/1672*100+'%',height:h/941*100+'%'});
+      swing.style.setProperty('--swing',period+'s');
+      swing.style.setProperty('--offset',(-index*1.52-.6)+'s');
+      const lamp=document.createElement('div');
+      lamp.className='eg-lamp-paint';
+      Object.assign(lamp.style,{backgroundImage:'url("'+painting.src+'")',
+        backgroundSize:1672/w*100+'% '+941/h*100+'%',
+        backgroundPosition:left/(1672-w)*100+'% '+top/(941-h)*100+'%',
+        clipPath:'polygon(34% 0,66% 0,67% 38%,100% 54%,100% 96%,50% 100%,0 96%,0 54%,33% 38%)'});
+      const glow=mapGlows[index];
+      Object.assign(glow.style,{left:'50%',top:(cy-top)/h*100+'%',
+        width:'106%',height:w*1.19/h*100+'%'});
+      swing.appendChild(lamp);
+      swing.appendChild(glow);
+      layer.appendChild(swing);
+    }
+  }
+  const leaves=[[24,78,12],[82,132,14],[133,54,11],[186,105,13],[217,61,12],
+    [297,92,14],[341,130,12],[389,48,13],[445,105,14],[479,72,11],[53,232,11],[362,198,12]];
+  leaves.forEach(([x,y,size],i)=>{
+    const leaf=svgNode(layer,'svg',{class:'eg-woods-leaf',viewBox:'0 0 16 16',focusable:'false'});
+    Object.assign(leaf.style,{left:x/1672*100+'%',top:y/941*100+'%',
+      width:size/1672*100+'%',height:size/941*100+'%'});
+    leaf.style.setProperty('--time',(9.4+(i*7%13)*.47)+'s');
+    leaf.style.setProperty('--roll',(3.2+i%5*.41)+'s');
+    leaf.style.setProperty('--offset',(-i*2.73-.42)+'s');
+    const blade=svgNode(leaf,'g',{class:'eg-leaf-blade'});
+    svgNode(blade,'path',{d:'M3 13 Q1 3 14 2 Q14 14 3 13Z',
+      fill:['#e6aa37','#c87938','#ffe287','#d8ba50'][i%4],stroke:'#925328','stroke-width':.65});
+    svgNode(blade,'path',{d:'M1 15 Q7 8 12 4 M6 10 L6 7 M8 8 L11 8',
+      fill:'none',stroke:'#865226','stroke-width':.8});
+  });
   stage.insertBefore(layer,pins);
 })();
