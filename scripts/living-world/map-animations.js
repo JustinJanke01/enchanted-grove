@@ -232,7 +232,27 @@
       49% {opacity:1;transform:translate(20px,-6px)}
       76% {opacity:.7;transform:translate(11px,-22px)}
     }
+    .eg-map-fx .eg-river {opacity:0}
+    .eg-river .eg-current {
+      animation:egRiverFlow var(--travel) linear var(--phase) infinite paused;
+    }
+    .eg-river .eg-reflection {
+      transform-box:fill-box;transform-origin:center;
+      animation:egBridgeLight var(--travel) ease-in-out var(--phase) infinite paused;
+    }
+    @keyframes egRiverFlow {
+      from {stroke-dashoffset:0}
+      to {stroke-dashoffset:-100}
+    }
+    @keyframes egBridgeLight {
+      0%,100% {opacity:0;transform:scaleX(.25)}
+      35% {opacity:.92;transform:scaleX(1)}
+      67% {opacity:.48;transform:scaleX(.74)}
+    }
     @media (prefers-reduced-motion:no-preference) {
+      #worldMapDrawer.open .eg-river {opacity:1}
+      #worldMapDrawer.open .eg-river .eg-current,
+      #worldMapDrawer.open .eg-river .eg-reflection {animation-play-state:running;}
       #worldMapDrawer.open .eg-meadow-fx .eg-petal-drift,
       #worldMapDrawer.open .eg-meadow-fx .eg-petal-spin,
       #worldMapDrawer.open .eg-meadow-fx .eg-violet-wisp {animation-play-state:running;}
@@ -651,6 +671,44 @@
     wisp.style.setProperty('--lag',(-1.3-i*2.4)+'s');
     svgNode(wisp,'circle',{r:9,fill:'url(#eg-violet-mist)'});
     svgNode(wisp,'path',{d:'M0 3 Q-4 0 1 -5 Q0 -2 2 0 Q3 2 0 3Z',fill:'#fff6ff'});
+  });
+  // River coordinates relative to the central valley crop. Split the paths at
+  // bridge decks, trees and intervening rocks to keep the streaks on water.
+  const river=svgNode(layer,'svg',{class:'eg-river',viewBox:'0 0 940 500',
+    preserveAspectRatio:'none',focusable:'false'});
+  Object.assign(river.style,{left:380/1672*100+'%',top:200/941*100+'%',
+    width:940/1672*100+'%',height:500/941*100+'%'});
+  const runs=[
+    ['M88 230 Q69 236 68 252 T39 270 Q19 285 56 298',4.8],
+    ['M79 242 Q73 262 53 271 Q41 286 69 299 T126 324 Q116 351 150 357',6.3],
+    ['M31 283 Q32 298 75 305 T111 328 Q115 344 133 351',5.2],
+    ['M143 354 Q173 360 187 378 T239 394 Q278 398 303 414 T373 440',8.1],
+    ['M181 387 Q199 405 228 401 M264 407 Q288 430 322 432',4.9],
+    ['M286 437 Q301 441 316 439 M492 448 Q539 463 582 449 T622 432',5.7],
+    ['M517 467 Q551 478 592 462 T612 453',4.4],
+    ['M782 47 Q766 49 766 65 Q769 76 744 87 L727 97 Q718 103 715 128',4.2],
+    ['M770 151 Q791 152 782 167 M791 188 Q799 192 792 199',3.5],
+    ['M861 239 Q837 249 857 260 T895 275',3.6],
+    ['M853 252 Q854 266 880 274',2.9],
+    ['M917 327 Q891 338 862 337 T837 361 Q842 370 815 379',5.2],
+    ['M893 343 Q864 339 854 351 M772 397 Q742 401 708 414',5.8]
+  ];
+  runs.forEach(([d,time],i)=>{
+    const group=svgNode(river,'g',{class:'eg-current',fill:'none','stroke-linecap':'round',
+      'stroke-dasharray':'7 13 2 14 5 12 3 17 6 21'});
+    group.style.setProperty('--travel',time+'s');
+    group.style.setProperty('--phase',(-time*((i*.618+.25)%1))+'s');
+    for(const [color,width,opacity] of [['#88eaff',4,.35],['#edffff',1.45,.87]])
+      svgNode(group,'path',{d,pathLength:100,stroke:color,'stroke-width':width,'stroke-opacity':opacity});
+  });
+  // Short glints in the pools just outside the arches.
+  [[83,230,12],[72,247,16],[47,276,18],[53,290,13],[348,439,17],
+    [508,449,19],[546,462,23],[576,454,16],[858,243,12],[861,262,15],
+    [876,270,11],[856,341,23],[838,352,12]].forEach(([x,y,w],i)=>{
+    const glint=svgNode(river,'path',{class:'eg-reflection',fill:i%3?'#edfaff':'#ffedbb',
+      d:'M'+(x-w/2)+' '+y+' q'+w/2+' -2 '+w+' 0 q-'+w/2+' 2 -'+w+' 0Z'});
+    glint.style.setProperty('--travel',(2.4+i%6*.43)+'s');
+    glint.style.setProperty('--phase',(-i*.91)+'s');
   });
   stage.insertBefore(layer,pins);
 })();
