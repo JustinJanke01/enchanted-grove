@@ -113,8 +113,9 @@
  }
  function gift(){
   if(typeof egWorld==='undefined'||typeof keeper==='undefined')return false;
-  const keys=['Acorns','Moonwood','MoonpetalSilk','Riverglass','Frostcrystal','Sunpetal','Sticks','Gemstones','Brambleberry','Swiftberry','Moonberry','Heartberry','Starberry'];
-  const key=keys[Math.floor(Math.random()*keys.length)];
+  const keys=['Acorns','Moonwood','MoonpetalSilk','Riverglass','Frostcrystal','Sunpetal','Sticks','Brambleberry','Swiftberry','Moonberry','Heartberry','Starberry'];
+  // Reserve 2% of gifts for gemstones. Split the rest evenly.
+  const key=Math.random()<0.02?'Gemstones':keys[Math.floor(Math.random()*keys.length)];
   const amount=key==='Acorns'?25:1;
   const label=({MoonpetalSilk:'Moonpetal Silk',Acorns:'Acorns',Sticks:'Stick',Gemstones:'Gemstone'})[key]||key;
   const general=["Look what I found on my little walk! I thought you might like it.","I tucked a little treasure away just for you.","A tiny surprise for my favorite Keeper!","I brought you a little something. No quest required!","I nearly forgot what was in my pocket. Good thing I remembered!","Some treasures are much nicer when shared.","I thought today could use a little extra magic.","Close your eyes! Oh, wait. You'll need them to open your present."];
