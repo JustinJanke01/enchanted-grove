@@ -16,12 +16,14 @@
   // renderWorkshop's legacy market branch already handles regional stock,
   // regional currency, unlocks, and purchases. Temporarily bypass only the
   // Hearthstead-specific projection to let that established branch render.
+  // Preserve later renderers, including Hearthstead's four furniture tiers.
+  const previousRenderer=window.egRenderMarketplaceV1;
   window.egRenderMarketplaceV1=null;
   try{
    window.renderWorkshop('market');
    return host.innerHTML;
   }finally{
-   window.egRenderMarketplaceV1=wrapped;
+   window.egRenderMarketplaceV1=previousRenderer;
   }
  };
  wrapped.__egRegionalRouting302=true;
