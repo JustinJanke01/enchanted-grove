@@ -900,13 +900,13 @@ button{font:inherit;cursor:pointer;border:0}
  <header class="hearthstead-garden-head"><div><h2>🌱 The Hearthstead Garden</h2><p>A sunny place to plant the seeds you bring home from your travels.</p></div><button onclick="closeHearthsteadGarden()">← Back to World Map</button></header>
  <div class="hearthstead-garden-scene">
   <div class="hearthstead-garden-title"><small>HEARTHSTEAD · A PLACE TO GROW</small><b>The Little Garden</b></div>
-  <button class="hearthstead-garden-bed-link" onclick="openHearthsteadGardenBeds()"><span>🪴</span><b>Visit the Garden Bed</b><small>See your planting beds and gathered seeds</small></button>
-  <div class="hearthstead-garden-pip"><img src="assets/characters/pixel/pip-pixel.png" alt="Pip the hedgehog"><div class="hearthstead-garden-speech"><b>Pip</b><p>Welcome to the garden, Keeper! 🌱 When you explore the regions, you can bring home special berry seeds and plant them here. A few completed household quests will help your plants grow, and when they're ready, you can harvest berries to give your companions a little boost. Take a look at the garden bed whenever you're ready!</p></div></div>
+  <button class="hearthstead-garden-bed-link" onclick="openHearthsteadGardenBeds()"><span>🪴</span><b>Visit the Garden Beds</b><small>See your planting beds and gathered seeds</small></button>
+  <div class="hearthstead-garden-pip"><img src="assets/characters/pixel/pip-pixel.png" alt="Pip the hedgehog"><div class="hearthstead-garden-speech"><b>Pip</b><p>Fern brings seeds home from Whispering Woods. Plant them here, and every quest helps them grow. Nothing withers while you’re away!</p></div></div>
  </div>
  <div class="hearthstead-garden-note">No rush, no withering, and no chores here. Your garden grows along with the adventures you complete.</div>
  <section class="hearthstead-garden-beds-view" id="hearthsteadGardenBedsView" aria-label="Garden beds" hidden>
-  <div class="hearthstead-beds-head"><div><small>YOUR HEARTHSTEAD GARDEN</small><h3>Garden Beds</h3><p>Seeds gathered in Whispering Woods can be brought here and planted.</p></div><button onclick="closeHearthsteadGardenBeds()">Back to garden</button></div>
-  <div class="hearthstead-seed-preview"><b>Seeds in your satchel</b><p id="hearthsteadGardenSeedCounts">Gather berry seeds in Whispering Woods to see them here.</p><small>Plant one seed in each open bed. Five completed household quests help a plant mature. Nothing withers.</small></div>
+  <div class="hearthstead-beds-head"><div><small>YOUR HEARTHSTEAD GARDEN</small><h3>Garden Beds</h3><p>Each completed quest grows every planted bed. Nothing withers.</p></div><button onclick="closeHearthsteadGardenBeds()">Back to garden</button></div>
+  <div class="hearthstead-seed-preview"><b>Seed satchel</b><div id="hearthsteadGardenSeedCounts" role="group" aria-label="Select a seed"></div><div id="seedDetail" role="status"></div></div>
   <div class="hearthstead-bed-grid" id="hearthsteadBedGrid"></div>
  </section>
 </section>
@@ -4790,7 +4790,37 @@ function trailFruit(v){
 
 
 <style id="step148-functional-berry-beds">
-.hearthstead-bed-grid article{align-items:stretch;text-align:left;min-height:190px}.hearthstead-bed-grid article .bed-emoji{font-size:28px;text-align:center}.hearthstead-bed-grid article b{text-align:center}.hearthstead-bed-grid article .bed-status{font:11px/1.45 Arial;color:#68745a;min-height:32px;margin:5px 0}.hearthstead-bed-grid article select,.hearthstead-bed-grid article button{width:100%;padding:9px;border-radius:9px;border:1px solid #cfc5a6;background:#fffdf5;color:#4b5d40;font:11px Arial;margin-top:6px}.hearthstead-bed-grid article button{background:#58754b;color:#fff8e8;border:0;font-weight:bold;cursor:pointer}.hearthstead-bed-grid article button:disabled{opacity:.45;cursor:default}.hearthstead-bed-grid article .bed-progress{height:7px;background:#e5e6d7;border-radius:8px;overflow:hidden;margin:6px 0}.hearthstead-bed-grid article .bed-progress i{display:block;height:100%;background:#8da66b}@media(max-width:650px){.hearthstead-bed-grid{grid-template-columns:1fr}}
+#hearthsteadGardenScreen:has(#hearthsteadGardenBedsView:not([hidden])) :is(.hearthstead-garden-scene,.hearthstead-garden-note){display:none}
+#hearthsteadGardenBedsView{box-sizing:border-box;flex:none;margin:16px auto 32px;color:#354c34}
+#hearthsteadGardenBedsView .hearthstead-seed-preview{margin:4px 0 16px}
+#hearthsteadGardenSeedCounts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#hearthsteadGardenSeedCounts button{font:600 13px Georgia;padding:7px 10px;min-height:40px;background:#fffdf6;border:1px solid #d6c99d;border-radius:14px;color:#425637;cursor:pointer}
+#hearthsteadGardenSeedCounts .trailFruit{zoom:.6}
+#hearthsteadGardenSeedCounts button[aria-pressed=true]{background:#335c3c;color:white;box-shadow:0 0 0 2px #c4a154}
+#seedDetail{font:13px/1.5 Arial;color:#56553c}
+#hearthsteadBedGrid article{overflow:hidden;padding:0;box-shadow:0 4px 9px #394f2b12;align-items:stretch}
+.bedScene{position:relative;aspect-ratio:1.35;background-image:url("assets/world-and-regions/hearthstead-berry-beds.webp");background-size:408% auto;background-position:calc(1% + var(--col)*32.6667%) calc(4.2% + var(--row)*45.8%);background-repeat:no-repeat}
+.bedScene em{position:absolute;left:9px;top:9px;background:#233d27ed;color:#fff6d5;font:700 12px Georgia;border:1px solid #dcc68c;padding:5px 10px;border-radius:18px}
+.bedInfo{padding:12px;display:grid;gap:6px;align-content:center;flex:1}
+#hearthsteadBedGrid .bedInfo b{margin:0;font:700 11px Arial;text-transform:uppercase;letter-spacing:1px;color:#85682f}
+.bedInfo strong{font:700 19px Georgia}
+#hearthsteadBedGrid small{font:12px/1.35 Arial;color:#565d43}
+.bedInfo button{border:0;padding:11px 5px;color:#fff9df;background:#426540;font:bold 14px Georgia;border-radius:10px;cursor:pointer}
+.bedInfo button:disabled{background:#edead8;color:#66694f;cursor:default}
+.bedInfo .bed-progress{height:7px;background:#e3e6d7;border-radius:8px;overflow:hidden}
+.bedInfo .bed-progress i{display:block;height:100%;background:#74974d}
+.enchantedBed:after{content:'✦';position:absolute;top:36%;right:24%;color:white;text-shadow:0 0 5px gold;font-size:21px}
+@media(prefers-reduced-motion:no-preference){.enchantedBed:after{animation:berrySpark 3s ease-in-out infinite}}
+@media(max-width:650px){
+ #hearthsteadGardenBedsView{padding:9px;margin-top:8px}
+ #hearthsteadBedGrid article{display:grid;grid-template-columns:40% 1fr}
+ .bedScene{background-size:408% 306%;align-self:center;aspect-ratio:1.125;border-radius:10px}
+ .bedScene{background-position:calc(1% + var(--col)*32.6667%) calc(1% + var(--row)*49%)}
+ .bedScene em{left:4px;top:4px;font-size:10px;padding:3px 6px}
+ .bedInfo{padding:9px;gap:4px}
+ .bedInfo strong{font-size:16px}
+ #hearthsteadGardenSeedCounts button{font-size:12px;padding:5px 7px}
+}
 </style>
 <script id="step148-functional-berry-beds-logic">
 (function(){
@@ -4800,10 +4830,42 @@ function trailFruit(v){
  let state={beds:{sunny:null,moss:null,trellis:null}};try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&saved.beds)state={...state,...saved,beds:{...state.beds,...saved.beds}}}catch(e){}
  function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
  function seedCount(id){return Math.max(0,Math.floor(Number(egWorld?.berrySeeds?.[id])||0))}
- function render(){const grid=document.getElementById('hearthsteadBedGrid');if(!grid)return;const labels=varieties.filter(v=>seedCount(v.id)>0).map(v=>v.emoji+' '+v.name+' × '+seedCount(v.id));const seedEl=document.getElementById('hearthsteadGardenSeedCounts');if(seedEl)seedEl.textContent=labels.length?labels.join(' · '):'No seeds yet. Send Fern on a Wild Berry Exploration in Whispering Woods to gather your first seeds.';
- grid.innerHTML=beds.map(bed=>{const crop=state.beds[bed.id];if(!crop){const available=varieties.filter(v=>seedCount(v.id)>0);const options=available.map(v=>`<option value="${v.id}">${v.emoji} ${v.name} · ${v.goal||5} quests · ${v.stat}</option>`).join('');return `<article><div class="bed-emoji">🪴</div><b>${bed.name}</b><small>${bed.note}</small><div class="bed-status">${available.length?'An open bed, ready for a seed.':'No seeds available for planting yet.'}</div><select id="egHomeSeed-${bed.id}" aria-label="Choose seed for ${bed.name}" ${available.length?'':'disabled'}>${options||'<option value="">Find seeds in Whispering Woods</option>'}</select><button onclick="egPlantHomeBerry('${bed.id}')" ${available.length?'':'disabled'}>Plant seed</button></article>`;}
- const v=varieties.find(x=>x.id===crop.berry),goal=v.goal||5,progress=Math.min(goal,Math.max(0,Number(crop.questProgress)||0)),pct=progress/goal*100;return `<article><div class="bed-emoji">${v.rarity?trailFruit(v):progress>=goal?'🌿':v.emoji+' 🌱'}</div><b>${bed.name}</b><small>${bed.note}</small><div class="bed-status">${v.name} · ${v.rarity||v.stat}<br>Harvest ×${berryHarvestRange(v).join('–')}<br>${progress>=goal?'Ready to harvest!':progress+' of '+goal+' quests'}</div><div class="bed-progress"><i style="width:${pct}%"></i></div>${progress>=goal?`<button onclick="egHarvestHomeBerry('${bed.id}')">Harvest ${v.name}</button>`:'<button disabled>Growing gently…</button>'}</article>`;}).join('');}
- window.egPlantHomeBerry=function(bedId){const bed=beds.find(x=>x.id===bedId),select=document.getElementById('egHomeSeed-'+bedId),v=varieties.find(x=>x.id===select?.value);if(!bed||state.beds[bedId]||!v)return;egWorld.berrySeeds=egWorld.berrySeeds||{};if(seedCount(v.id)<1)return showToast('You do not have that seed in your satchel.');egWorld.berrySeeds[v.id]=seedCount(v.id)-1;state.beds[bedId]={berry:v.id,questProgress:0,plantedAt:Date.now()};save();egSave();render();if(typeof renderKeeper==='function')renderKeeper();showToast(v.emoji+' '+v.name+' planted in '+bed.name+'! Complete '+(v.goal||5)+' quests to harvest.');};
+ let selectedSeed='';
+ function render(){
+  const grid=document.getElementById('hearthsteadBedGrid');if(!grid)return;
+  const available=varieties.filter(v=>seedCount(v.id)>0);
+  const chosen=available.find(v=>v.id===selectedSeed);
+  if(!chosen)selectedSeed='';
+  const satchel=document.getElementById('hearthsteadGardenSeedCounts');
+  satchel.innerHTML=available.map(v=>`<button type="button" data-seed="${v.id}" aria-pressed="${v===chosen}">${trailFruit(v)} ${v.name} ×${seedCount(v.id)}</button>`).join('');
+  satchel.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
+   selectedSeed=btn.dataset.seed;
+   render();
+   satchel.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+  });
+  const free=beds.some(b=>!state.beds[b.id]);
+  const effect=v=>v.rarity?v.stat:'+10 '+v.stat+' XP';
+  document.getElementById('seedDetail').textContent=chosen?
+    [chosen.rarity||'Common',(chosen.goal||5)+' quests','Harvest ×'+berryHarvestRange(chosen).join('–'),effect(chosen)+' per berry',free?'Choose an empty bed.':'All beds are planted.'].join(' · '):
+    available.length?(free?'Select a seed, then choose a bed.':'Select a seed to preview its benefits.'):'Explore with Fern in Whispering Woods to find seeds.';
+  grid.innerHTML=beds.map(bed=>{
+   const crop=state.beds[bed.id],v=crop&&varieties.find(x=>x.id===crop.berry);
+   const goal=v?.goal||5,n=Math.min(goal,Math.max(0,Number(crop?.questProgress)||0));
+   const ready=n===goal,stage=!v?0:ready?4:n/goal>=.6?3:n/goal>=.3?2:1;
+   const tile=ready?4+varieties.indexOf(v):stage===3&&v.rarity?11:stage;
+   const tag=['Empty','Seedling','Sprout','Flowering','Ready'][stage];
+   const art=`<div class="bedScene ${v?.rarity?'enchantedBed':''}" style="--col:${tile%4};--row:${Math.floor(tile/4)}"><em>${tag}</em></div>`;
+   const body=v?`<strong>${v.name}</strong><small>${v.rarity||'Common'} · Harvest ×${berryHarvestRange(v).join('–')}</small>
+     <div class="bed-progress"><i style="width:${100*n/goal}%"></i></div>
+     <small>${n} / ${goal} quests · ${ready?'Ready to pick':(goal-n)+' left'}</small>
+     ${ready?`<button type="button" onclick="egHarvestHomeBerry('${bed.id}')">Harvest ${v.name}</button>`:`<small>${effect(v)} per berry</small>`}`:
+     `<strong>Open bed</strong><small>${bed.note}</small><button type="button" ${chosen?'':'disabled'} onclick="egPlantHomeBerry('${bed.id}')">${chosen?'Plant '+chosen.name:available.length?'Select a seed above':'No seeds yet'}</button>`;
+   return `<article>${art}<div class="bedInfo"><b>${bed.name}</b>${body}</div></article>`;
+  }).join('');
+ }
+
+
+ window.egPlantHomeBerry=function(bedId){const bed=beds.find(x=>x.id===bedId),v=varieties.find(x=>x.id===selectedSeed);if(!bed||state.beds[bedId]||!v)return;egWorld.berrySeeds=egWorld.berrySeeds||{};if(seedCount(v.id)<1)return showToast('You do not have that seed in your satchel.');egWorld.berrySeeds[v.id]=seedCount(v.id)-1;state.beds[bedId]={berry:v.id,questProgress:0,plantedAt:Date.now()};selectedSeed='';save();egSave();render();if(typeof renderKeeper==='function')renderKeeper();showToast(v.emoji+' '+v.name+' planted in '+bed.name+'! Complete '+(v.goal||5)+' quests to harvest.');};
  window.egHarvestHomeBerry=function(bedId){const crop=state.beds[bedId],v=crop&&varieties.find(x=>x.id===crop.berry);if(!crop||!v||(Number(crop.questProgress)||0)<(v.goal||5))return showToast('This plant needs a few more completed household quests.');const [min,max]=berryHarvestRange(v),amount=min+Math.floor(Math.random()*(max-min+1));egWorld.resources=egWorld.resources||{};egWorld.resources[v.resource]=(Number(egWorld.resources[v.resource])||0)+amount;state.beds[bedId]=null;save();egSave();render();if(typeof renderKeeper==='function')renderKeeper();showToast(v.emoji+' Harvested '+amount+' '+v.name+'! Your companion satchel has been stocked.');};
  function advanceGrowth(){
   let changed=false;
@@ -4820,7 +4882,7 @@ function trailFruit(v){
  // Expose the garden's single growth operation. The final quest hook is installed
  // after every game script so later quest wrappers cannot accidentally bypass it.
  window.egAdvanceHomeBerryGrowth=advanceGrowth;
- const oldOpen=window.openHearthsteadGardenBeds;window.openHearthsteadGardenBeds=function(){if(oldOpen)oldOpen.apply(this,arguments);render();};document.addEventListener('DOMContentLoaded',render);window.egRenderHearthsteadBerryBeds=render;
+ document.addEventListener('DOMContentLoaded',render);window.egRenderHearthsteadBerryBeds=render;
 })();
 </script>
 <script id="step150-moonpetal-forgotten-archive">
@@ -8116,7 +8178,7 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
 (function(){
  window.openHearthsteadGarden=function(){closePanels();closeGreatLibrary();document.getElementById('hearthsteadGardenScreen').classList.add('open');document.getElementById('hearthsteadGardenBedsView').hidden=true;};
  window.closeHearthsteadGarden=function(){document.getElementById('hearthsteadGardenScreen').classList.remove('open');document.getElementById('hearthsteadGardenBedsView').hidden=true;};
- window.openHearthsteadGardenBeds=function(){const panel=document.getElementById('hearthsteadGardenBedsView');panel.hidden=false;const seeds=egWorld?.berrySeeds||{};const labels=[['brambleberry','Brambleberry'],['swiftberry','Swiftberry'],['moonberry','Moonberry'],['heartberry','Heartberry'],['starberry','Starberry'],...rareTrailBerries.map(v=>[v.id,v.name])];const found=labels.filter(([id])=>Number(seeds[id])>0).map(([id,name])=>name+' × '+Math.floor(Number(seeds[id])));document.getElementById('hearthsteadGardenSeedCounts').textContent=found.length?found.join(' · '):'No seeds yet. Send Fern on a Wild Berry Exploration in Whispering Woods to gather your first seeds.';panel.scrollIntoView({behavior:'smooth',block:'nearest'});};
+ window.openHearthsteadGardenBeds=function(){const panel=document.getElementById('hearthsteadGardenBedsView');panel.hidden=false;window.egRenderHearthsteadBerryBeds();document.getElementById('hearthsteadGardenScreen').scrollTop=0;};
  window.closeHearthsteadGardenBeds=function(){document.getElementById('hearthsteadGardenBedsView').hidden=true;};
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.getElementById('hearthsteadGardenScreen')?.classList.contains('open'))closeHearthsteadGarden();});
 })();
