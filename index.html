@@ -780,7 +780,7 @@ button{font:inherit;cursor:pointer;border:0}
    board.querySelector('#egHaCount').textContent=idle?idle+' idle':'All active';
   }catch(err){board.querySelector('#egHaCount').textContent='Tap to explore'}
  }
- garden.addEventListener('click',()=>{if(typeof openHearthsteadGarden==='function'){openHearthsteadGarden();if(typeof openHearthsteadGardenBeds==='function')openHearthsteadGardenBeds()}});
+ garden.addEventListener('click',()=>{if(typeof openHearthsteadGarden==='function'){openHearthsteadGarden()}});
  expedition.addEventListener('click',()=>{if(typeof openCreatureExpeditions==='function')openCreatureExpeditions()});
  training.addEventListener('click',()=>{if(training.disabled)return;if(typeof openCrystalbrookScene==='function')openCrystalbrookScene()});
  document.addEventListener('click',e=>{if(!board.contains(e.target)||e.target.closest('.eg-ha-item'))board.open=false;setTimeout(update,0)});
@@ -897,15 +897,15 @@ button{font:inherit;cursor:pointer;border:0}
 
 
 <section class="hearthstead-garden-screen" id="hearthsteadGardenScreen" aria-label="Hearthstead Garden">
- <header class="hearthstead-garden-head"><div><h2>🌱 The Hearthstead Garden</h2><p>A sunny place to plant the seeds you bring home from your travels.</p></div><button onclick="closeHearthsteadGarden()">← Back to World Map</button></header>
- <div class="hearthstead-garden-scene">
-  <div class="hearthstead-garden-title"><small>HEARTHSTEAD · A PLACE TO GROW</small><b>The Little Garden</b></div>
-  <button class="hearthstead-garden-bed-link" onclick="openHearthsteadGardenBeds()"><span>🪴</span><b>Visit the Garden Beds</b><small>See your planting beds and gathered seeds</small></button>
-  <div class="hearthstead-garden-pip"><img src="assets/characters/pixel/pip-pixel.png" alt="Pip the hedgehog"><div class="hearthstead-garden-speech"><b>Pip</b><p>Fern brings seeds home from Whispering Woods. Plant them here, and every quest helps them grow. Nothing withers while you’re away!</p></div></div>
- </div>
- <div class="hearthstead-garden-note">No rush, no withering, and no chores here. Your garden grows along with the adventures you complete.</div>
+ <header class="hearthstead-garden-head"><div><h2>🌱 The Hearthstead Garden</h2></div><button onclick="closeHearthsteadGarden()">← Back</button></header>
+
+
+
+
+
+
  <section class="hearthstead-garden-beds-view" id="hearthsteadGardenBedsView" aria-label="Garden beds" hidden>
-  <div class="hearthstead-beds-head"><div><small>YOUR HEARTHSTEAD GARDEN</small><h3>Garden Beds</h3><p>Each completed quest grows every planted bed. Nothing withers.</p></div><button onclick="closeHearthsteadGardenBeds()">Back to garden</button></div>
+  <div class="bedsPip"><img src="assets/characters/pixel/pip-pixel.png" alt="Pip the hedgehog"><div class="bedsSpeech"><b>Pip</b><p>“Pick a seed from Fern’s travels, then choose an empty bed. Every quest helps all your plants grow, and nothing withers while you’re away! Tap 🫐 to see your harvest.”</p></div></div>
   <div class="hearthstead-seed-preview"><b>Seed satchel</b><div id="hearthsteadGardenSeedCounts" role="group" aria-label="Select a seed"></div><div id="seedDetail" role="status"></div></div>
   <div class="hearthstead-bed-grid" id="hearthsteadBedGrid"></div>
  </section>
@@ -4791,7 +4791,15 @@ function trailFruit(v){
 
 
 <style id="step148-functional-berry-beds">
-#hearthsteadGardenScreen:has(#hearthsteadGardenBedsView:not([hidden])) :is(.hearthstead-garden-scene,.hearthstead-garden-note){display:none}
+#hearthsteadGardenScreen{padding-top:54px}
+#hearthsteadGardenScreen>header{flex:none}
+#hearthsteadGardenBedsView .bedsPip{display:flex;align-items:center;gap:14px;margin:0 auto 14px}
+.bedsPip img{width:clamp(68px,12vw,104px);height:auto}
+.bedsSpeech{position:relative;background:#fffbef;border:1px solid #d5b974;border-radius:18px;padding:12px 16px;color:#344e37;font:15px/1.45 Georgia}
+.bedsSpeech p{margin:3px 0 0}
+.bedsSpeech b{color:#84602d}
+#hearthsteadBedGrid .harvestReceipt{background:#e5f1d6;color:#31562e;padding:8px;border-radius:10px;font:700 15px Georgia}
+@media(max-width:700px){#hearthsteadGardenScreen{padding-top:0;padding-bottom:calc(64px + env(safe-area-inset-bottom))}.bedsSpeech{font-size:13px;padding:10px}#hearthsteadGardenBedsView .bedsPip{gap:7px}}
 #hearthsteadGardenBedsView{box-sizing:border-box;flex:none;margin:16px auto 32px;color:#354c34}
 #hearthsteadGardenBedsView .hearthstead-seed-preview{margin:4px 0 16px}
 #hearthsteadGardenSeedCounts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
@@ -4831,6 +4839,7 @@ function trailFruit(v){
  let state={beds:{sunny:null,moss:null,trellis:null}};try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&saved.beds)state={...state,...saved,beds:{...state.beds,...saved.beds}}}catch(e){}
  function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
  function seedCount(id){return Math.max(0,Math.floor(Number(egWorld?.berrySeeds?.[id])||0))}
+ const receipts={};
  let selectedSeed='';
  function render(){
   const grid=document.getElementById('hearthsteadBedGrid');if(!grid)return;
@@ -4860,14 +4869,14 @@ function trailFruit(v){
      <div class="bed-progress"><i style="width:${100*n/goal}%"></i></div>
      <small>${n} / ${goal} quests · ${ready?'Ready to pick':(goal-n)+' left'}</small>
      ${ready?`<button type="button" onclick="egHarvestHomeBerry('${bed.id}')">Harvest ${v.name}</button>`:`<small>${effect(v)} per berry</small>`}`:
-     `<strong>Open bed</strong><small>${bed.note}</small><button type="button" ${chosen?'':'disabled'} onclick="egPlantHomeBerry('${bed.id}')">${chosen?'Plant '+chosen.name:available.length?'Select a seed above':'No seeds yet'}</button>`;
+     `<strong>Open bed</strong>${receipts[bed.id]?'<div class="harvestReceipt" role="status">'+receipts[bed.id]+'</div>':'<small>'+bed.note+'</small>'}<button type="button" ${chosen?'':'disabled'} onclick="egPlantHomeBerry('${bed.id}')">${chosen?'Plant '+chosen.name:available.length?'Select a seed above':'No seeds yet'}</button>`;
    return `<article>${art}<div class="bedInfo"><b>${bed.name}</b>${body}</div></article>`;
   }).join('');
  }
 
 
- window.egPlantHomeBerry=function(bedId){const bed=beds.find(x=>x.id===bedId),v=varieties.find(x=>x.id===selectedSeed);if(!bed||state.beds[bedId]||!v)return;egWorld.berrySeeds=egWorld.berrySeeds||{};if(seedCount(v.id)<1)return showToast('You do not have that seed in your satchel.');egWorld.berrySeeds[v.id]=seedCount(v.id)-1;state.beds[bedId]={berry:v.id,questProgress:0,plantedAt:Date.now()};selectedSeed='';save();egSave();render();if(typeof renderKeeper==='function')renderKeeper();showToast(v.emoji+' '+v.name+' planted in '+bed.name+'! Complete '+(v.goal||5)+' quests to harvest.');};
- window.egHarvestHomeBerry=function(bedId){const crop=state.beds[bedId],v=crop&&varieties.find(x=>x.id===crop.berry);if(!crop||!v||(Number(crop.questProgress)||0)<(v.goal||5))return showToast('This plant needs a few more completed household quests.');const [min,max]=berryHarvestRange(v),amount=min+Math.floor(Math.random()*(max-min+1));egWorld.resources=egWorld.resources||{};egWorld.resources[v.resource]=(Number(egWorld.resources[v.resource])||0)+amount;state.beds[bedId]=null;save();egSave();render();if(typeof renderKeeper==='function')renderKeeper();showToast(v.emoji+' Harvested '+amount+' '+v.name+'! Your companion satchel has been stocked.');};
+ window.egPlantHomeBerry=function(bedId){const bed=beds.find(x=>x.id===bedId),v=varieties.find(x=>x.id===selectedSeed);if(!bed||state.beds[bedId]||!v)return;egWorld.berrySeeds=egWorld.berrySeeds||{};if(seedCount(v.id)<1)return showToast('You do not have that seed in your satchel.');egWorld.berrySeeds[v.id]=seedCount(v.id)-1;delete receipts[bedId];state.beds[bedId]={berry:v.id,questProgress:0,plantedAt:Date.now()};selectedSeed='';save();egSave();render();if(typeof renderKeeper==='function')renderKeeper();showToast(v.emoji+' '+v.name+' planted in '+bed.name+'! Complete '+(v.goal||5)+' quests to harvest.');};
+ window.egHarvestHomeBerry=function(bedId){const crop=state.beds[bedId],v=crop&&varieties.find(x=>x.id===crop.berry);if(!crop||!v||(Number(crop.questProgress)||0)<(v.goal||5))return showToast('This plant needs a few more completed household quests.');const [min,max]=berryHarvestRange(v),amount=min+Math.floor(Math.random()*(max-min+1));egWorld.resources=egWorld.resources||{};egWorld.resources[v.resource]=(Number(egWorld.resources[v.resource])||0)+amount;receipts[bedId]=v.emoji+' +'+amount+' '+v.name+' harvested';state.beds[bedId]=null;save();egSave();render();if(typeof renderKeeper==='function')renderKeeper();showToast(v.emoji+' Harvested '+amount+' '+v.name+'! Your companion satchel has been stocked.');};
  function advanceGrowth(){
   let changed=false;
   beds.forEach(b=>{
@@ -8158,11 +8167,11 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
 </style>
 <script id="step147-hearthstead-garden-scene-logic">
 (function(){
- window.openHearthsteadGarden=function(){closePanels();closeGreatLibrary();document.getElementById('hearthsteadGardenScreen').classList.add('open');document.getElementById('hearthsteadGardenBedsView').hidden=true;};
+ window.openHearthsteadGarden=function(){closePanels();closeGreatLibrary();document.getElementById('hearthsteadGardenScreen').classList.add('open');window.openHearthsteadGardenBeds();};
  window.closeHearthsteadGarden=function(){document.getElementById('hearthsteadGardenScreen').classList.remove('open');document.getElementById('hearthsteadGardenBedsView').hidden=true;};
  window.openHearthsteadGardenBeds=function(){const panel=document.getElementById('hearthsteadGardenBedsView');panel.hidden=false;window.egRenderHearthsteadBerryBeds();document.getElementById('hearthsteadGardenScreen').scrollTop=0;};
- window.closeHearthsteadGardenBeds=function(){document.getElementById('hearthsteadGardenBedsView').hidden=true;};
- document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.getElementById('hearthsteadGardenScreen')?.classList.contains('open'))closeHearthsteadGarden();});
+ window.closeHearthsteadGardenBeds=window.closeHearthsteadGarden;
+ document.addEventListener('keydown',function(e){if(!e.defaultPrevented&&e.key==='Escape'&&document.getElementById('hearthsteadGardenScreen')?.classList.contains('open'))closeHearthsteadGarden();});
 })();
 </script>
 
@@ -11172,7 +11181,7 @@ for(const id of ['spatialObjects','roomSpatialObjects']){const layer=document.ge
 <script src="scripts/ancient-ward-fireplace-animation.js?v=1"></script>
 <script src="scripts/five-realms-tapestry-animation.js?v=1"></script>
 <script src="scripts/worldtree-sanctuary-seat-animation.js?v=1"></script>
-<script src="scripts/resource-hud.js?v=1"></script>
+<script src="scripts/resource-hud.js?v=2"></script>
 <script src="scripts/living-world/world-camera.js?v=5"></script>
 <script src="scripts/living-world/map-animations.js?v=12"></script>
 <script src="scripts/living-world/animation-quality.js?v=1"></script>

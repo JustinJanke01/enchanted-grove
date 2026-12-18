@@ -4,6 +4,10 @@
   const map=document.getElementById('worldMapDrawer');
   const style=document.createElement('style');style.id='eg-global-resource-hud-style';
   style.textContent=`
+    #egGlobalResourceHUD .eg-resource-chip[hidden]{display:none!important}
+    #egGlobalResourceHUD .eg-hud-toggle[aria-expanded=true]{background:#dfebce}
+    @media(max-width:440px){#egGlobalResourceHUD .eg-hud-toggle-label{display:none}}
+    @media(max-width:340px){#egGlobalResourceHUD #egGlobalQuestLog strong{display:none}}
     .app>.topbar>.resources{visibility:hidden}
     #egGlobalResourceHUD{position:fixed;z-index:2147483000;top:max(4px,env(safe-area-inset-top));bottom:auto;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 16px);box-sizing:border-box;color:#344a36;font:700 12px Georgia,serif;isolation:isolate}
     #egGlobalResourceHUD .eg-hud-row{display:flex;align-items:center;gap:5px;padding:5px;border:1px solid #b69b62;border-radius:13px;background:linear-gradient(145deg,#fff6df,#e9e8d3);box-shadow:0 3px 12px #15251955,inset 0 1px #fffdf3;max-width:100%;box-sizing:border-box}
@@ -44,36 +48,56 @@
   const row=document.createElement('div');row.className='eg-hud-row';
   const toggle=document.createElement('button');toggle.type='button';toggle.className='eg-hud-toggle';toggle.setAttribute('aria-controls','egResourceSatchel');toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Expand resource balances');
   const mini={};
-  for(const key of ['Acorns','Gemstones']){
+  for(const key of ['Acorns']){
     const def=defs.find(d=>d[0]===key),span=document.createElement('span');span.className='eg-hud-summary';
     const icon=document.createElement('span'),value=document.createElement('span');icon.textContent=def[1];icon.setAttribute('aria-hidden','true');value.textContent='0';span.append(icon,value);toggle.append(span);mini[key]={span,value};
   }
   const toggleLabel=document.createElement('span');toggleLabel.className='eg-hud-toggle-label';toggleLabel.textContent='Resources';
   const chevron=document.createElement('span');chevron.className='eg-hud-chevron';chevron.setAttribute('aria-hidden','true');chevron.textContent='⌄';toggle.append(toggleLabel,chevron);
   const quest=document.createElement('button');quest.type='button';quest.id='egGlobalQuestLog';quest.setAttribute('aria-label','Open Quest Log');quest.innerHTML='<span aria-hidden="true">📜</span><strong>Quest Log</strong>';
-  row.append(toggle,quest);
+  const basket=document.createElement('button');
+  basket.type='button';basket.className='eg-hud-toggle';basket.title='Berry basket';
+  basket.setAttribute('aria-controls','egResourceSatchel');
+  basket.innerHTML='<span aria-hidden="true">🫐</span><span class="eg-hud-summary">0</span>';
+  const total=basket.lastElementChild;
+  row.append(toggle,basket,quest);
   const panel=document.createElement('div');panel.id='egResourceSatchel';panel.className='eg-hud-panel';panel.hidden=true;panel.setAttribute('role','region');panel.setAttribute('aria-label','All resource balances');
   const heading=document.createElement('div');heading.className='eg-hud-heading';heading.textContent='Resource Satchel';
   const close=document.createElement('button');close.type='button';close.className='eg-hud-close';close.textContent='×';close.setAttribute('aria-label','Close resource balances');heading.append(close);
   const grid=document.createElement('div');grid.className='eg-hud-grid';
-  const chips=defs.map(([key,icon,label])=>{
+  const berries=[['Brambleberry','🫐'],['Swiftberry','🍓'],['Moonberry','🌙'],['Heartberry','❤️'],['Starberry','⭐'],['Goldenberry','🌟'],['Prismberry','🌈']];
+  const chips=defs.concat(berries).map(([key,icon,label=key],index)=>{
     const chip=document.createElement('div');chip.className='eg-resource-chip';
     const symbol=document.createElement('span');symbol.className='eg-hud-icon';symbol.textContent=icon;symbol.setAttribute('aria-hidden','true');
     const group=document.createElement('span');group.className='eg-hud-value-group';
     const name=document.createElement('span');name.className='eg-hud-label';name.textContent=label;
     const value=document.createElement('span');value.className='eg-hud-value';value.textContent='0';
-    group.append(name,value);chip.append(symbol,group);grid.append(chip);return {key,label,chip,value};
+    group.append(name,value);chip.append(symbol,group);grid.append(chip);return {key,label,chip,value,fruit:index>=defs.length};
   });
   panel.append(heading,grid);bar.append(row,panel);document.body.append(bar);
-  function setExpanded(open,focus=false){
-    panel.hidden=!open;toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',(open?'Collapse':'Expand')+' resource balances');
+  let fruitView=false;
+  function setExpanded(open,focus=false,fruit=false){
+    const previous=fruitView?basket:toggle;
+    fruitView=fruit;
+    panel.hidden=!open;
+    toggle.setAttribute('aria-expanded',String(open&&!fruit));
+    toggle.setAttribute('aria-label',(open&&!fruit?'Collapse':'Expand')+' resource balances');
+    basket.setAttribute('aria-expanded',String(open&&fruit));
+    const title=fruit?'Berry Basket':'Resource Satchel';
+    heading.firstChild.textContent=title;
+    panel.setAttribute('aria-label',title);
+    close.setAttribute('aria-label','Close '+title);
+    for(const c of chips)c.chip.hidden=c.fruit!==fruit;
+    panel.scrollTop=0;
     const rises=bar.classList.contains('map-docked')||matchMedia('(max-width:700px)').matches;
-    chevron.textContent=(open!==rises)?'⌃':'⌄';
-    if(focus)toggle.focus();
+    chevron.textContent=((open&&!fruit)!==rises)?'⌃':'⌄';
+    if(focus)previous.focus();
   }
-  toggle.addEventListener('click',()=>setExpanded(panel.hidden));close.addEventListener('click',()=>setExpanded(false,true));
+  toggle.addEventListener('click',()=>{sync();setExpanded(panel.hidden||fruitView)});
+  basket.addEventListener('click',()=>{sync();setExpanded(panel.hidden||!fruitView,false,true)});
+  close.addEventListener('click',()=>setExpanded(false,true));
   document.addEventListener('pointerdown',e=>{if(!panel.hidden&&!bar.contains(e.target))setExpanded(false);});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.stopPropagation();setExpanded(false,true);}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.preventDefault();e.stopImmediatePropagation();setExpanded(false,true);}},true);
   quest.addEventListener('click',()=>{
     setExpanded(false);const drawer=document.getElementById('questDrawer');
     if(drawer?.classList.contains('open')){drawer.classList.remove('open');document.getElementById('backdrop')?.classList.remove('open');return;}
@@ -81,9 +105,10 @@
   });
   const compact=new Intl.NumberFormat(undefined,{notation:'compact',maximumFractionDigits:1});
   function sync(){
-    for(const {key,label,chip,value} of chips){
+    let sum=0;
+    for(const {key,label,chip,value,fruit} of chips){
       const amount=key==='Acorns'?(typeof keeper!=='undefined'?keeper.acorns:0):(typeof egWorld!=='undefined'?egWorld.resources?.[key]:0);
-      const n=Number(amount)||0;const full=n.toLocaleString('en-US');
+      const n=Number(amount)||0;if(fruit)sum+=n;const full=n.toLocaleString('en-US');
       if(value.textContent!==full)value.textContent=full;
       if(mini[key]){
         const summary=n>9999?compact.format(n):full;
@@ -92,6 +117,10 @@
         mini[key].span.setAttribute('aria-label',label+': '+full);
       }
     }
+    const display=sum>9999?compact.format(sum):sum.toLocaleString('en-US');
+    if(total.textContent!==display)total.textContent=display;
+    const label='Berry basket, '+sum+' harvested';
+    if(basket.getAttribute('aria-label')!==label)basket.setAttribute('aria-label',label);
   }
   let scheduled=0;
   function measure(){
@@ -107,6 +136,6 @@
   }
   if(map)new MutationObserver(mode).observe(map,{attributes:true,attributeFilter:['class']});
   if(typeof ResizeObserver!=='undefined')new ResizeObserver(schedule).observe(row);
-  window.addEventListener('resize',()=>{setExpanded(!panel.hidden);schedule();});
+  window.addEventListener('resize',()=>{setExpanded(!panel.hidden,false,fruitView);schedule();});
   sync();mode();setExpanded(false);setInterval(sync,250);
 })();
