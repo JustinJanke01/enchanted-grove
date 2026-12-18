@@ -28,6 +28,7 @@ for(const key of ['syncCraftedDecorDefs','renderSpatial','renderHomeSpatial','op
  window[key]=function(){const result=original.apply(this,arguments);apply();return result;};
 }
 window.egRecipeArtworkReconciliation={
+ paths:Object.freeze({...paths}),
  total:Object.keys(paths).length,
  regionalBlends:Object.keys(paths).filter(id=>id.startsWith('blend-')).length,
  gemstoneWonders:Object.keys(paths).filter(id=>id.startsWith('gem-')).length,

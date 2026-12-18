@@ -4926,16 +4926,51 @@ function trailFruit(v){
  const KEY='egCloverArchiveExpeditionV1';
  const knownKey='enchantedGroveKnownRecipesV1';
  const style=document.createElement('style');
- style.textContent=`.eg-archive-screen{position:fixed;inset:0;z-index:180;display:none;align-items:center;justify-content:center;padding:16px;background:#17251dcc;overflow:auto}.eg-archive-screen.open{display:flex}.eg-archive-card{width:min(620px,100%);max-height:92vh;overflow:auto;border:2px solid #c8ad73;border-radius:20px;background:linear-gradient(155deg,#fff9e9,#e9eedf);color:#46543c;box-shadow:0 16px 55px #101b17aa}.archive-guide{display:flex;gap:10px;align-items:center;background:#f5ecdf;border-radius:14px;padding:10px;margin:12px 0 16px}.archive-guide img{width:54px;height:54px;object-fit:contain}.archive-guide p{margin:3px 0 0}.archive-guide b{color:#794662;font:700 16px Georgia}#archiveCount label{display:flex;justify-content:space-between;font:14px Georgia}#archiveProgress{display:block;width:100%;height:9px;margin-top:7px;accent-color:#85567c}.eg-archive-actions button:disabled{background:#dad8cc;color:#565745;cursor:default}.eg-archive-card>img{display:block;width:100%;height:185px;object-fit:cover}.eg-archive-copy{padding:18px}.eg-archive-copy small{font:700 9px Arial;letter-spacing:2px;color:#98784a}.eg-archive-copy h2{font:700 25px Georgia;margin:6px 0;color:#425b3d}.eg-archive-copy p{font:13px/1.5 Arial;color:#6d6a55}.eg-archive-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.eg-archive-actions button{border:0;border-radius:20px;padding:11px 15px;background:#627d4e;color:#fff9e8;font:bold 12px Arial;cursor:pointer}.eg-archive-actions button.secondary{background:#e7dfc8;color:#4e573e}.eg-archive-result{display:flex;align-items:center;gap:12px;margin-top:14px;padding:13px;border:1px solid #d3bd83;border-radius:13px;background:#fffdf3}.eg-archive-result .icon{font-size:34px}.eg-archive-result b{display:block;font:700 16px Georgia;color:#455e3d}.eg-archive-result small{display:block;margin-top:4px;font:10px Arial;letter-spacing:0;color:#83765a}.eg-archive-result[hidden]{display:none}.eg-meadow-archive-button{background:#f6e8c7!important;color:#344b36!important;border:1px solid #c8ad73!important}`;
+ style.textContent=`.eg-archive-screen{position:fixed;inset:0;z-index:180;display:none;align-items:center;justify-content:center;padding:16px;background:#17251dcc;overflow:auto}.eg-archive-screen.open{display:flex}.eg-archive-card{width:min(620px,100%);max-height:92vh;overflow:auto;border:2px solid #c8ad73;border-radius:20px;background:linear-gradient(155deg,#fff9e9,#e9eedf);color:#46543c;box-shadow:0 16px 55px #101b17aa}.archive-guide{display:flex;gap:10px;align-items:center;background:#f5ecdf;border-radius:14px;padding:10px;margin:12px 0 16px}.archive-guide img{width:54px;height:54px;object-fit:contain}.archive-guide p{margin:3px 0 0}.archive-guide b{color:#794662;font:700 16px Georgia}#archiveCount label{display:flex;justify-content:space-between;font:14px Georgia}#archiveProgress{display:block;width:100%;height:9px;margin-top:7px;accent-color:#85567c}.eg-archive-actions button:disabled{background:#dad8cc;color:#565745;cursor:default}.eg-archive-card>img{display:block;width:100%;height:185px;object-fit:cover}.eg-archive-copy{padding:18px}.eg-archive-copy small{font:700 9px Arial;letter-spacing:2px;color:#98784a}.eg-archive-copy h2{font:700 25px Georgia;margin:6px 0;color:#425b3d}.eg-archive-copy p{font:13px/1.5 Arial;color:#6d6a55}.eg-archive-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.eg-archive-actions button{border:0;border-radius:20px;padding:11px 15px;background:#627d4e;color:#fff9e8;font:bold 12px Arial;cursor:pointer}.eg-archive-actions button.secondary{background:#e7dfc8;color:#4e573e}.eg-archive-result{display:flex;align-items:center;gap:12px;margin-top:14px;padding:13px;border:1px solid #d3bd83;border-radius:13px;background:#fffdf3}#egArchiveIcon{flex:0 0 clamp(82px,25vw,128px);aspect-ratio:1;overflow:hidden;display:grid;grid-template:100% / 100%;place-items:center;min-width:0}
+#egArchiveIcon img{width:100%;height:100%;object-fit:contain;display:block}
+#egArchiveResult{position:relative;overflow:hidden}
+#egArchiveResult.rare{background:radial-gradient(ellipse at 20% 50%,#fff8ca,#f6e5ff 74%);border:2px solid #b38a3e;box-shadow:0 0 14px #d6ab5355}
+#egArchiveResult.rare b{color:#522a67;font-size:18px}
+#egArchiveResult.rare small{color:#614672}
+#egArchiveResult .rarity{display:none}
+#egArchiveResult.rare .rarity{display:inline-block;background:#59346c;color:#fff0b4;border-radius:9px;padding:5px 8px;margin-bottom:7px;font:700 11px/1.3 Georgia}
+@media(prefers-reduced-motion:no-preference){
+ #egArchiveResult.rare:not([hidden])::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,#ffed9dbb 50%,transparent 65%);animation:archiveShine 1.4s ease-out both}
+}
+@keyframes archiveShine{from{transform:translateX(-110%)}to{transform:translateX(110%)}}
+.eg-archive-result .icon{font-size:34px}.eg-archive-result b{display:block;font:700 16px Georgia;color:#455e3d}.eg-archive-result small{display:block;margin-top:4px;font:10px Arial;letter-spacing:0;color:#83765a}.eg-archive-result[hidden]{display:none}.eg-meadow-archive-button{background:#f6e8c7!important;color:#344b36!important;border:1px solid #c8ad73!important}`;
  document.head.appendChild(style);
  const modal=document.createElement('section');modal.id='egCloverArchiveScreen';modal.className='eg-archive-screen';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','The Forgotten Archive');
  modal.innerHTML=`<div class="eg-archive-card"><img src="assets/world-and-regions/moonpetal-twilight.webp" alt="" style="height:clamp(75px,18dvh,155px);object-position:75% 20%"><div class="eg-archive-copy"><small>MOONPETAL MEADOW</small><h2>The Forgotten Archive</h2>
  <div class="archive-guide"><img src="assets/characters/pixel/clover-pixel.png" alt=""><div><b>Clover</b><p>“I can bring back one new recipe each day. Look for it in your Workshop book!”</p></div></div>
  <div id="archiveCount" hidden><label for="archiveProgress">Recipes discovered <strong id="archiveTally"></strong></label><progress id="archiveProgress"></progress></div>
- <p id="egArchiveStatus" role="status"></p><div class="eg-archive-result" id="egArchiveResult" hidden><span class="icon" id="egArchiveIcon">✧</span><div><b id="egArchiveRecipe"></b><small>NEW RECIPE ADDED TO YOUR WORKSHOP BOOK</small></div></div><div class="eg-archive-actions"><button id="egSendClover">🌸 Send Clover exploring</button><button class="secondary" onclick="closeCloverArchive()">Return to Meadow</button></div></div></div>`;
+ <p id="egArchiveStatus" role="status"></p><div class="eg-archive-result" id="egArchiveResult" role="status" aria-live="polite" hidden><span class="icon" id="egArchiveIcon" aria-hidden="true"></span><div><span class="rarity">✦ Rare Gemstone Recipe</span><b id="egArchiveRecipe"></b><small>NEW RECIPE ADDED TO YOUR WORKSHOP BOOK</small></div></div><div class="eg-archive-actions"><button id="egSendClover">🌸 Send Clover exploring</button><button class="secondary" onclick="closeCloverArchive()">Return to Meadow</button></div></div></div>`;
  document.body.appendChild(modal);
  window.openCloverArchive=function(){modal.classList.add('open');refresh();};
  window.closeCloverArchive=function(){modal.classList.remove('open');};
+ function revealArchiveRecipe(item){
+   const card=document.getElementById('egArchiveResult'),art=document.getElementById('egArchiveIcon');
+   const rare=item.recipeLine==='gemstone-wonder'||!!window.egGemstoneRecipeIds?.includes(item.id);
+   card.classList.toggle('rare',rare);
+   document.getElementById('egArchiveRecipe').textContent=item.name;
+   art.replaceChildren();
+   art.style.background='';
+   const index=['shared-starlight-medley','shared-brambleburst-tart','shared-heartblossom-preserve','shared-wayfinders-compass'].indexOf(item.id);
+   if(index>=0){
+    art.style.background='url("assets/world-and-regions/archive-discoveries.webp") '+(index%2*100)+'% '+(index>1?100:0)+'% / 200% 200% no-repeat';
+   }else{
+    const path=window.egRecipeArtworkReconciliation?.paths?.[item.id]||window.egCanonicalDecorationById?.[item.id]?.artwork?.asset||item.asset;
+    if(path){
+     const img=new Image();
+     img.alt='';
+     img.onerror=()=>{if(art.contains(img))art.textContent=item.icon||'✧'};
+     img.src=path.startsWith('assets/')?path:'assets/'+(path.includes('/')?'':'decorations/moonpetal-meadow/')+path;
+     art.append(img);
+    }else art.textContent=item.icon||'✧';
+   }
+   card.hidden=false;
+   card.scrollIntoView?.({block:'nearest'});
+ }
  function getRecipePool(){const ids=window.egMoonpetalAllowedRecipeIds||[];return [...(typeof recipes!=='undefined'?recipes:[]),...(typeof decorCatalog!=='undefined'?decorCatalog:[])].filter(x=>ids.includes(x.id));}
  function refresh(){
    const last=localStorage.getItem(KEY)||'';const today=localDayKey();
@@ -4956,8 +4991,7 @@ function trailFruit(v){
    const item=undiscovered[Math.floor(Math.random()*undiscovered.length)];
    if(typeof window.egLearnRecipe!=='function'||!window.egLearnRecipe(item.id,'meadow')){document.getElementById('egArchiveStatus').textContent='Clover could not add that recipe just yet. Please try again.';return;}
    localStorage.setItem(KEY,today);
-   document.getElementById('egArchiveIcon').textContent=item.icon||'✧';document.getElementById('egArchiveRecipe').textContent=item.name;
-   document.getElementById('egArchiveResult').hidden=false;
+   revealArchiveRecipe(item);
    document.getElementById('egArchiveStatus').textContent='Clover returns with a little dust on her paws and a recipe tucked safely between the pages!';
    this.disabled=true;this.textContent='Clover has explored today';
  });
@@ -9561,7 +9595,7 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
 <script src="scripts/step304-decorate-rotation.js"></script>
 <script src="scripts/step305-regional-shop-artwork-paths.js?v=2"></script>
 <script src="scripts/step306-frostfall-artwork-reconciliation.js"></script>
-<script src="scripts/step307-recipe-artwork-reconciliation.js"></script>
+<script src="scripts/step307-recipe-artwork-reconciliation.js?v=archive1"></script>
 
 
 <style id="eg-decorate-aspect-ratio-fix">
