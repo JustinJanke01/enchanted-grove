@@ -802,8 +802,8 @@ button{font:inherit;cursor:pointer;border:0}
 
 <section class="woods-scene" id="woodsScene" aria-label="Whispering Woods">
  <header class="woods-head"><div><h2>🌲 Whispering Woods</h2><p>Drag to explore · Tap a place to visit</p><p id="woodsStageSubtitle">An ancient woodland waiting to whisper again</p></div><div style="display:flex;gap:8px;align-items:center"><button onclick="closeWhisperingWoodsScene()">← Back to World Map</button></div></header>
- <div class="woods-stage"><div class="woods-art-wrap stage-quiet" id="woodsArtWrap"><img class="woods-art" src="assets/world-and-regions/whispering-woods-clearing.webp" alt="Woodland Weavery to the left, berry garden to the right and Fern’s pond below"><div class="woods-magic" id="woodsMagic"></div></div></div>
- <section id="woodsBerryGarden" class="woods-berry-area" aria-label="Whispering Woods berry garden"><div class="woods-berry-intro"><div><span class="woods-berry-kicker">A woodland gathering place</span><h3>🫐 The Wild Berry Garden</h3><p>Fern knows the hidden paths where magical berry seeds take root. Send her on a little gathering expedition and she will return right away with three seeds for your Hearthstead garden.</p></div><span class="woods-berry-mark">🌿</span></div><div id="woodsBerrySeedPatches" class="woods-berry-patches"></div><p class="woods-berry-footnote">Fern can gather once each day. Every expedition brings exactly three random seeds; duplicates are possible. Seeds stay safely in your satchel until you plant them.</p></section>
+ <div class="woods-stage"><div class="woods-art-wrap stage-quiet" id="woodsArtWrap"><img class="woods-art" src="assets/world-and-regions/whispering-woods-clearing.webp?v=trail1" alt="Woodland Weavery to the left, wild berry trail to the right and Fern’s pond below"><div class="woods-magic" id="woodsMagic"></div></div></div>
+ <section id="woodsBerryGarden" class="woods-berry-area" aria-label="Wild Berry Exploration"><div class="woods-berry-intro"><div><span class="woods-berry-kicker">Whispering Woods · Daily adventure</span><h3>🫐 Wild Berry Exploration</h3><p>Beyond the mossy arch, a narrow trail winds through wild berry thickets. Fern knows a few secret spots along the way.</p></div><span class="woods-berry-mark">🌿</span></div><div id="woodsBerrySeedPatches" class="woods-berry-patches"></div><p class="woods-berry-footnote">Explore once a day for three random seeds. You may find the same kind twice. Plant them in your Hearthstead garden.</p></section>
  <div class="woods-panel"><div class="woods-panel-row"><img class="woods-fern" src="assets/characters/pixel/fern-pixel.png" alt="Fern the frog, Moss Tender"><div class="woods-copy"><b id="woodsStageTitle">The woods are listening</b><p id="woodsStageText">Every completed household quest helps the ancient roots awaken. There is no deadline and nothing can fade.</p><div class="woods-progress"><i id="woodsProgressFill" style="width:0%"></i></div></div><span class="woods-percent" id="woodsPercent">0%</span></div></div>
 </section>
 
@@ -4720,14 +4720,21 @@ function egOpenLibraryArea(key){
   const ready=egWorld.fernBerryExpeditionDate!==today();
   const totals=varieties.map(v=>({ ...v, count:Math.max(0,Math.floor(Number(egWorld.berrySeeds[v.id])||0))}));
   const satchel=totals.filter(v=>v.count>0).map(v=>v.emoji+' '+v.name+' × '+v.count).join(' · ');
-  root.innerHTML=`<article class="fern-berry-expedition"><div class="fern-berry-portrait"><img src="assets/characters/pixel/fern-pixel.png" alt="Fern the frog, Moss Tender of the Whispering Woods"></div><div class="fern-berry-copy"><b>Fern’s Seed-Gathering Walk</b><p>${ready?'Fern is ready to follow the hidden berry paths. She will bring back three seeds immediately.':'Fern has returned from today’s walk. She’ll be ready to explore again tomorrow.'}</p><button type="button" onclick="egSendFernBerryExpedition()" ${ready?'':'disabled'}>${ready?'🍃 Send Fern exploring':'✓ Fern has returned today'}</button></div></article><div class="fern-berry-result" id="fernBerryExpeditionResult" aria-live="polite"><b>Today’s seed satchel</b><p>${satchel||'Your seed satchel is waiting for its first discoveries.'}</p></div>`;
+  root.innerHTML=`<article class="fern-berry-expedition"><div class="fern-berry-portrait"><img src="assets/characters/pixel/fern-pixel.png" alt="Fern the frog, Moss Tender of the Whispering Woods"></div><div class="fern-berry-copy"><b>Fern’s Foraging Trail</b><p>${ready?'“See those tiny tracks? Let’s find out where they lead!” Fern will return right away with three seeds.':'Fern has explored the trail today. Come back tomorrow for another adventure.'}</p><button type="button" onclick="egSendFernBerryExpedition()" ${ready?'':'disabled'}>${ready?'🍃 Send Fern exploring':'✓ Fern has returned today'}</button></div></article><div class="fern-berry-result" id="fernBerryExpeditionResult" aria-live="polite"><b>Today’s seed satchel</b><p>${satchel||'Your seed satchel is waiting for its first discoveries.'}</p></div>`;
  }
  window.egSendFernBerryExpedition=function(){
   egWorld.berrySeeds=egWorld.berrySeeds&&typeof egWorld.berrySeeds==='object'?egWorld.berrySeeds:{};
   if(egWorld.fernBerryExpeditionDate===today())return showToast('Fern has already gathered seeds today. She’ll be ready again tomorrow.');
   const found=[];for(let i=0;i<3;i++){const v=varieties[Math.floor(Math.random()*varieties.length)];egWorld.berrySeeds[v.id]=Math.max(0,Math.floor(Number(egWorld.berrySeeds[v.id])||0))+1;found.push(v);}
   egWorld.fernBerryExpeditionDate=today();egSave();render();
-  const result=document.getElementById('fernBerryExpeditionResult');if(result){result.classList.remove('fern-berry-pop');void result.offsetWidth;result.classList.add('fern-berry-pop');result.innerHTML='<b>✨ Fern is back! Three seeds gathered:</b><div class="fern-berry-found">'+found.map(v=>'<span>'+v.emoji+' '+v.name+'</span>').join('')+'</div><p>Your new seeds are safely in your satchel, ready to plant in Hearthstead.</p>';}
+  const tales=[
+    'Fern followed tiny pawprints under the arch and found berries tucked beneath a fern frond.',
+    'A blue butterfly led Fern to a sunny patch of brambles beside a hollow log.',
+    'Fern hopped across a brook and spotted a cluster of ripe berries behind the waterfall.',
+    'A rustle in the leaves gave away a chipmunk’s favorite berry patch. There was plenty to share.'
+  ];
+  const tale=tales[Math.floor(Math.random()*tales.length)];
+  const result=document.getElementById('fernBerryExpeditionResult');if(result){result.classList.remove('fern-berry-pop');void result.offsetWidth;result.classList.add('fern-berry-pop');result.innerHTML='<b>✨ Fern is back!</b><p>'+tale+'</p><b>Three seeds gathered</b><div class="fern-berry-found">'+found.map(v=>'<span>'+v.emoji+' '+v.name+'</span>').join('')+'</div><p>Your new seeds are safely in your satchel, ready to plant in Hearthstead.</p>';}
   if(typeof renderKeeper==='function')renderKeeper();
   if(typeof window.egRenderHearthsteadBerryBeds==='function')window.egRenderHearthsteadBerryBeds();
   showToast('Fern returned with three berry seeds! 🌱');
@@ -4752,7 +4759,7 @@ function egOpenLibraryArea(key){
  let state={beds:{sunny:null,moss:null,trellis:null}};try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&saved.beds)state={...state,...saved,beds:{...state.beds,...saved.beds}}}catch(e){}
  function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
  function seedCount(id){return Math.max(0,Math.floor(Number(egWorld?.berrySeeds?.[id])||0))}
- function render(){const grid=document.getElementById('hearthsteadBedGrid');if(!grid)return;const labels=varieties.filter(v=>seedCount(v.id)>0).map(v=>v.emoji+' '+v.name+' × '+seedCount(v.id));const seedEl=document.getElementById('hearthsteadGardenSeedCounts');if(seedEl)seedEl.textContent=labels.length?labels.join(' · '):'No seeds yet. Visit the Wild Berry Garden in Whispering Woods to gather your first seeds.';
+ function render(){const grid=document.getElementById('hearthsteadBedGrid');if(!grid)return;const labels=varieties.filter(v=>seedCount(v.id)>0).map(v=>v.emoji+' '+v.name+' × '+seedCount(v.id));const seedEl=document.getElementById('hearthsteadGardenSeedCounts');if(seedEl)seedEl.textContent=labels.length?labels.join(' · '):'No seeds yet. Send Fern on a Wild Berry Exploration in Whispering Woods to gather your first seeds.';
  grid.innerHTML=beds.map(bed=>{const crop=state.beds[bed.id];if(!crop){const available=varieties.filter(v=>seedCount(v.id)>0);const options=available.map(v=>`<option value="${v.id}">${v.emoji} ${v.name} · ${v.stat}</option>`).join('');return `<article><div class="bed-emoji">🪴</div><b>${bed.name}</b><small>${bed.note}</small><div class="bed-status">${available.length?'An open bed, ready for a seed.':'No seeds available for planting yet.'}</div><select id="egHomeSeed-${bed.id}" aria-label="Choose seed for ${bed.name}" ${available.length?'':'disabled'}>${options||'<option value="">Find seeds in Whispering Woods</option>'}</select><button onclick="egPlantHomeBerry('${bed.id}')" ${available.length?'':'disabled'}>Plant seed</button></article>`;}
  const v=varieties.find(x=>x.id===crop.berry),progress=Math.min(5,Math.max(0,Number(crop.questProgress)||0)),pct=progress/5*100;return `<article><div class="bed-emoji">${progress>=5?'🌿':v.emoji+' 🌱'}</div><b>${bed.name}</b><small>${bed.note}</small><div class="bed-status">${v.name} · ${v.stat}<br>${progress>=5?'Ready to harvest!':progress+' of 5 completed household quests toward harvest.'}</div><div class="bed-progress"><i style="width:${pct}%"></i></div>${progress>=5?`<button onclick="egHarvestHomeBerry('${bed.id}')">Harvest ${v.name}</button>`:'<button disabled>Growing gently…</button>'}</article>`;}).join('');}
  window.egPlantHomeBerry=function(bedId){const bed=beds.find(x=>x.id===bedId),select=document.getElementById('egHomeSeed-'+bedId),v=varieties.find(x=>x.id===select?.value);if(!bed||state.beds[bedId]||!v)return;egWorld.berrySeeds=egWorld.berrySeeds||{};if(seedCount(v.id)<1)return showToast('You do not have that seed in your satchel.');egWorld.berrySeeds[v.id]=seedCount(v.id)-1;state.beds[bedId]={berry:v.id,questProgress:0,plantedAt:Date.now()};save();egSave();render();if(typeof renderKeeper==='function')renderKeeper();showToast(v.emoji+' '+v.name+' planted in '+bed.name+'! Five completed household quests will help it grow.');};
@@ -5361,13 +5368,13 @@ function egOpenLibraryArea(key){
 /* Step 192 behavior: first click on Tansy/Marigold shop hotspot opens their first-meeting dialogue; after welcome, the same hotspot opens the shop. */
 (function(){
  const configs=[
-  {scene:'woodsScene',host:'.woods-art-wrap',shop:'Woodland Weavery',shopFn:'openWoodsShop',activity:'Wild Berry Garden',activityFn:'showWoodsBerryGarden',shopPos:'eg-hotspot-shop',actPos:'eg-hotspot-activity'},
+  {scene:'woodsScene',host:'.woods-art-wrap',shop:'Woodland Weavery',shopFn:'openWoodsShop',activity:'Wild Berry Exploration',activityFn:'showWoodsBerryGarden',shopPos:'eg-hotspot-shop',actPos:'eg-hotspot-activity'},
   {scene:'meadowScene',host:'.meadow-art-wrap',shop:'Meadow Mercantile',shopFn:'openMeadowShop',activity:'Forgotten Archive',activityFn:'openCloverArchive'},
   {scene:'crystalbrookScene',host:'.crystalbrook-art-wrap',shop:'Riverside Curios',shopFn:'openBrookShop',activity:'Training Pools',activityFn:'openBrookTraining'},
   {scene:'frostfallScene',host:'.frostfall-sheet',image:'.frostfall-art',shop:'Frostfall Outfitters',shopFn:'openTansyShop',shopkeeper:'tansy',activity:'Mountain Competition',activityFn:'frostCompetition'},
   {scene:'suncrestScene',host:'.suncrest-sheet',image:'.suncrest-art',shop:'Suncrest Conservatory',shopFn:'openMarigoldShop',shopkeeper:'marigold'}
  ];
- function action(name,shopkeeper){if(shopkeeper&&window.egWorld?.creatures?.[shopkeeper]&&!window.egWorld.creatures[shopkeeper].welcomed){(shopkeeper==='tansy'?window.meetTansy:window.meetMarigold)?.();return}if(name==='showWoodsBerryGarden'){const el=document.getElementById('woodsBerryGarden');if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('open');el.style.display='block'}else showToast('The Wild Berry Garden is getting ready.');return}if(name==='frostCompetition'){if(typeof window.openFrostfallMountainGames==='function')window.openFrostfallMountainGames();else showToast('Mountain Games are loading. Please try again.');return}if(name==='visitMarigold'){if(egWorld?.creatures?.marigold?.welcomed){closeSuncrestScene?.();openCreatures?.();setTimeout(()=>document.getElementById('marigoldFriendCard')?.scrollIntoView({behavior:'smooth',block:'center'}),120)}else meetMarigold?.();return}const fn=window[name];if(typeof fn==='function')fn();else showToast('This regional activity is not available yet.')}
+ function action(name,shopkeeper){if(shopkeeper&&window.egWorld?.creatures?.[shopkeeper]&&!window.egWorld.creatures[shopkeeper].welcomed){(shopkeeper==='tansy'?window.meetTansy:window.meetMarigold)?.();return}if(name==='showWoodsBerryGarden'){const el=document.getElementById('woodsBerryGarden');if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('open');el.style.display='block'}else showToast('Fern is getting ready to explore.');return}if(name==='frostCompetition'){if(typeof window.openFrostfallMountainGames==='function')window.openFrostfallMountainGames();else showToast('Mountain Games are loading. Please try again.');return}if(name==='visitMarigold'){if(egWorld?.creatures?.marigold?.welcomed){closeSuncrestScene?.();openCreatures?.();setTimeout(()=>document.getElementById('marigoldFriendCard')?.scrollIntoView({behavior:'smooth',block:'center'}),120)}else meetMarigold?.();return}const fn=window[name];if(typeof fn==='function')fn();else showToast('This regional activity is not available yet.')}
  function install(c){const scene=document.getElementById(c.scene);if(!scene)return;const host=scene.querySelector(c.host);if(!host)return;host.classList.add('eg-scene-art-host');let layer=host.querySelector('.eg-scene-hotspots');if(!layer){layer=document.createElement('div');layer.className='eg-scene-hotspots';layer.setAttribute('aria-label','Places to visit in this region');host.appendChild(layer)}layer.innerHTML='';const shop=document.createElement('button');shop.type='button';shop.className='eg-scene-hotspot eg-hotspot-shop';shop.innerHTML='🛍️ <span>'+c.shop+'<small>Open shop</small></span>';shop.addEventListener('click',()=>action(c.shopFn,c.shopkeeper));layer.append(shop);if(c.activity&&c.activityFn){const activity=document.createElement('button');activity.type='button';activity.className='eg-scene-hotspot eg-hotspot-activity';activity.innerHTML='✧ <span>'+c.activity+'<small>Explore activity</small></span>';activity.addEventListener('click',()=>action(c.activityFn));layer.append(activity)}}
  function installAll(){configs.forEach(install)}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installAll,{once:true});else installAll();
@@ -5446,7 +5453,7 @@ function egOpenLibraryArea(key){
 </script>
 
 <style id="step200-woods-first-meeting-and-berry-activity">
-/* Wild Berry Garden is an activity panel, never part of the initial regional scene. */
+/* Wild Berry Exploration is an activity panel, never part of the initial regional scene. */
 #woodsScene #woodsBerryGarden{display:none!important;position:fixed;z-index:13000;left:50%;top:50%;transform:translate(-50%,-50%);width:min(920px,calc(100vw - 24px));max-height:calc(100vh - 32px);overflow:auto;margin:0;box-shadow:0 18px 60px #15241699;border:2px solid #c5b17b}
 #woodsScene #woodsBerryGarden.open{display:block!important}
 #woodsBerryGarden .step200-berry-close{position:sticky;float:right;top:0;margin:-4px -4px 4px 8px;border:0;border-radius:50%;width:34px;height:34px;background:#526b43;color:#fff;font-size:22px;line-height:1;cursor:pointer;z-index:2}
@@ -5459,12 +5466,12 @@ function egOpenLibraryArea(key){
  if(garden){
    garden.classList.remove('open');garden.style.removeProperty('display');
    if(!garden.querySelector('.step200-berry-close')){
-     const close=document.createElement('button');close.type='button';close.className='step200-berry-close';close.setAttribute('aria-label','Close Wild Berry Garden');close.textContent='×';close.addEventListener('click',()=>{garden.classList.remove('open');garden.style.removeProperty('display')});garden.prepend(close);
+     const close=document.createElement('button');close.type='button';close.className='step200-berry-close';close.setAttribute('aria-label','Close Wild Berry Exploration');close.textContent='×';close.addEventListener('click',()=>{garden.classList.remove('open');garden.style.removeProperty('display')});garden.prepend(close);
    }
  }
  // The garden is opened only by its scenery hotspot and is shown as a focused activity panel.
  window.showWoodsBerryGarden=function(){
-   if(!garden){showToast('The Wild Berry Garden is getting ready.');return}
+   if(!garden){showToast('Fern is getting ready to explore.');return}
    garden.classList.add('open');garden.style.removeProperty('display');
  };
  // Fern's discovery state is stored in fernFriend, not egWorld.creatures; use the real source of truth.
@@ -6570,7 +6577,7 @@ let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFra
  labels.onclick=()=>labels.setAttribute('aria-pressed',root.classList.toggle('labels'));
  for(const [name,left,top,width,height,run] of [
   ['Woodland Weavery',7,16,32,37,()=>window.openWoodsShop()],
-  ['Wild Berry Garden',57,20,41,32,()=>window.showWoodsBerryGarden()],
+  ['Wild Berry Exploration',57,6,41,46,()=>window.showWoodsBerryGarden()],
   ['Fern’s Pond',34,68,40,26,()=>fernFriend.welcomed?window.talkToFern():window.beginFernStory()]
  ]){
   const btn=document.createElement('button');btn.className='woodPlace';btn.type='button';
@@ -7909,7 +7916,7 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
 (function(){
  window.openHearthsteadGarden=function(){closePanels();closeGreatLibrary();document.getElementById('hearthsteadGardenScreen').classList.add('open');document.getElementById('hearthsteadGardenBedsView').hidden=true;};
  window.closeHearthsteadGarden=function(){document.getElementById('hearthsteadGardenScreen').classList.remove('open');document.getElementById('hearthsteadGardenBedsView').hidden=true;};
- window.openHearthsteadGardenBeds=function(){const panel=document.getElementById('hearthsteadGardenBedsView');panel.hidden=false;const seeds=egWorld?.berrySeeds||{};const labels=[['brambleberry','Brambleberry'],['swiftberry','Swiftberry'],['moonberry','Moonberry'],['heartberry','Heartberry'],['starberry','Starberry']];const found=labels.filter(([id])=>Number(seeds[id])>0).map(([id,name])=>name+' × '+Math.floor(Number(seeds[id])));document.getElementById('hearthsteadGardenSeedCounts').textContent=found.length?found.join(' · '):'No seeds yet. Visit the Wild Berry Garden in Whispering Woods to gather your first seeds.';panel.scrollIntoView({behavior:'smooth',block:'nearest'});};
+ window.openHearthsteadGardenBeds=function(){const panel=document.getElementById('hearthsteadGardenBedsView');panel.hidden=false;const seeds=egWorld?.berrySeeds||{};const labels=[['brambleberry','Brambleberry'],['swiftberry','Swiftberry'],['moonberry','Moonberry'],['heartberry','Heartberry'],['starberry','Starberry']];const found=labels.filter(([id])=>Number(seeds[id])>0).map(([id,name])=>name+' × '+Math.floor(Number(seeds[id])));document.getElementById('hearthsteadGardenSeedCounts').textContent=found.length?found.join(' · '):'No seeds yet. Send Fern on a Wild Berry Exploration in Whispering Woods to gather your first seeds.';panel.scrollIntoView({behavior:'smooth',block:'nearest'});};
  window.closeHearthsteadGardenBeds=function(){document.getElementById('hearthsteadGardenBedsView').hidden=true;};
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.getElementById('hearthsteadGardenScreen')?.classList.contains('open'))closeHearthsteadGarden();});
 })();
