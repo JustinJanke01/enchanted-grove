@@ -3362,7 +3362,7 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
  window.meetTansy=function(){const c=egWorld.creatures.tansy;if(c.welcomed){showToast('Tansy waves from the lantern bridge. “The mountain paths are brighter with a friend!”');return}c.welcomed=true;c.bond=10;c.experience=10;c.visits=1;egWorld.resources.Frostcrystal=(egWorld.resources.Frostcrystal||0)+2;egSave();egRender();document.getElementById('tansyGreeting').textContent='“Oh! A visitor! I’m Tansy. I keep the lanterns along the snowy pass. I was beginning to think the old paths had been forgotten. Will you help me bring their light back?”';showToast('You met Tansy! +2 Frostcrystals and a new companion. ❄️')};
  const oldTravel=window.travelToWorldRegion;
  window.travelToWorldRegion=function(id){if(id==='peaks'){if(!egRegionUnlocked('peaks')){chooseWorldRegion(id);showToast('Frostfall Peaks opens at Keeper Level 12.');return}openFrostfallScene();return}return oldTravel.apply(this,arguments)};
- const overlay=document.createElement('div');overlay.id='frostfallScene';overlay.innerHTML=`<div class="frostfall-sheet"><img class="frostfall-art" src="assets/world-and-regions/frostfall-peaks-region.png" alt="Snowy Frostfall Peaks with a lantern-lit cottage and a white hare"><div class="frostfall-copy"><small>✧ A NEW REGION · FROSTFALL PEAKS</small><h2>Where the Winter Lanterns Glow</h2><p id="tansyGreeting">A little white hare in a sage scarf waits beside a glowing lantern, with a snowy cottage and crystal stream beyond. The pass is open, but its old lights need tending.</p><div class="frostfall-actions"><button onclick="closeFrostfallScene()">← Back to World Map</button></div></div></div>`;
+ const overlay=document.createElement('div');overlay.id='frostfallScene';overlay.innerHTML=`<div class="frostfall-sheet"><img class="frostfall-art" src="assets/world-and-regions/frostfall-aurora.webp" alt="Frostfall Peaks beneath the aurora"><div class="frostfall-copy"><small>✧ A NEW REGION · FROSTFALL PEAKS</small><h2>Where the Winter Lanterns Glow</h2><p id="tansyGreeting">A little arctic fox in a blue scarf waits beside a glowing lantern, with a snowy cottage and crystal stream beyond. The pass is open, but its old lights need tending.</p><div class="frostfall-actions"><button onclick="closeFrostfallScene()">← Back to World Map</button></div></div></div>`;
  document.body.appendChild(overlay);
  const oldMapPins=window.renderWorldMap;
  window.renderWorldMap=function(){oldMapPins();const pins=document.getElementById('kingdomPins');if(pins){const pin=[...pins.querySelectorAll('.kingdom-pin')].find(x=>x.getAttribute('onclick')==="travelToWorldRegion('peaks')");if(pin)pin.setAttribute('aria-label','Frostfall Peaks: '+(egRegionUnlocked('peaks')?'open':'locked until Keeper Level 12'));}};
@@ -5468,7 +5468,7 @@ function trailFruit(v){
 (function(){
  function ensureDialog(){let d=document.getElementById('egFirstMeetDialog');if(d)return d;d=document.createElement('div');d.id='egFirstMeetDialog';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.innerHTML='<div class="eg-first-meet-card"><img id="egFirstMeetPortrait" alt=""><h2 id="egFirstMeetTitle"></h2><p id="egFirstMeetText"></p><div><button type="button" id="egFirstMeetLater">Not right now</button><button type="button" class="primary" id="egFirstMeetContinue">Continue</button></div></div>';document.body.appendChild(d);d.querySelector('#egFirstMeetLater').onclick=()=>d.classList.remove('open');return d}
  const meetData={
-  tansy:{name:'Tansy',role:'Mountain Lantern Keeper',img:'assets/characters/pixel/tansy-pixel.png',intro:'A little white hare steps from beside the lantern bridge, brushing snow from her sage-green scarf. “Oh! A visitor! I’m Tansy. I keep the lanterns along this snowy pass. I was beginning to think the old paths had been forgotten. It’s lovely to meet you.”',reply:'Tansy’s ears lift hopefully. “Would you help me bring the mountain lights back? There is so much we could make bright again.”',resource:'Frostcrystal'},
+  tansy:{name:'Tansy',role:'Mountain Lantern Keeper',img:'assets/characters/pixel/tansy-pixel.png',intro:'A little arctic fox steps from beside the lantern bridge, brushing snow from her blue scarf. “Oh! A visitor! I’m Tansy. I keep the lanterns along this snowy pass. I was beginning to think the old paths had been forgotten. It’s lovely to meet you.”',reply:'Tansy’s ears lift hopefully. “Would you help me bring the mountain lights back? There is so much we could make bright again.”',resource:'Frostcrystal'},
   marigold:{name:'Marigold',role:'Royal Garden Keeper',img:'assets/characters/pixel/marigold-pixel.png',intro:'A golden songbird flutters down from a flowering trellis, her little gardener’s cape catching the sunlight. “Oh, how lovely to have a visitor! I’m Marigold, keeper of these gardens. The old glasshouse has been waiting for someone to tend it again.”',reply:'Marigold gives a cheerful chirp. “Would you help me coax the flowers back into bloom? I think this garden could become something wonderful again.”',resource:'Sunpetal'}
  };
  let active=null,stage=0;
@@ -6662,7 +6662,7 @@ const send=setup.querySelector('button[onclick*="startCompanionExpedition"]');if
 history.classList.add('eg-exp-report');drawer.querySelector('.drawer-head .close')?.setAttribute('aria-label','Close expeditions');
 function pair(host,ids,names){host.replaceChildren();ids.forEach((id,i)=>{if(!['pip','fern','clover','brook','tansy','marigold'].includes(id))return;const card=el('div','eg-exp-member'),img=el('img','');img.src='assets/characters/pixel/'+id+'-pixel.png';img.alt=names[i]||id;card.append(img,el('span','',names[i]||id));host.append(card)})}
 function refresh(){renderDestinations();renderDifficulty();renderTeamCards();if(send){send.disabled=!teamEligible();send.textContent=send.disabled?'Choose two qualifying companions':'🌿 Send them exploring';}const e=companionExpedition.active;status.hidden=!e;statusBody.replaceChildren();if(e){const scene=el('div','eg-exp-pair eg-exp-away eg-exp-landscape');
-const backgrounds={whispering:'whispering-woods-region.png',moonpetal:'moonpetal-meadow.png',crystalbrook:'crystalbrook-falls.webp',suncrest:'suncrest-terraces.webp',frostfall:'frostfall-peaks-region.png'};
+const backgrounds={whispering:'whispering-woods-region.png',moonpetal:'moonpetal-meadow.png',crystalbrook:'crystalbrook-falls.webp',suncrest:'suncrest-terraces.webp',frostfall:'frostfall-aurora.webp'};
 const art=backgrounds[e.regionId];if(art)scene.style.backgroundImage='linear-gradient(0deg,rgba(25,39,28,.5),transparent 65%),url("assets/world-and-regions/'+art+'")';
 const stage=Math.max(0,Math.min(3,Math.floor((Number(e.progress)||0)*3/5)));
 scene.dataset.stage=String(stage);pair(scene,e.team||[],e.teamNames||[]);
@@ -6732,17 +6732,17 @@ let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFra
 <script src="scripts/living-world/maps/enchanted-grove.js?v=1"></script>
 <script src="scripts/living-world/map-navigation.js?v=3"></script>
 <style>
-:is(#woodsScene,#meadowScene,#crystalbrookScene,#suncrestScene) :is(.woods-stage,.meadow-stage,.crystalbrook-stage,.sunView){overflow:hidden!important;touch-action:none;user-select:none;background:linear-gradient(#9ab9a0,#456d50);cursor:grab}
-:is(#woodsScene,#meadowScene,#crystalbrookScene,#suncrestScene) :is(#woodsArtWrap,#meadowArtWrap,#brookArtWrap,#sunMap){position:absolute!important;inset:0 auto auto 0;max-width:none!important;width:var(--ww)!important;height:var(--wh)!important;transform-origin:0 0}
-:is(#woodsScene,#meadowScene,#crystalbrookScene,#suncrestScene) :is(.woods-art,.meadow-art,.crystalbrook-art){height:100%!important;object-fit:fill!important;filter:none!important;pointer-events:none}
-:is(#woodsScene,#meadowScene,#crystalbrookScene,#suncrestScene) .eg-scene-hotspots,#woodsStageSubtitle,#meadowStageSubtitle,#brookStageSubtitle,#crystalbrookScene .eg-brook-shop-button{display:none!important}
-:is(#woodsArtWrap,#meadowArtWrap,#brookArtWrap,#sunMap) .woodPlace{position:absolute;z-index:4;background:transparent;border:none;box-shadow:none;padding:0;border-radius:38%;cursor:pointer;touch-action:none}
+:is(#woodsScene,#meadowScene,#crystalbrookScene,#suncrestScene,#frostfallScene) :is(.woods-stage,.meadow-stage,.crystalbrook-stage,.sunView,.frostView){overflow:hidden!important;touch-action:none;user-select:none;background:linear-gradient(#9ab9a0,#456d50);cursor:grab}
+:is(#woodsScene,#meadowScene,#crystalbrookScene,#suncrestScene,#frostfallScene) :is(#woodsArtWrap,#meadowArtWrap,#brookArtWrap,#sunMap,#frostMap){position:absolute!important;inset:0 auto auto 0;max-width:none!important;width:var(--ww)!important;height:var(--wh)!important;transform-origin:0 0}
+:is(#woodsScene,#meadowScene,#crystalbrookScene,#suncrestScene,#frostfallScene) :is(.woods-art,.meadow-art,.crystalbrook-art){height:100%!important;object-fit:fill!important;filter:none!important;pointer-events:none}
+:is(#woodsScene,#meadowScene,#crystalbrookScene,#suncrestScene,#frostfallScene) .eg-scene-hotspots,#woodsStageSubtitle,#meadowStageSubtitle,#brookStageSubtitle,#crystalbrookScene .eg-brook-shop-button{display:none!important}
+:is(#woodsArtWrap,#meadowArtWrap,#brookArtWrap,#sunMap,#frostMap) .woodPlace{position:absolute;z-index:4;background:transparent;border:none;box-shadow:none;padding:0;border-radius:38%;cursor:pointer;touch-action:none}
 .woodPlace .eg-living-labels span{left:50%;top:86%;opacity:0;transform:translate(-50%,-50%) scale(var(--inverse));transition:opacity .15s}
 .woodPlace .eg-living-labels span{font-size:clamp(15px,2vw,20px)}
 .woodPlace:focus-visible span{text-decoration:underline;text-underline-offset:4px}
-:is(#woodsScene,#meadowScene,#crystalbrookScene,#suncrestScene).labels .woodPlace span,:is(#woodsScene,#meadowScene,#crystalbrookScene,#suncrestScene) .woodPlace:focus-visible span{opacity:1}
-@media(hover:hover){:is(#woodsScene,#meadowScene,#crystalbrookScene,#suncrestScene) .woodPlace:hover span{opacity:1}}
-:is(#woodsScene,#meadowScene,#crystalbrookScene,#suncrestScene) .woodTools{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));right:12px;z-index:5;display:flex;gap:4px;padding:4px;background:#183528df;border:1px solid #e4c58a;border-radius:28px}
+:is(#woodsScene,#meadowScene,#crystalbrookScene,#suncrestScene,#frostfallScene).labels .woodPlace span,:is(#woodsScene,#meadowScene,#crystalbrookScene,#suncrestScene,#frostfallScene) .woodPlace:focus-visible span{opacity:1}
+@media(hover:hover){:is(#woodsScene,#meadowScene,#crystalbrookScene,#suncrestScene,#frostfallScene) .woodPlace:hover span{opacity:1}}
+:is(#woodsScene,#meadowScene,#crystalbrookScene,#suncrestScene,#frostfallScene) .woodTools{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));right:12px;z-index:5;display:flex;gap:4px;padding:4px;background:#183528df;border:1px solid #e4c58a;border-radius:28px}
 .woodTools button{min-width:40px;height:40px;border-radius:24px;border:0;background:#fff0cd;color:#234332;font:bold 15px Georgia;cursor:pointer}
 .woodTools button[aria-pressed=true]{background:#eac16c}
 #wwAtmosphere{display:none;position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -6885,6 +6885,33 @@ let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFra
    ['Suncrest Outfitters',66,12,33,42,()=>window.openSunGear(),91],
    ['Marigold’s Perch',37,43,29,47,()=>window.meetMarigold(),94]
   ]);
+ },{once:true});
+ document.addEventListener('DOMContentLoaded',()=>{
+  const root=document.getElementById('frostfallScene');
+  if(!root||document.getElementById('frostMap'))return;
+  root.insertAdjacentHTML('beforeend',`<header class="meadow-head frostHeader"><h2>Frostfall Peaks</h2><button type="button" onclick="closeFrostfallScene()">← Back to World Map</button></header>
+  <div class="frostView"><div id="frostMap">
+   <img class="frostPainting" src="assets/world-and-regions/frostfall-aurora.webp" alt="Outfitters on the left, competition gate on the right and Tansy’s den by the creek">
+   <div id="frostWeather" aria-hidden="true"></div>
+   <img id="frostFox" draggable="false" src="assets/characters/pixel/tansy-pixel.png" alt="">
+  </div></div>`);
+  setupRegion('frostfallScene','frostMap',[
+   ['Frostfall Outfitters',1,6,34,52,()=>window.openTansyShop(),94],
+   ['Mountain Competition',62,9,37,44,()=>window.openFrostfallMountainGames(),94],
+   ['Tansy’s Den',29,53,36,40,()=>egWorld.creatures.tansy?.welcomed?window.talkToTansy():window.meetTansy(),91]
+  ]);
+  const fx=document.getElementById('frostWeather'),quality=document.getElementById('egMotionQuality');
+  function effect(cls,x,y,width,period,phase,tier){
+   const item=document.createElement('i');
+   item.className=cls+' '+tier;
+   item.style.cssText='left:'+x/1672*100+'%;top:'+y/941*100+'%;width:'+width/1672*100+'%;animation-duration:'+period+'s;animation-delay:-'+phase+'s';
+   fx.append(item);
+  }
+  [[202,352],[1232,298],[669,684],[1589,659],[519,355],[1464,297],[884,680],[1289,660]].forEach(([x,y],i)=>effect('wwLamp',x,y,94,3.6+i*.33,i*1.74,i<3?'':'extra'));
+  for(let i=0;i<24;i++)effect('flake',22+(i*673)%1530,-30+(i*317)%790,5+i%4,6+i%7,1.79*i,i<5?'':i<14?'extra':'fine');
+  [[1418,739],[1328,819],[1547,586],[1197,896]].forEach(([x,y],i)=>effect('iceRipple',x,y,88,3+i*.43,1.46*i,i<2?'extra':'fine'));
+  function sync(){fx.dataset.detail=quality?.value||'balanced';fx.hidden=document.hidden}
+  quality?.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);window.addEventListener('pageshow',sync);sync();
  },{once:true});
  setupRegion('crystalbrookScene','brookArtWrap',[
   ['Riverside Curios',2,15,29,41,()=>window.openBrookShop(),88],
@@ -7998,7 +8025,7 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
     }
   }
   const screen=document.createElement('section');screen.id='tansyCottageScreen';screen.setAttribute('role','dialog');screen.setAttribute('aria-modal','true');screen.setAttribute('aria-label',"Tansy's Mountain Cottage");
-  screen.innerHTML=`<header class="tansy-head"><div><h2>🏡 Tansy’s Mountain Cottage</h2><p>A warm light above the snowy pass</p></div><button type="button" id="closeTansyCottage">← Back to Frostfall Peaks</button></header><div class="tansy-stage"><img class="tansy-art" src="assets/decorations/frostfall-peaks/tansy-mountain-cottage.png" alt="Tansy's cozy snow-covered mountain cottage with a lantern-lit porch, white hare, and icy stream"></div><div class="tansy-panel"><div class="tansy-copy"><div class="tansy-character-intro"><img src="assets/characters/pixel/tansy-pixel.png" alt="Tansy, the white hare and Mountain Lantern Keeper"><div><strong>Tansy</strong><small>Mountain Lantern Keeper · Frostfall Peaks</small></div></div><b id="tansyCottageTitle">A lantern left glowing</b><p id="tansyCottageText">A little cottage waits beneath the snowy pines, its windows warm against the winter dusk.</p><div class="tansy-actions"><button class="primary" id="talkTansyCottage">💬 Talk with Tansy</button><button id="tansyCottageJournal">📖 Read her lantern journal</button><button id="returnFrostfall">❄️ Explore the mountain pass</button></div></div></div>`;
+  screen.innerHTML=`<header class="tansy-head"><div><h2>🏡 Tansy’s Mountain Cottage</h2><p>A warm light above the snowy pass</p></div><button type="button" id="closeTansyCottage">← Back to Frostfall Peaks</button></header><div class="tansy-stage"><img class="tansy-art" src="assets/decorations/frostfall-peaks/tansy-mountain-cottage.png" alt="Tansy's cozy snow-covered mountain cottage with a lantern-lit porch, arctic fox, and icy stream"></div><div class="tansy-panel"><div class="tansy-copy"><div class="tansy-character-intro"><img src="assets/characters/pixel/tansy-pixel.png" alt="Tansy, the arctic fox and Mountain Lantern Keeper"><div><strong>Tansy</strong><small>Mountain Lantern Keeper · Frostfall Peaks</small></div></div><b id="tansyCottageTitle">A lantern left glowing</b><p id="tansyCottageText">A little cottage waits beneath the snowy pines, its windows warm against the winter dusk.</p><div class="tansy-actions"><button class="primary" id="talkTansyCottage">💬 Talk with Tansy</button><button id="tansyCottageJournal">📖 Read her lantern journal</button><button id="returnFrostfall">❄️ Explore the mountain pass</button></div></div></div>`;
   document.body.appendChild(screen);
   const title=document.getElementById('tansyCottageTitle'),text=document.getElementById('tansyCottageText');
   function setCopy(t,p){title.textContent=t;text.textContent=p}
@@ -8894,8 +8921,8 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
     if(!scene)return;
     const img=scene.querySelector('.frostfall-art');
     if(img){
-      img.src='assets/world-and-regions/frostfall-peaks-region.png';
-      img.alt='Snowy Frostfall Peaks with a lantern-lit cottage and a white hare';
+      img.src='assets/world-and-regions/frostfall-aurora.webp';
+      img.alt='Frostfall Peaks beneath the aurora';
       img.style.display='block';
       img.style.visibility='visible';
       img.style.opacity='1';
@@ -11664,3 +11691,26 @@ document.addEventListener('DOMContentLoaded',()=>{
  sync();map.append(fx);
 },{once:true});
 </script>
+
+<style id="frost-aurora">
+#frostfallScene.open .frostfall-sheet{display:none!important}
+#frostfallScene .frostHeader{background:linear-gradient(110deg,#1d3651,#53567a);width:100%;box-sizing:border-box}
+#frostfallScene .frostView{position:relative;width:100%;flex:1;min-height:0;background:linear-gradient(#536792,#243c56)}
+#frostMap .frostPainting{display:block;width:100%;height:100%;pointer-events:none}
+#frostFox{position:absolute;width:6.6%;height:auto;left:49.5%;top:73.4%;pointer-events:none;transform-origin:50% 98%}
+#frostWeather{display:none;position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#frostWeather i{position:absolute;animation:wwLight 4s ease-in-out infinite}
+#frostWeather .flake{aspect-ratio:1;border-radius:50%;background:#fff;animation-name:frostFlurry;animation-timing-function:linear}
+#frostWeather .iceRipple{aspect-ratio:4;border-radius:50%;border:1px solid #e2ffff;border-inline-color:transparent;animation-name:brookRipple}
+#frostWeather[data-detail="low"] .extra,#frostWeather:not([data-detail="high"]) .fine{display:none}
+@media(prefers-reduced-motion:no-preference){
+ #frostfallScene.open #frostWeather:not([hidden]):not([data-detail="off"]){display:block}
+ #frostfallScene.open #frostWeather:not([hidden]):is([data-detail="high"],[data-detail="balanced"]) + #frostFox{animation:brookLook 15s ease-in-out infinite}
+}
+@keyframes frostFlurry{
+ 0%{opacity:0;transform:translate(0,0)}
+ 20%,78%{opacity:.9}
+ 50%{transform:translate(950%,1600%)}
+ 100%{opacity:0;transform:translate(450%,3200%)}
+}
+</style>
