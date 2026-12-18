@@ -815,9 +815,9 @@ button{font:inherit;cursor:pointer;border:0}
  <section class="fern-cottage-subpanel" id="fernGardenPanel"><div class="fern-subpanel-head"><div><b>🌱 Fern’s Moss Garden</b><small>Choose a little planting for each sheltered nook. Changing them is free.</small></div><button onclick="toggleFernGarden()">Close</button></div><div class="fern-garden-grid" id="fernGardenChoices"></div><p class="fern-subpanel-note">Your little garden will wait just as you left it.</p></section>
 </section>
 
-<section class="meadow-scene" id="meadowScene" aria-label="Moonpetal Meadow restored region">
- <header class="meadow-head"><div><h2>🌷 Moonpetal Meadow</h2><p id="meadowStageSubtitle">A quiet meadow waiting to bloom again</p></div><div style="display:flex;gap:7px;align-items:center"><button onclick="closeMeadowScene()">← Back to World Map</button></div></header>
- <div class="meadow-stage"><div class="meadow-art-wrap stage-quiet" id="meadowArtWrap"><img class="meadow-art" src="assets/world-and-regions/moonpetal-meadow.png" alt="Isometric Moonpetal Meadow with flower terraces, creek, lantern bridge, gazebo, and crescent standing stone"><div class="meadow-magic" id="meadowMagic"></div></div></div>
+<section class="meadow-scene" id="meadowScene" aria-label="Moonpetal Meadow">
+ <header class="meadow-head"><div><h2>🌷 Moonpetal Meadow</h2><p>Drag to explore · Tap a place to visit</p><p id="meadowStageSubtitle">A quiet meadow waiting to bloom again</p></div><div style="display:flex;gap:7px;align-items:center"><button onclick="closeMeadowScene()">← Back to World Map</button></div></header>
+ <div class="meadow-stage"><div class="meadow-art-wrap stage-quiet" id="meadowArtWrap"><img class="meadow-art" src="assets/world-and-regions/moonpetal-twilight.webp" alt="Meadow Mercantile on the left, Forgotten Archive on the right and Clover’s Burrow below"><div class="meadow-magic" id="meadowMagic"></div></div></div>
  <div class="meadow-scene-panel"><div class="meadow-panel-row"><img class="meadow-clover" src="assets/characters/pixel/clover-pixel.png" alt="Clover"><div class="meadow-panel-copy"><b id="meadowStageTitle">The first petals are stirring</b><p id="meadowStageText">Every completed household quest helps the meadow's ward grow brighter. There is no deadline and nothing can fade.</p><div class="meadow-progress"><i id="meadowProgressFill" style="width:0%"></i></div></div><span class="meadow-percent" id="meadowPercent">0%</span></div></div>
 </section>
 
@@ -6674,17 +6674,17 @@ let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFra
 <script src="scripts/living-world/maps/enchanted-grove.js?v=1"></script>
 <script src="scripts/living-world/map-navigation.js?v=3"></script>
 <style>
-#woodsScene .woods-stage{overflow:hidden!important;touch-action:none;user-select:none;background:#193e30;cursor:grab}
-#woodsScene #woodsArtWrap{position:absolute!important;inset:0 auto auto 0;max-width:none!important;width:var(--ww)!important;height:var(--wh)!important;transform-origin:0 0}
-#woodsScene .woods-art{height:100%!important;object-fit:fill!important;filter:none!important;pointer-events:none}
-#woodsScene .eg-scene-hotspots,#woodsStageSubtitle{display:none!important}
-#woodsArtWrap .woodPlace{position:absolute;z-index:4;background:transparent;border:none;box-shadow:none;padding:0;border-radius:38%;cursor:pointer;touch-action:none}
+:is(#woodsScene,#meadowScene) :is(.woods-stage,.meadow-stage){overflow:hidden!important;touch-action:none;user-select:none;background:#193e30;cursor:grab}
+:is(#woodsScene,#meadowScene) :is(#woodsArtWrap,#meadowArtWrap){position:absolute!important;inset:0 auto auto 0;max-width:none!important;width:var(--ww)!important;height:var(--wh)!important;transform-origin:0 0}
+:is(#woodsScene,#meadowScene) :is(.woods-art,.meadow-art){height:100%!important;object-fit:fill!important;filter:none!important;pointer-events:none}
+:is(#woodsScene,#meadowScene) .eg-scene-hotspots,#woodsStageSubtitle,#meadowStageSubtitle{display:none!important}
+:is(#woodsArtWrap,#meadowArtWrap) .woodPlace{position:absolute;z-index:4;background:transparent;border:none;box-shadow:none;padding:0;border-radius:38%;cursor:pointer;touch-action:none}
 .woodPlace .eg-living-labels span{left:50%;top:86%;opacity:0;transform:translate(-50%,-50%) scale(var(--inverse));transition:opacity .15s}
 .woodPlace .eg-living-labels span{font-size:clamp(15px,2vw,20px)}
 .woodPlace:focus-visible span{text-decoration:underline;text-underline-offset:4px}
-#woodsScene.labels .woodPlace span,#woodsScene .woodPlace:focus-visible span{opacity:1}
-@media(hover:hover){#woodsScene .woodPlace:hover span{opacity:1}}
-#woodsScene .woodTools{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));right:12px;z-index:5;display:flex;gap:4px;padding:4px;background:#183528df;border:1px solid #e4c58a;border-radius:28px}
+:is(#woodsScene,#meadowScene).labels .woodPlace span,:is(#woodsScene,#meadowScene) .woodPlace:focus-visible span{opacity:1}
+@media(hover:hover){:is(#woodsScene,#meadowScene) .woodPlace:hover span{opacity:1}}
+:is(#woodsScene,#meadowScene) .woodTools{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));right:12px;z-index:5;display:flex;gap:4px;padding:4px;background:#183528df;border:1px solid #e4c58a;border-radius:28px}
 .woodTools button{min-width:40px;height:40px;border-radius:24px;border:0;background:#fff0cd;color:#234332;font:bold 15px Georgia;cursor:pointer}
 .woodTools button[aria-pressed=true]{background:#eac16c}
 #wwAtmosphere{display:none;position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -6754,9 +6754,10 @@ let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFra
 </style>
 <script>
 (()=>{
- const root=document.getElementById('woodsScene'),map=document.getElementById('woodsArtWrap'),view=map.parentElement;
+ function setupRegion(sceneId,mapId,places){
+ const root=document.getElementById(sceneId),map=document.getElementById(mapId),view=map.parentElement;
  const tools=document.createElement('div');tools.className='woodTools';
- tools.innerHTML='<button aria-label="Zoom out">−</button><button aria-label="Center woods">⌂</button><button aria-label="Zoom in">+</button><button aria-pressed="true">Labels</button>';
+ tools.innerHTML='<button aria-label="Zoom out">−</button><button aria-label="Center region">⌂</button><button aria-label="Zoom in">+</button><button aria-pressed="true">Labels</button>';
  view.append(tools);
  let w,h,z=1,x=0,y=0,moved=false;
  const fingers=new Map(),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -6778,16 +6779,12 @@ let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFra
  minus.onclick=()=>zoom(.8);home.onclick=reset;plus.onclick=()=>zoom(1.25);
  root.classList.add("labels");
  labels.onclick=()=>labels.setAttribute('aria-pressed',root.classList.toggle('labels'));
- for(const [name,left,top,width,height,run] of [
-  ['Woodland Weavery',7,16,32,37,()=>window.openWoodsShop()],
-  ['Wild Berry Exploration',57,6,41,46,()=>window.showWoodsBerryGarden()],
-  ['Fern’s Pond',34,68,40,26,()=>fernFriend.welcomed?window.talkToFern():window.beginFernStory()]
- ]){
+ for(const [name,left,top,width,height,run,labelTop=86] of places){
   const btn=document.createElement('button');btn.className='woodPlace';btn.type='button';
   btn.style.cssText='left:'+left+'%;top:'+top+'%;width:'+width+'%;height:'+height+'%';
   const caption=document.createElement('span');
   caption.textContent=name;
-  if(name==='Fern’s Pond')caption.style.top='24%';
+  caption.style.top=labelTop+'%';
   const layer=document.createElement('span');
   layer.className='eg-living-labels';layer.append(caption);
   btn.append(layer);btn.onclick=run;
@@ -6814,6 +6811,17 @@ let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFra
  view.addEventListener('wheel',e=>{e.preventDefault();const r=view.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
  new ResizeObserver(reset).observe(view);
  reset();
+ }
+ setupRegion('woodsScene','woodsArtWrap',[
+  ['Woodland Weavery',7,16,32,37,()=>window.openWoodsShop()],
+  ['Wild Berry Exploration',57,6,41,46,()=>window.showWoodsBerryGarden()],
+  ['Fern’s Pond',34,68,40,26,()=>fernFriend.welcomed?window.talkToFern():window.beginFernStory(),24]
+ ]);
+ setupRegion('meadowScene','meadowArtWrap',[
+  ['Meadow Mercantile',3,19,33,38,()=>window.openMeadowShop(),94],
+  ['Forgotten Archive',60,2,38,47,()=>window.openCloverArchive(),94],
+  ['Clover’s Burrow',28,53,39,36,()=>cloverFriend.welcomed?window.talkToClover():window.beginCloverStory(),36]
+ ]);
 })();
 </script>
 <style id="regional-marketplace">
@@ -11227,6 +11235,67 @@ for(const id of ['spatialObjects','roomSpatialObjects']){const layer=document.ge
 <script src="scripts/living-world/world-camera.js?v=5"></script>
 <script src="scripts/living-world/map-animations.js?v=12"></script>
 <script src="scripts/living-world/animation-quality.js?v=1"></script>
+<style>
+#meadowScene .meadow-head{background:linear-gradient(110deg,#352b52,#72537d)}
+#meadowScene .woodTools{background:#392d55ed}
+#meadowScene .meadow-stage{background:#44395a}
+#meadowArtWrap .mmClover{position:absolute;left:45.8%;top:74%;width:4.8%;height:auto;pointer-events:none;transform-origin:50% 95%;z-index:2}
+#mmLights{position:absolute;inset:0;pointer-events:none;overflow:hidden;display:none}
+#mmLights i{position:absolute;animation:var(--motion) var(--time) ease-in-out var(--delay) infinite}
+#mmLights .mmPetal{background:#ffb2d6;border-radius:90% 15%;width:.54%;aspect-ratio:1.65;box-shadow:0 0 3px #fff2df}
+#mmLights .mmStar{color:#fffdda;font:18px Georgia;text-shadow:0 0 5px #ffdf99;line-height:1}
+#mmLights .mmWater{width:2.6%;height:.19%;background:#fffbe9;box-shadow:0 0 4px #ffffed;border-radius:50%}
+#mmLights[data-detail="low"] .mmExtra,#mmLights:not([data-detail="high"]) .mmFine{display:none}
+@media(prefers-reduced-motion:no-preference){
+ #meadowScene.open #mmLights:not([hidden]):not([data-detail="off"]){display:block}
+ #meadowScene.open #mmLights:is([data-detail="balanced"],[data-detail="high"]):not([hidden]) + .mmClover{animation:mmHop 14s linear infinite}
+}
+@keyframes mmFlutter{
+ 0%{transform:translate(0,0) rotate(10deg);opacity:0}
+ 20%{opacity:1}
+ 45%{transform:translate(650%,1800%) rotate(145deg)}
+ 75%{transform:translate(350%,3200%) rotate(250deg);opacity:.85}
+ 100%{transform:translate(920%,4600%) rotate(380deg);opacity:0}
+}
+@keyframes mmTwinkle{0%,100%{opacity:0;transform:translate(-50%,-50%) scale(.25)}48%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}}
+@keyframes mmCurrent{0%,100%{opacity:0;transform:translate(0,0) scaleX(.3)}45%{opacity:.9;transform:translate(-22%,330%) scaleX(1)}90%{opacity:0;transform:translate(-48%,720%) scaleX(.5)}}
+@keyframes mmHop{
+ 0%,18%,81%,100%{transform:translate(0,0)}
+ 10%,90%{transform:rotate(4deg)}
+ 20%{transform:scale(1.06,.85)}
+ 22%{transform:translate(42%,-43%)}
+ 24%,34%{transform:translate(84%,0)}
+ 39%,65%{transform:translate(84%,0) scaleX(-1)}
+ 55%{transform:translate(84%,0) scaleX(-1) rotate(6deg)}
+ 67%{transform:translate(84%,0) scale(-1.06,.85)}
+ 69%{transform:translate(42%,-43%) scaleX(-1)}
+ 71%,78%{transform:scaleX(-1)}
+}
+</style>
+<script id="moonpetal-atmosphere">
+(()=>{
+ const map=document.getElementById('meadowArtWrap'),fx=document.createElement('div'),clover=new Image();
+ fx.id='mmLights';fx.setAttribute('aria-hidden','true');
+ clover.className='mmClover';clover.alt='';clover.src='assets/characters/pixel/clover-pixel.png';
+ map.append(fx,clover);
+ function scatter(cls,motion,points,period,low,balanced){
+  points.forEach(([x,y],i)=>{
+   const dot=document.createElement('i');
+   dot.className=cls+(i>=balanced?' mmFine':i>=low?' mmExtra':'');
+   dot.style.cssText='left:'+x/1672*100+'%;top:'+y/941*100+'%;--motion:'+motion+';--time:'+(period+i*.21)+'s;--delay:-'+(i*1.37+.8)+'s';
+   if(cls==='mmStar')dot.textContent='✦';
+   fx.append(dot);
+  });
+ }
+ scatter('wwLamp','wwLight',[[234,445],[1164,358],[1279,570],[940,678],[597,365],[1377,365],[1540,582],[312,591],[636,365],[1179,523],[1222,523],[537,403]],3.2,4,8);
+ scatter('mmStar','mmTwinkle',[[1284,184],[561,18],[956,39],[910,484],[1440,701],[637,31],[866,546],[1416,465],[1523,766],[576,639]],2.6,2,6);
+ scatter('mmWater','mmCurrent',[[1441,732],[1503,489],[1408,767],[1594,441],[1250,887]],2.1,1,3);
+ scatter('mmPetal','mmFlutter',[[107,68],[1521,81],[341,49],[26,121],[1362,147],[415,24],[1593,123],[230,98],[708,308],[1140,368],[526,455],[965,466]],6,0,6);
+ const quality=document.getElementById('egMotionQuality');
+ function sync(){fx.dataset.detail=quality?.value||'balanced';fx.hidden=document.hidden}
+ quality?.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);window.addEventListener('pageshow',sync);sync();
+})();
+</script>
 <script id="woods-atmosphere">
 (()=>{
  const map=document.getElementById('woodsArtWrap'),quality=document.getElementById('egMotionQuality');
