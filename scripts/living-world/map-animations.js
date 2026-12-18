@@ -41,7 +41,25 @@
       37% {opacity:1;transform:scale(1.16)}
       62% {opacity:.34;transform:scale(.55)}
     }
+    .eg-map-fx .eg-banner {
+      overflow:hidden;opacity:0;
+      -webkit-mask-image:linear-gradient(90deg,transparent,#000 13% 87%,transparent);
+      mask-image:linear-gradient(90deg,transparent,#000 13% 87%,transparent);
+    }
+    .eg-banner .eg-cloth {
+      background-repeat:no-repeat;transform-origin:50% 0;
+      animation:egBannerBreeze var(--period) ease-in-out var(--phase) infinite paused;
+    }
+    @keyframes egBannerBreeze {
+      0%,100% {transform:skewX(-1deg)}
+      24% {transform:skewX(3deg) scaleY(.987)}
+      44% {transform:skewX(1.1deg)}
+      63% {transform:skewX(2deg) scaleY(.99)}
+      84% {transform:skewX(-2.4deg)}
+    }
     @media (prefers-reduced-motion:no-preference) {
+      #worldMapDrawer.open .eg-banner {opacity:1}
+      #worldMapDrawer.open .eg-banner .eg-cloth {animation-play-state:running;}
       #worldMapDrawer.open .eg-moon-gate {opacity:1}
       #worldMapDrawer.open .eg-moon-current,
       #worldMapDrawer.open .eg-moon-star {animation-play-state:running;}
@@ -186,6 +204,35 @@
       d:'M0 -4 Q.45 -.55 3.2 0 Q.45 .55 0 4 Q-.45 .55 -3.2 0 Q-.45 -.55 0 -4'});
     star.style.animationDuration=(2.6+i*.37)+'s';
     star.style.animationDelay=(-i*1.51)+'s';
+  }
+  // Three village standards and two garden pennants. Start below each
+  // crossbar and leave the exposed pole beneath the fork stationary.
+  const painting=stage.querySelector('.kingdom-art');
+  if (painting && painting.src) {
+    const banners=[
+      [755,518,19,45,6.6],[914,517,20,40,7.2],[970,503,21,32,6.1],
+      [338,761,32,60,7.7],[519,720,26,57,6.9]
+    ];
+    banners.forEach(([x,y,w,h,period],i)=>{
+      const frame=document.createElement('div');
+      frame.className='eg-banner';
+      const pad=5, width=w+2*pad;
+      Object.assign(frame.style,{left:((x-pad)/1672*100)+'%',top:(y/941*100)+'%',
+        width:(width/1672*100)+'%',height:(h/941*100)+'%'});
+      frame.style.setProperty('--period',period+'s');
+      frame.style.setProperty('--phase',(-i*1.37-.6)+'s');
+      const cloth=document.createElement('div');
+      cloth.className='eg-cloth';
+      const sw=width+2*pad,sh=h+pad;
+      Object.assign(cloth.style,{left:(-pad/width*100)+'%',top:'0',
+        width:(sw/width*100)+'%',height:(sh/h*100)+'%',
+        backgroundImage:'url("'+painting.src+'")',
+        backgroundSize:(1672/sw*100)+'% '+(941/sh*100)+'%',
+        backgroundPosition:((x-2*pad)/(1672-sw)*100)+'% '+(y/(941-sh)*100)+'%'});
+      frame.style.clipPath='polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)';
+      frame.appendChild(cloth);
+      layer.appendChild(frame);
+    });
   }
   stage.insertBefore(layer,pins);
 })();
