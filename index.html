@@ -803,7 +803,7 @@ button{font:inherit;cursor:pointer;border:0}
 <section class="woods-scene" id="woodsScene" aria-label="Whispering Woods">
  <header class="woods-head"><div><h2>🌲 Whispering Woods</h2><p>Drag to explore · Tap a place to visit</p><p id="woodsStageSubtitle">An ancient woodland waiting to whisper again</p></div><div style="display:flex;gap:8px;align-items:center"><button onclick="closeWhisperingWoodsScene()">← Back to World Map</button></div></header>
  <div class="woods-stage"><div class="woods-art-wrap stage-quiet" id="woodsArtWrap"><img class="woods-art" src="assets/world-and-regions/whispering-woods-clearing.webp?v=trail1" alt="Woodland Weavery to the left, wild berry trail to the right and Fern’s pond below"><div class="woods-magic" id="woodsMagic"></div></div></div>
- <section id="woodsBerryGarden" class="woods-berry-area" aria-label="Wild Berry Exploration"><div class="woods-berry-intro"><div><span class="woods-berry-kicker">Whispering Woods · Daily adventure</span><h3>🫐 Wild Berry Exploration</h3><p>Beyond the mossy arch, a narrow trail winds through wild berry thickets. Fern knows a few secret spots along the way.</p></div><span class="woods-berry-mark">🌿</span></div><div id="woodsBerrySeedPatches" class="woods-berry-patches"></div><p class="woods-berry-footnote">Explore once a day for three random seeds. You may find the same kind twice. Plant them in your Hearthstead garden.</p></section>
+ <dialog id="woodsBerryGarden" aria-labelledby="trailTitle"><header class="trailHead"><small>WHISPERING WOODS</small><h2 id="trailTitle">Wild Berry Exploration</h2></header><div id="woodsBerrySeedPatches" aria-live="polite"></div></dialog>
  <div class="woods-panel"><div class="woods-panel-row"><img class="woods-fern" src="assets/characters/pixel/fern-pixel.png" alt="Fern the frog, Moss Tender"><div class="woods-copy"><b id="woodsStageTitle">The woods are listening</b><p id="woodsStageText">Every completed household quest helps the ancient roots awaken. There is no deadline and nothing can fade.</p><div class="woods-progress"><i id="woodsProgressFill" style="width:0%"></i></div></div><span class="woods-percent" id="woodsPercent">0%</span></div></div>
 </section>
 
@@ -4716,7 +4716,7 @@ function egOpenLibraryArea(key){
 .woods-berry-area{max-width:1050px;margin:14px auto 18px;padding:16px;border:1px solid #b8c99d;border-radius:18px;background:linear-gradient(145deg,#f7f3df,#e4edd8);color:#46553d;box-shadow:0 5px 18px #203b2b22}.woods-berry-intro{display:flex;align-items:center;justify-content:space-between;gap:12px}.woods-berry-kicker{font:700 10px Arial;letter-spacing:.13em;text-transform:uppercase;color:#7b875d}.woods-berry-intro h3{font:700 20px Georgia;margin:4px 0;color:#49613d}.woods-berry-intro p{font:12px/1.5 Arial;color:#6d7057;margin:4px 0 10px;max-width:680px}.woods-berry-mark{font-size:42px}.woods-berry-patches{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin-top:8px}.woods-berry-patch{background:#fffaf0;border:1px solid #d9d5b8;border-radius:13px;padding:11px;min-width:0}.woods-berry-patch .berry-symbol{font-size:25px}.woods-berry-patch b{display:block;font:700 13px Georgia;color:#526342;margin:3px 0}.woods-berry-patch p{font:11px/1.4 Arial;color:#77745d;min-height:31px;margin:4px 0}.woods-berry-patch button{width:100%;border:0;border-radius:10px;padding:9px;background:#557449;color:#fff9e9;font:bold 11px Arial}.woods-berry-patch button:disabled{background:#dce5d2;color:#617451;opacity:1}.woods-berry-footnote{font:11px/1.45 Arial;color:#73785f;margin:11px 2px 0}@media(max-width:600px){.woods-berry-area{margin:10px;padding:12px}.woods-berry-intro h3{font-size:18px}.woods-berry-mark{font-size:32px}}
 </style>
 <script id="step149-fern-daily-berry-expedition">
-/* Step 149 — Fern returns immediately with three random berry seeds once per local day. */
+// One trail per local day. Store the actual finds separately from the spendable satchel.
 (()=>{
  const varieties=[
   {id:'brambleberry',name:'Brambleberry',emoji:'🫐',stat:'Strength',note:'A sturdy berry that grows along old roots.'},
@@ -4726,30 +4726,47 @@ function egOpenLibraryArea(key){
   {id:'starberry',name:'Starberry',emoji:'✨',stat:'Magic',note:'A rare glowing berry growing near the oldest tree.'}
  ];
  const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+ const trails=[
+  {name:'Mossy Hollow',fav:[0,3],hint:'Brambleberry & Heartberry',stories:['Tiny pawprints led Fern to a hollow oak. Inside, a dormouse was sorting berries by color.','Fern lifted a curtain of moss and found a whole tangle of berries tucked among the roots.']},
+  {name:'Willowbank Trail',fav:[1,2],hint:'Swiftberry & Moonberry',stories:['Fern raced a floating leaf to the bridge. It caught on a branch heavy with berries.','A kingfisher flashed under the bridge. Fern followed it to a sunny patch of wild berries.']},
+  {name:'Firefly Glade',fav:[4],hint:'Starberry & a mix of others',stories:['Fern counted seven fireflies. The eighth light turned out to be a dewdrop on a berry.','Just as the moon rose, a cloud of fireflies lit up a hidden path through the brambles.']}
+ ];
+ let chosen=0;
+ const picture=i=>'<span class="trailArt" style="--pos:'+ [0.5,50,99.5][i]+'%" aria-hidden="true"></span>';
+ const fern='<img class="trailFern" src="assets/characters/pixel/fern-pixel.png" alt="Fern">';
  function render(){
   const root=document.getElementById('woodsBerrySeedPatches');if(!root)return;
-  egWorld.berrySeeds=egWorld.berrySeeds&&typeof egWorld.berrySeeds==='object'?egWorld.berrySeeds:{};
-  const ready=egWorld.fernBerryExpeditionDate!==today();
-  const totals=varieties.map(v=>({ ...v, count:Math.max(0,Math.floor(Number(egWorld.berrySeeds[v.id])||0))}));
-  const satchel=totals.filter(v=>v.count>0).map(v=>v.emoji+' '+v.name+' × '+v.count).join(' · ');
-  root.innerHTML=`<article class="fern-berry-expedition"><div class="fern-berry-portrait"><img src="assets/characters/pixel/fern-pixel.png" alt="Fern the frog, Moss Tender of the Whispering Woods"></div><div class="fern-berry-copy"><b>Fern’s Foraging Trail</b><p>${ready?'“See those tiny tracks? Let’s find out where they lead!” Fern will return right away with three seeds.':'Fern has explored the trail today. Come back tomorrow for another adventure.'}</p><button type="button" onclick="egSendFernBerryExpedition()" ${ready?'':'disabled'}>${ready?'🍃 Send Fern exploring':'✓ Fern has returned today'}</button></div></article><div class="fern-berry-result" id="fernBerryExpeditionResult" aria-live="polite"><b>Today’s seed satchel</b><p>${satchel||'Your seed satchel is waiting for its first discoveries.'}</p></div>`;
+  const day=today(),last=egWorld.fernTrailLog;
+  if(egWorld.fernBerryExpeditionDate===day){
+   const trail=last?.day===day&&trails[last.trail];
+   if(!trail){root.innerHTML=fern+'<p>Fern already explored today. Your seeds are in the Hearthstead garden satchel.</p><p>Come back tomorrow for another trail.</p>';return}
+   const items=last.seeds.map(id=>varieties.find(v=>v.id===id)).filter(Boolean);
+   root.innerHTML='<div class="trailScene">'+picture(last.trail)+fern+'</div><h3>'+trail.name+'</h3><p>'+trail.stories[last.story]+'</p><div class="trailFinds">'+items.map((v,i)=>'<span style="--n:'+i+'">'+v.emoji+' '+v.name+(i===3?' <b>Bonus!</b>':'')+'</span>').join('')+'</div><p>'+items.length+' seeds added to your Hearthstead satchel. Explore again tomorrow.</p>';
+   return;
+  }
+  root.innerHTML='<div class="trailGuide">'+fern+'<p>“Which trail shall we follow today?”</p></div><div class="trailChoices" role="group" aria-label="Choose a trail">'+trails.map((t,i)=>'<button type="button" aria-pressed="'+(i===chosen)+'">'+picture(i)+'<strong>'+t.name+'</strong><small>'+t.hint+'</small></button>').join('')+'</div><p>Each trail favors the berries shown. Find three seeds daily, with a 25% chance of a fourth.</p><button type="button" class="trailGo">Explore with Fern</button>';
+  const buttons=root.querySelectorAll('.trailChoices button');
+  buttons.forEach((b,i)=>b.onclick=()=>{chosen=i;buttons.forEach((el,j)=>el.setAttribute('aria-pressed',i===j))});
+  root.querySelector('.trailGo').onclick=window.egSendFernBerryExpedition;
  }
  window.egSendFernBerryExpedition=function(){
-  egWorld.berrySeeds=egWorld.berrySeeds&&typeof egWorld.berrySeeds==='object'?egWorld.berrySeeds:{};
-  if(egWorld.fernBerryExpeditionDate===today())return showToast('Fern has already gathered seeds today. She’ll be ready again tomorrow.');
-  const found=[];for(let i=0;i<3;i++){const v=varieties[Math.floor(Math.random()*varieties.length)];egWorld.berrySeeds[v.id]=Math.max(0,Math.floor(Number(egWorld.berrySeeds[v.id])||0))+1;found.push(v);}
-  egWorld.fernBerryExpeditionDate=today();egSave();render();
-  const tales=[
-    'Fern followed tiny pawprints under the arch and found berries tucked beneath a fern frond.',
-    'A blue butterfly led Fern to a sunny patch of brambles beside a hollow log.',
-    'Fern hopped across a brook and spotted a cluster of ripe berries behind the waterfall.',
-    'A rustle in the leaves gave away a chipmunk’s favorite berry patch. There was plenty to share.'
-  ];
-  const tale=tales[Math.floor(Math.random()*tales.length)];
-  const result=document.getElementById('fernBerryExpeditionResult');if(result){result.classList.remove('fern-berry-pop');void result.offsetWidth;result.classList.add('fern-berry-pop');result.innerHTML='<b>✨ Fern is back!</b><p>'+tale+'</p><b>Three seeds gathered</b><div class="fern-berry-found">'+found.map(v=>'<span>'+v.emoji+' '+v.name+'</span>').join('')+'</div><p>Your new seeds are safely in your satchel, ready to plant in Hearthstead.</p>';}
+  const day=today();
+  if(egWorld.fernBerryExpeditionDate===day)return;
+  const t=trails[chosen],pool=varieties.concat(t.fav.map(i=>varieties[i]),t.fav.map(i=>varieties[i]));
+  const bag=egWorld.berrySeeds||(egWorld.berrySeeds={}),seeds=[];
+  const count=Math.random()<.25?4:3;
+  for(let i=0;i<count;i++){
+   const v=pool[Math.floor(Math.random()*pool.length)];
+   bag[v.id]=Math.max(0,Math.floor(Number(bag[v.id])||0))+1;
+   seeds.push(v.id);
+  }
+  egWorld.fernBerryExpeditionDate=day;
+  egWorld.fernTrailLog={day,trail:chosen,seeds,story:Math.floor(Math.random()*t.stories.length)};
+  egSave();render();
+  document.getElementById('woodsBerryGarden').scrollTop=0;
   if(typeof renderKeeper==='function')renderKeeper();
   if(typeof window.egRenderHearthsteadBerryBeds==='function')window.egRenderHearthsteadBerryBeds();
-  showToast('Fern returned with three berry seeds! 🌱');
+
  };
  const oldOpen=window.openWhisperingWoodsScene;if(typeof oldOpen==='function')window.openWhisperingWoodsScene=function(){oldOpen.apply(this,arguments);render()};
  document.addEventListener('DOMContentLoaded',render);window.egRenderWoodsBerrySeeds=render;
@@ -5386,7 +5403,7 @@ function egOpenLibraryArea(key){
   {scene:'frostfallScene',host:'.frostfall-sheet',image:'.frostfall-art',shop:'Frostfall Outfitters',shopFn:'openTansyShop',shopkeeper:'tansy',activity:'Mountain Competition',activityFn:'frostCompetition'},
   {scene:'suncrestScene',host:'.suncrest-sheet',image:'.suncrest-art',shop:'Suncrest Conservatory',shopFn:'openMarigoldShop',shopkeeper:'marigold'}
  ];
- function action(name,shopkeeper){if(shopkeeper&&window.egWorld?.creatures?.[shopkeeper]&&!window.egWorld.creatures[shopkeeper].welcomed){(shopkeeper==='tansy'?window.meetTansy:window.meetMarigold)?.();return}if(name==='showWoodsBerryGarden'){const el=document.getElementById('woodsBerryGarden');if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('open');el.style.display='block'}else showToast('Fern is getting ready to explore.');return}if(name==='frostCompetition'){if(typeof window.openFrostfallMountainGames==='function')window.openFrostfallMountainGames();else showToast('Mountain Games are loading. Please try again.');return}if(name==='visitMarigold'){if(egWorld?.creatures?.marigold?.welcomed){closeSuncrestScene?.();openCreatures?.();setTimeout(()=>document.getElementById('marigoldFriendCard')?.scrollIntoView({behavior:'smooth',block:'center'}),120)}else meetMarigold?.();return}const fn=window[name];if(typeof fn==='function')fn();else showToast('This regional activity is not available yet.')}
+ function action(name,shopkeeper){if(shopkeeper&&window.egWorld?.creatures?.[shopkeeper]&&!window.egWorld.creatures[shopkeeper].welcomed){(shopkeeper==='tansy'?window.meetTansy:window.meetMarigold)?.();return}if(name==='showWoodsBerryGarden'&&window.showWoodsBerryGarden)return window.showWoodsBerryGarden();if(name==='showWoodsBerryGarden'){const el=document.getElementById('woodsBerryGarden');if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('open');el.style.display='block'}else showToast('Fern is getting ready to explore.');return}if(name==='frostCompetition'){if(typeof window.openFrostfallMountainGames==='function')window.openFrostfallMountainGames();else showToast('Mountain Games are loading. Please try again.');return}if(name==='visitMarigold'){if(egWorld?.creatures?.marigold?.welcomed){closeSuncrestScene?.();openCreatures?.();setTimeout(()=>document.getElementById('marigoldFriendCard')?.scrollIntoView({behavior:'smooth',block:'center'}),120)}else meetMarigold?.();return}const fn=window[name];if(typeof fn==='function')fn();else showToast('This regional activity is not available yet.')}
  function install(c){const scene=document.getElementById(c.scene);if(!scene)return;const host=scene.querySelector(c.host);if(!host)return;host.classList.add('eg-scene-art-host');let layer=host.querySelector('.eg-scene-hotspots');if(!layer){layer=document.createElement('div');layer.className='eg-scene-hotspots';layer.setAttribute('aria-label','Places to visit in this region');host.appendChild(layer)}layer.innerHTML='';const shop=document.createElement('button');shop.type='button';shop.className='eg-scene-hotspot eg-hotspot-shop';shop.innerHTML='🛍️ <span>'+c.shop+'<small>Open shop</small></span>';shop.addEventListener('click',()=>action(c.shopFn,c.shopkeeper));layer.append(shop);if(c.activity&&c.activityFn){const activity=document.createElement('button');activity.type='button';activity.className='eg-scene-hotspot eg-hotspot-activity';activity.innerHTML='✧ <span>'+c.activity+'<small>Explore activity</small></span>';activity.addEventListener('click',()=>action(c.activityFn));layer.append(activity)}}
  function installAll(){configs.forEach(install)}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installAll,{once:true});else installAll();
@@ -5478,13 +5495,20 @@ function egOpenLibraryArea(key){
  if(garden){
    garden.classList.remove('open');garden.style.removeProperty('display');
    if(!garden.querySelector('.step200-berry-close')){
-     const close=document.createElement('button');close.type='button';close.className='step200-berry-close';close.setAttribute('aria-label','Close Wild Berry Exploration');close.textContent='×';close.addEventListener('click',()=>{garden.classList.remove('open');garden.style.removeProperty('display')});garden.prepend(close);
+     const close=document.createElement('button');close.type='button';close.className='step200-berry-close';close.setAttribute('aria-label','Close Wild Berry Exploration');close.textContent='×';close.addEventListener('click',()=>garden.close());
+     garden.addEventListener('close',()=>garden.classList.remove('open'));
+     garden.addEventListener('click',e=>{
+       if(e.target!==garden)return;
+       const r=garden.getBoundingClientRect();
+       if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)garden.close();
+     });
+     garden.prepend(close);
    }
  }
  // The garden is opened only by its scenery hotspot and is shown as a focused activity panel.
  window.showWoodsBerryGarden=function(){
    if(!garden){showToast('Fern is getting ready to explore.');return}
-   garden.classList.add('open');garden.style.removeProperty('display');
+   if(!garden.open)garden.showModal();garden.classList.add('open');garden.scrollTop=0;
  };
  // Fern's discovery state is stored in fernFriend, not egWorld.creatures; use the real source of truth.
  const oldOpen=window.openWhisperingWoodsScene;
@@ -6699,6 +6723,48 @@ body:has(#workshopDrawer.open .regional-catalog) #egShopkeeperWelcome{display:no
 .regional-catalog .eg-market-card{min-width:0;overflow-wrap:anywhere}
 .regional-catalog .eg-market-card-foot{margin-top:auto}
 .regional-catalog .locked img{filter:blur(2px)}
+</style>
+<style>
+#woodsScene dialog#woodsBerryGarden{box-sizing:border-box;width:min(820px,95vw);max-height:92dvh;padding:clamp(14px,3vw,26px);border-radius:22px;background:linear-gradient(#fffbef,#f6efd9);color:#314c37;text-align:center;overscroll-behavior:contain}
+#woodsBerryGarden::backdrop{background:#122919aa}
+#woodsBerryGarden .step200-berry-close{z-index:3;cursor:pointer}
+.trailHead{padding-left:38px}
+.trailHead small{letter-spacing:.16em;font:700 10px Arial;color:#896832}
+.trailHead h2{font:bold clamp(21px,4vw,29px) Georgia;margin:4px 0 12px}
+#woodsBerrySeedPatches p{font:14px/1.45 Georgia;margin:12px auto;max-width:52ch}
+.trailGuide,.trailFinds{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap}
+.trailGuide{margin-bottom:12px;flex-wrap:nowrap}
+.trailGuide p{margin:0!important;font-style:italic!important}
+.trailFern{width:58px;height:58px;object-fit:contain}
+.trailChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.trailChoices button{display:block;position:relative;padding:0 0 13px;overflow:hidden;border:2px solid #dfd3b6;border-radius:15px;color:#344d36;background:#fffdf6;cursor:pointer}
+.trailChoices button[aria-pressed=true]{border-color:#55743f;background:#e8efd9;box-shadow:0 0 0 2px #c2d0a7}
+.trailChoices button[aria-pressed=true]:after{content:'✓';position:absolute;top:6px;left:6px;background:#31583c;color:white;border:1px solid #fff6d6;border-radius:50%;width:24px;line-height:24px}
+.trailArt{display:block;width:100%;aspect-ratio:2;background:url('assets/world-and-regions/berry-trails.webp') center var(--pos)/auto 305% no-repeat}
+.trailChoices strong,.trailChoices small{display:block;padding:0 5px}
+.trailChoices strong{font:bold 17px Georgia;margin:10px 0 4px}
+.trailChoices small{font:12px/1.4 Arial;color:#576445}
+.trailGo{border:1px solid #a88b48;border-radius:24px;background:#365b3c;color:#fff4d6;font:bold 16px Georgia;padding:13px 32px;cursor:pointer}
+.trailScene{position:relative;max-width:560px;margin:auto}
+.trailScene .trailArt{aspect-ratio:3.1;border-radius:14px;background-size:104% auto}
+.trailScene .trailFern{position:absolute;bottom:4%;left:42%;width:16%;height:auto}
+.trailFinds span{background:#fffdf4;border:1px solid #dccda8;border-radius:20px;padding:8px 12px;font:600 13px Georgia}
+.trailFinds b{color:#96600c}
+@media(max-width:640px){
+ .trailChoices{grid-template-columns:1fr;gap:8px}
+ .trailChoices button{display:grid;grid-template-columns:36% 1fr;grid-template-rows:1fr 1fr;padding:0;text-align:left;align-items:center;column-gap:5px}
+ .trailChoices strong{align-self:end;margin:4px 0;font-size:15px}
+ .trailChoices small{align-self:start;font-size:11px}
+ .trailChoices .trailArt{grid-row:1/3;height:100%;aspect-ratio:auto;min-height:76px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #woodsScene.open .trailGuide img{animation:trailBob 2.6s ease-in-out infinite}
+ .trailScene img{animation:trailHop 1s ease-out}
+ .trailFinds span{animation:trailPop .35s ease-out calc(.7s + var(--n)*.18s) backwards}
+}
+@keyframes trailBob{50%{transform:translateY(-4px) rotate(4deg)}}
+@keyframes trailHop{from{transform:translate(-120%,-40%) scale(.5);opacity:0}55%{transform:translate(-45%,-65%) scale(.8)}}
+@keyframes trailPop{from{opacity:0;transform:translateY(9px) scale(.7)}}
 </style>
 </body>
 <script id="step140-regional-shop-experience-polish">
