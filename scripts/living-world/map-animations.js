@@ -57,7 +57,21 @@
       63% {transform:skewX(2deg) scaleY(.99)}
       84% {transform:skewX(-2.4deg)}
     }
+    .eg-map-fx .eg-cloud-bank {
+      opacity:0; background-repeat:no-repeat;
+      mask-size:100% 100%; -webkit-mask-size:100% 100%;
+      animation:egCloudDrift var(--period) ease-in-out var(--phase) infinite paused;
+    }
+    @keyframes egCloudDrift {
+      0%,100% {transform:translate(-16%,6%);opacity:0}
+      18% {opacity:var(--mist)}
+      48% {transform:translate(1%,-4%)}
+      74% {opacity:var(--mist)}
+      94% {opacity:0}
+      99% {transform:translate(20%,4%);opacity:0}
+    }
     @media (prefers-reduced-motion:no-preference) {
+      #worldMapDrawer.open .eg-cloud-bank {animation-play-state:running;}
       #worldMapDrawer.open .eg-banner {opacity:1}
       #worldMapDrawer.open .eg-banner .eg-cloth {animation-play-state:running;}
       #worldMapDrawer.open .eg-moon-gate {opacity:1}
@@ -232,6 +246,47 @@
       frame.style.clipPath='polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)';
       frame.appendChild(cloth);
       layer.appendChild(frame);
+    });
+  }
+  // Reuse the map's painted clouds. Feather each silhouette inside the
+  // original cloud bank so nearby trees and cliffs stay stationary.
+  if (painting?.src && typeof CSS !== 'undefined' &&
+      (CSS.supports('mask-image','url("x")') || CSS.supports('-webkit-mask-image','url("x")'))) {
+    const banks=[
+      [760,834,239,107,'M13 99 Q31 75 43 77 Q32 50 51 35 Q62 14 90 15 Q112 9 121 33 Q157 15 173 45 Q211 42 220 98Z',6],
+      [553,0,158,85,'M12 48 Q17 23 48 37 Q67 3 94 23 Q105 46 128 42 L115 55 L106 52 L95 32 L84 55 L37 63Z',4],
+      [1480,0,185,72,'M16 38 Q32 19 55 28 Q76 2 98 26 Q127 21 142 40 L120 45 L71 41 L38 46Z',4]
+    ];
+    // Destination box, cycle length, initial progress, peak opacity.
+    const drifts=[
+      [0,-95,811,235,145,34,.26,.74],
+      [0,31,873,226,109,43,.65,.56],
+      [0,691,845,337,153,47,.41,.62],
+      [0,875,877,249,116,36,.73,.54],
+      [0,1520,876,293,128,42,.32,.54],
+      [0,1592,447,194,92,39,.55,.39],
+      [1,542,-4,191,86,32,.69,.57],
+      [2,1064,-13,218,85,45,.31,.51],
+      [2,1435,-11,241,88,37,.49,.58]
+    ];
+    const masks=banks.map(([x,y,w,h,path,blur])=>{
+      const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><defs><filter id="soft" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="'+blur+'"/></filter></defs><path fill="white" filter="url(#soft)" d="'+path+'"/></svg>';
+      return 'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
+    });
+    drifts.forEach(([source,x,y,w,h,period,phase,mist])=>{
+      const [sx,sy,sw,sh]=banks[source];
+      const cloud=document.createElement('div');
+      cloud.className='eg-cloud-bank';
+      Object.assign(cloud.style,{left:x/1672*100+'%',top:y/941*100+'%',
+        width:w/1672*100+'%',height:h/941*100+'%',
+        backgroundImage:'url("'+painting.src+'")',
+        backgroundSize:1672/sw*100+'% '+941/sh*100+'%',
+        backgroundPosition:sx/(1672-sw)*100+'% '+sy/(941-sh)*100+'%',
+        webkitMaskImage:masks[source],maskImage:masks[source]});
+      cloud.style.setProperty('--period',period+'s');
+      cloud.style.setProperty('--phase',(-period*phase)+'s');
+      cloud.style.setProperty('--mist',String(mist));
+      layer.appendChild(cloud);
     });
   }
   stage.insertBefore(layer,pins);
