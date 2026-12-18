@@ -11531,3 +11531,49 @@ for(const id of ['spatialObjects','roomSpatialObjects']){const layer=document.ge
  };
 })();
 </script>
+<style id="suncrest-motion">
+#sunEffects{position:absolute;inset:0;overflow:hidden;pointer-events:none;display:none;z-index:1}
+@media(prefers-reduced-motion:no-preference){
+ #suncrestScene.open #sunEffects:not([hidden]):not([data-detail="off"]){display:block}
+}
+#sunEffects[data-detail="low"] .extra,#sunEffects:not([data-detail="high"]) .fine{display:none}
+#sunEffects i{position:absolute;animation:var(--motion) var(--period) ease-in-out var(--phase) infinite}
+#sunEffects .glint{aspect-ratio:1;background:radial-gradient(#fff 6%,#fff7bcca 18%,transparent 66%)}
+#sunEffects .glint::after{content:"";position:absolute;inset:0;background:#fffef0;clip-path:polygon(50% 0,56% 42%,96% 50%,56% 57%,50% 100%,44% 57%,4% 50%,44% 42%)}
+#sunEffects .petal{aspect-ratio:1.6;border-radius:90% 12%;background:linear-gradient(140deg,#fffbdc,#ffad39);box-shadow:0 1px 2px #82422255}
+#sunEffects .petal:nth-child(even){background:linear-gradient(140deg,#fffce5,#ffa0ae)}
+#sunEffects .drop{--drift:35%;animation-timing-function:linear;border-radius:50%;background:linear-gradient(transparent,#a9ffffbc,white,transparent)}
+#sunEffects .ripple{box-sizing:border-box;aspect-ratio:4;border:1px solid #e0ffff;border-inline-color:transparent;border-radius:50%}
+@keyframes sunGlint{
+ 0%,55%,100%{transform:translate(-50%,-50%) scale(.15) rotate(-20deg);opacity:0}
+ 66%{transform:translate(-50%,-50%) scale(1) rotate(8deg);opacity:1}
+ 80%{transform:translate(-50%,-50%) scale(.32) rotate(35deg);opacity:0}
+}
+</style>
+<script id="suncrest-motion-script">
+document.addEventListener('DOMContentLoaded',()=>{
+ const map=document.getElementById('sunMap');
+ if(!map)return;
+ const fx=document.createElement('div'),quality=document.getElementById('egMotionQuality');
+ fx.id='sunEffects';fx.setAttribute('aria-hidden','true');
+ // Positions on the 1672 × 941 terrace painting, in camera space.
+ function scatter(kind,motion,points,low,balanced){
+  points.forEach(([x,y,width,time,height],i)=>{
+   const el=document.createElement('i');
+   el.className=kind+(i<low?'':i<balanced?' extra':' fine');
+   el.style.cssText='left:'+100*x/1672+'%;top:'+100*y/941+'%;width:'+100*width/1672+'%;--motion:'+motion+';--period:'+time+'s;--phase:-'+time*((i*.382+.14)%1)+'s';
+   if(height)el.style.height=100*height/941+'%';
+   fx.append(el);
+  });
+ }
+ scatter('glint','sunGlint',[[1415,296,40,4.7],[1529,299,38,5.9],[1471,296,41,5.2],[1384,377,26,6.3],[1439,381,27,5.6]],2,3);
+ scatter('drop','brookDrop',[[234,778,5,.82,11],[116,523,4,.7,6],[55,410,4,.65,5],[261,778,4,.92,11],[139,522,4,.79,6],[215,777,4,.71,11],[69,410,3,.77,5]],2,5);
+ scatter('ripple','brookRipple',[[245,825,84,2.5],[125,552,65,2.1],[212,731,49,3.4],[64,436,36,2.7],[284,869,54,3.1],[115,581,55,3.5]],1,4);
+ scatter('petal','mmFlutter',[[672,280,11,8.2],[1050,367,10,7.4],[183,262,9,8.7],[1464,438,11,9.8],[477,410,10,7.8],[900,381,8,8.9],[1180,389,9,7.1],[295,357,10,9.4]],1,5);
+ function sync(){fx.dataset.detail=quality?.value||'balanced';fx.hidden=document.hidden}
+ quality?.addEventListener('change',sync);
+ document.addEventListener('visibilitychange',sync);
+ window.addEventListener('pageshow',sync);
+ sync();map.append(fx);
+},{once:true});
+</script>
