@@ -823,7 +823,7 @@ button{font:inherit;cursor:pointer;border:0}
 
 <section class="crystalbrook-scene" id="crystalbrookScene" aria-label="Crystalbrook restored region">
  <header class="crystalbrook-head"><div><h2>💧 Crystalbrook</h2><p id="brookStageSubtitle">A quiet stream waiting to sparkle again</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="closeCrystalbrookScene()">← Back to World Map</button></div></header>
- <div class="crystalbrook-stage"><div class="crystalbrook-art-wrap stage-quiet" id="brookArtWrap"><img class="crystalbrook-art" src="assets/world-and-regions/crystalbrook-region.png" alt="Isometric Crystalbrook with waterfalls, crystal pools, a waterwheel cottage, mossy bridge, and blue flowers"><div class="crystalbrook-magic" id="brookMagic"></div></div></div>
+ <div class="crystalbrook-stage"><div class="crystalbrook-art-wrap stage-quiet" id="brookArtWrap"><img class="crystalbrook-art" src="assets/world-and-regions/crystalbrook-falls.webp" alt="Riverside Curios on the left, Training Pools below the falls on the right, and Brook’s watermill cottage by the stream"><div class="crystalbrook-magic" id="brookMagic"></div></div></div>
  <div class="crystalbrook-panel"><div class="crystalbrook-panel-row"><img class="brook-portrait" src="assets/characters/pixel/brook-pixel.png" alt="Brook the otter"><div class="brook-copy"><b id="brookStageTitle">The stream is stirring</b><p id="brookStageText">Every completed household quest helps Crystalbrook's waters clear and its old ward shine brighter. There is no deadline and nothing can fade.</p><div class="brook-progress"><i id="brookProgressFill" style="width:0%"></i></div></div><span class="brook-percent" id="brookPercent">0%</span></div></div>
 </section>
 
@@ -6607,7 +6607,7 @@ const send=setup.querySelector('button[onclick*="startCompanionExpedition"]');if
 history.classList.add('eg-exp-report');drawer.querySelector('.drawer-head .close')?.setAttribute('aria-label','Close expeditions');
 function pair(host,ids,names){host.replaceChildren();ids.forEach((id,i)=>{if(!['pip','fern','clover','brook','tansy','marigold'].includes(id))return;const card=el('div','eg-exp-member'),img=el('img','');img.src='assets/characters/pixel/'+id+'-pixel.png';img.alt=names[i]||id;card.append(img,el('span','',names[i]||id));host.append(card)})}
 function refresh(){renderDestinations();renderDifficulty();renderTeamCards();if(send){send.disabled=!teamEligible();send.textContent=send.disabled?'Choose two qualifying companions':'🌿 Send them exploring';}const e=companionExpedition.active;status.hidden=!e;statusBody.replaceChildren();if(e){const scene=el('div','eg-exp-pair eg-exp-away eg-exp-landscape');
-const backgrounds={whispering:'whispering-woods-region.png',moonpetal:'moonpetal-meadow.png',crystalbrook:'crystalbrook-region.png',suncrest:'suncrest-gardens-region.png',frostfall:'frostfall-peaks-region.png'};
+const backgrounds={whispering:'whispering-woods-region.png',moonpetal:'moonpetal-meadow.png',crystalbrook:'crystalbrook-falls.webp',suncrest:'suncrest-gardens-region.png',frostfall:'frostfall-peaks-region.png'};
 const art=backgrounds[e.regionId];if(art)scene.style.backgroundImage='linear-gradient(0deg,rgba(25,39,28,.5),transparent 65%),url("assets/world-and-regions/'+art+'")';
 const stage=Math.max(0,Math.min(3,Math.floor((Number(e.progress)||0)*3/5)));
 scene.dataset.stage=String(stage);pair(scene,e.team||[],e.teamNames||[]);
@@ -6677,17 +6677,17 @@ let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFra
 <script src="scripts/living-world/maps/enchanted-grove.js?v=1"></script>
 <script src="scripts/living-world/map-navigation.js?v=3"></script>
 <style>
-:is(#woodsScene,#meadowScene) :is(.woods-stage,.meadow-stage){overflow:hidden!important;touch-action:none;user-select:none;background:linear-gradient(#9ab9a0,#456d50);cursor:grab}
-:is(#woodsScene,#meadowScene) :is(#woodsArtWrap,#meadowArtWrap){position:absolute!important;inset:0 auto auto 0;max-width:none!important;width:var(--ww)!important;height:var(--wh)!important;transform-origin:0 0}
-:is(#woodsScene,#meadowScene) :is(.woods-art,.meadow-art){height:100%!important;object-fit:fill!important;filter:none!important;pointer-events:none}
-:is(#woodsScene,#meadowScene) .eg-scene-hotspots,#woodsStageSubtitle,#meadowStageSubtitle{display:none!important}
-:is(#woodsArtWrap,#meadowArtWrap) .woodPlace{position:absolute;z-index:4;background:transparent;border:none;box-shadow:none;padding:0;border-radius:38%;cursor:pointer;touch-action:none}
+:is(#woodsScene,#meadowScene,#crystalbrookScene) :is(.woods-stage,.meadow-stage,.crystalbrook-stage){overflow:hidden!important;touch-action:none;user-select:none;background:linear-gradient(#9ab9a0,#456d50);cursor:grab}
+:is(#woodsScene,#meadowScene,#crystalbrookScene) :is(#woodsArtWrap,#meadowArtWrap,#brookArtWrap){position:absolute!important;inset:0 auto auto 0;max-width:none!important;width:var(--ww)!important;height:var(--wh)!important;transform-origin:0 0}
+:is(#woodsScene,#meadowScene,#crystalbrookScene) :is(.woods-art,.meadow-art,.crystalbrook-art){height:100%!important;object-fit:fill!important;filter:none!important;pointer-events:none}
+:is(#woodsScene,#meadowScene,#crystalbrookScene) .eg-scene-hotspots,#woodsStageSubtitle,#meadowStageSubtitle,#brookStageSubtitle,#crystalbrookScene .eg-brook-shop-button{display:none!important}
+:is(#woodsArtWrap,#meadowArtWrap,#brookArtWrap) .woodPlace{position:absolute;z-index:4;background:transparent;border:none;box-shadow:none;padding:0;border-radius:38%;cursor:pointer;touch-action:none}
 .woodPlace .eg-living-labels span{left:50%;top:86%;opacity:0;transform:translate(-50%,-50%) scale(var(--inverse));transition:opacity .15s}
 .woodPlace .eg-living-labels span{font-size:clamp(15px,2vw,20px)}
 .woodPlace:focus-visible span{text-decoration:underline;text-underline-offset:4px}
-:is(#woodsScene,#meadowScene).labels .woodPlace span,:is(#woodsScene,#meadowScene) .woodPlace:focus-visible span{opacity:1}
-@media(hover:hover){:is(#woodsScene,#meadowScene) .woodPlace:hover span{opacity:1}}
-:is(#woodsScene,#meadowScene) .woodTools{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));right:12px;z-index:5;display:flex;gap:4px;padding:4px;background:#183528df;border:1px solid #e4c58a;border-radius:28px}
+:is(#woodsScene,#meadowScene,#crystalbrookScene).labels .woodPlace span,:is(#woodsScene,#meadowScene,#crystalbrookScene) .woodPlace:focus-visible span{opacity:1}
+@media(hover:hover){:is(#woodsScene,#meadowScene,#crystalbrookScene) .woodPlace:hover span{opacity:1}}
+:is(#woodsScene,#meadowScene,#crystalbrookScene) .woodTools{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));right:12px;z-index:5;display:flex;gap:4px;padding:4px;background:#183528df;border:1px solid #e4c58a;border-radius:28px}
 .woodTools button{min-width:40px;height:40px;border-radius:24px;border:0;background:#fff0cd;color:#234332;font:bold 15px Georgia;cursor:pointer}
 .woodTools button[aria-pressed=true]{background:#eac16c}
 #wwAtmosphere{display:none;position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -6817,6 +6817,11 @@ let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFra
  new ResizeObserver(reset).observe(view);
  reset();
  }
+ setupRegion('crystalbrookScene','brookArtWrap',[
+  ['Riverside Curios',2,15,29,41,()=>window.openBrookShop(),88],
+  ['Training Pools',58,14,41,33,()=>window.openBrookTraining(),88],
+  ['Brook’s Riverside Nook',29,49,34,36,()=>brookFriend.welcomed?window.openBrookNook():window.beginBrookStory(),92]
+ ]);
  setupRegion('woodsScene','woodsArtWrap',[
   ['Woodland Weavery',7,16,32,37,()=>window.openWoodsShop()],
   ['Wild Berry Exploration',57,6,41,46,()=>window.showWoodsBerryGarden()],
@@ -9253,8 +9258,8 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
       art.className='crystalbrook-art';
       wrap.prepend(art);
     }
-    art.src='assets/world-and-regions/crystalbrook-region.png';
-    art.alt='Isometric Crystalbrook with waterfalls, crystal pools, a waterwheel cottage, mossy bridge, and blue flowers';
+    art.src='assets/world-and-regions/crystalbrook-falls.webp';
+    art.alt='Riverside Curios on the left, Training Pools below the falls on the right, and Brook’s watermill cottage by the stream';
     art.style.cssText='display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;height:auto!important;max-width:100%!important;max-height:none!important;object-fit:contain!important;object-position:center!important;position:relative!important;';
     art.hidden=false;
     art.removeAttribute('aria-hidden');
