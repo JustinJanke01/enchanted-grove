@@ -1,6 +1,6 @@
 (function(){
 const map=window.EGWorldMaps.get('enchanted-grove'),pins=document.getElementById('kingdomPins'),art=document.querySelector('#worldMapDrawer .kingdom-art');if(!map||!pins||!art)return;
-art.src=map.art;
+if(art.getAttribute('src')!==map.art)art.src=map.art;
 const ns='http://www.w3.org/2000/svg';
 window.renderWorldMap=function(){
  const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('preserveAspectRatio','none');svg.classList.add('eg-living-nav');const labels=document.createElement('div');labels.className='eg-living-labels';

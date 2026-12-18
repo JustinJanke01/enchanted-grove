@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="preload" as="image" href="assets/living-world/hearthstead/7C852A51-FB9E-471F-A368-3FA709A86496.png" fetchpriority="high">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <script id="eg-save-integrity">
 (function(){
@@ -70,7 +71,9 @@ button{font:inherit;cursor:pointer;border:0}
 .player{display:flex;align-items:center;gap:8px;padding-left:12px;border-left:1px solid #ffffff33;min-width:135px}.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#f4dfb0;border:2px solid #d9b86e;font-size:25px}.player b{display:block;font-size:12px}.player small{color:#d9e3d1;font-size:10px}
 .resources{display:flex;gap:7px;margin-left:auto}.resource{border:1px solid #a98c56;background:#182f25;border-radius:20px;padding:6px 10px;color:#fff5dc;font:700 12px Arial;white-space:nowrap;box-shadow:inset 0 1px #ffffff24}.top-actions{display:flex;gap:6px}.round{width:36px;height:36px;border-radius:50%;background:#f6e8c7;color:#344b36;border:2px solid #c6a768;font-size:17px}
 .viewport{position:relative;flex:1;overflow:hidden;touch-action:none;background:linear-gradient(#9ab9a0,#456d50)}
-.world{position:absolute;width:1648px;height:1024px;left:0;top:0;transform-origin:0 0;will-change:transform;background-image:url('assets/world-and-regions/hearthstead-world.png');background-size:100% 100%;box-shadow:0 0 45px #14291d80}
+/* Avoid showing legacy hotspot buttons before the artwork navigation mounts. */
+#world[data-nav-pending] > .hotspot:not(.eg-world-travel-sign){opacity:0;pointer-events:none}
+.world{position:absolute;width:1648px;height:1024px;left:0;top:0;transform-origin:0 0;will-change:transform;background-image:url('assets/living-world/hearthstead/7C852A51-FB9E-471F-A368-3FA709A86496.png');background-size:100% 100%;box-shadow:0 0 45px #14291d80}
 .world:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#1a33221c,transparent 30%,transparent 75%,#19392324)}
 .hotspot{position:absolute;z-index:2;transform:translate(-50%,-50%);background:#fff5d9ed;color:#344b35;border:2px solid #b99857;border-radius:20px;padding:7px 12px;box-shadow:0 4px 0 #5c6c435c,0 7px 14px #17291d55;font-weight:bold;font-size:15px;white-space:nowrap;display:flex;align-items:center;gap:6px;touch-action:manipulation}
 .hotspot span{font-size:19px}.hotspot:active{transform:translate(-50%,-46%)}
@@ -646,7 +649,7 @@ button{font:inherit;cursor:pointer;border:0}
  <div class="top-actions"><button class="round" aria-label="Messages" onclick="showToast('Your mailbox is quiet for now.')">✉</button><button class="round" aria-label="Open Grove calendar" onclick="openGroveCalendar()">▦</button><button class="round" aria-label="Settings and saves" onclick="openSettings()">⚙</button></div>
 </header>
 <main class="viewport" id="viewport">
- <div class="world" id="world">
+ <div class="world" id="world" data-nav-pending>
   <button class="hotspot home" onclick="openHomeInterior()"><span>🏡</span>Your Home</button>
   <button class="hotspot gardens" onclick="openHearthsteadGarden()"><span>🌱</span>Garden</button>
   
@@ -797,7 +800,7 @@ button{font:inherit;cursor:pointer;border:0}
 
 <section class="world-map-drawer" id="worldMapDrawer" aria-label="Kingdom world map">
  <header class="world-map-head"><div><h2>The Kingdom of the Enchanted Grove</h2><p>Explore the connected lands · New regions open as your Keeper grows</p></div><div class="world-map-head-actions"><button class="world-map-close" onclick="closeWorldMap()" aria-label="Close world map">×</button></div></header>
- <div class="world-map-content"><div class="world-map-zoom"><button type="button" aria-label="Zoom out">−</button><span id="kingdomZoomReadout"></span><button type="button" aria-label="Reset map">⌂</button><button type="button" aria-label="Zoom in">+</button></div><div class="kingdom-art-wrap eg-camera-managed" id="kingdomArtWrap"><div class="kingdom-map-inner"><img class="kingdom-art" src="assets/world-and-regions/kingdom-world-map.png" alt="Text-free illustrated map of the Enchanted Grove kingdom, with Hearthstead at its heart"><div id="kingdomPins"></div></div></div><div class="map-legend">✦ Open region　　🔒 Locked regions unlock as your Keeper levels up</div></div>
+ <div class="world-map-content"><div class="world-map-zoom"><button type="button" aria-label="Zoom out">−</button><span id="kingdomZoomReadout"></span><button type="button" aria-label="Reset map">⌂</button><button type="button" aria-label="Zoom in">+</button></div><div class="kingdom-art-wrap eg-camera-managed" id="kingdomArtWrap"><div class="kingdom-map-inner"><img class="kingdom-art" src="assets/living-world/world-maps/enchanted-grove/77664AC0-D02D-472C-96EE-7F0822A1464F.png" alt="Text-free illustrated map of the Enchanted Grove kingdom, with Hearthstead at its heart"><div id="kingdomPins"></div></div></div><div class="map-legend">✦ Open region　　🔒 Locked regions unlock as your Keeper levels up</div></div>
 </section>
 
 <section class="woods-scene" id="woodsScene" aria-label="Whispering Woods">
@@ -6726,11 +6729,12 @@ let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFra
 </script>
 <script src="scripts/living-world/scenes/hearthstead.js?v=2"></script>
 <script src="scripts/living-world/world-navigation.js?v=3"></script>
+<script>document.getElementById('world').removeAttribute('data-nav-pending');</script>
 <script src="scripts/living-world/world-animations.js?v=18"></script>
 <style>#worldMapDrawer .kingdom-map-inner,#worldMapDrawer .kingdom-art,#worldMapDrawer #kingdomPins{width:1648px!important;height:928px!important}#worldMapDrawer #kingdomPins{transform:none!important}#worldMapDrawer .eg-living-nav polygon.locked{fill:#17251c55;stroke-opacity:.65}</style>
 <script src="scripts/living-world/map-registry.js?v=1"></script>
 <script src="scripts/living-world/maps/enchanted-grove.js?v=1"></script>
-<script src="scripts/living-world/map-navigation.js?v=3"></script>
+<script src="scripts/living-world/map-navigation.js?v=4"></script>
 <style>
 :is(#woodsScene,#meadowScene,#crystalbrookScene,#suncrestScene,#frostfallScene) :is(.woods-stage,.meadow-stage,.crystalbrook-stage,.sunView,.frostView){overflow:hidden!important;touch-action:none;user-select:none;background:linear-gradient(#9ab9a0,#456d50);cursor:grab}
 :is(#woodsScene,#meadowScene,#crystalbrookScene,#suncrestScene,#frostfallScene) :is(#woodsArtWrap,#meadowArtWrap,#brookArtWrap,#sunMap,#frostMap){position:absolute!important;inset:0 auto auto 0;max-width:none!important;width:var(--ww)!important;height:var(--wh)!important;transform-origin:0 0}
