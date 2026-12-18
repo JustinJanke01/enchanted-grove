@@ -4716,7 +4716,15 @@ function egOpenLibraryArea(key){
 .woods-berry-area{max-width:1050px;margin:14px auto 18px;padding:16px;border:1px solid #b8c99d;border-radius:18px;background:linear-gradient(145deg,#f7f3df,#e4edd8);color:#46553d;box-shadow:0 5px 18px #203b2b22}.woods-berry-intro{display:flex;align-items:center;justify-content:space-between;gap:12px}.woods-berry-kicker{font:700 10px Arial;letter-spacing:.13em;text-transform:uppercase;color:#7b875d}.woods-berry-intro h3{font:700 20px Georgia;margin:4px 0;color:#49613d}.woods-berry-intro p{font:12px/1.5 Arial;color:#6d7057;margin:4px 0 10px;max-width:680px}.woods-berry-mark{font-size:42px}.woods-berry-patches{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin-top:8px}.woods-berry-patch{background:#fffaf0;border:1px solid #d9d5b8;border-radius:13px;padding:11px;min-width:0}.woods-berry-patch .berry-symbol{font-size:25px}.woods-berry-patch b{display:block;font:700 13px Georgia;color:#526342;margin:3px 0}.woods-berry-patch p{font:11px/1.4 Arial;color:#77745d;min-height:31px;margin:4px 0}.woods-berry-patch button{width:100%;border:0;border-radius:10px;padding:9px;background:#557449;color:#fff9e9;font:bold 11px Arial}.woods-berry-patch button:disabled{background:#dce5d2;color:#617451;opacity:1}.woods-berry-footnote{font:11px/1.45 Arial;color:#73785f;margin:11px 2px 0}@media(max-width:600px){.woods-berry-area{margin:10px;padding:12px}.woods-berry-intro h3{font-size:18px}.woods-berry-mark{font-size:32px}}
 </style>
 <script id="step149-fern-daily-berry-expedition">
-// One trail per local day. Store the actual finds separately from the spendable satchel.
+// Special seeds only enter the satchel as a fourth discovery.
+const rareTrailBerries=[
+ {id:'goldenberry',resource:'Goldenberry',name:'Goldenberry',emoji:'🌟',rarity:'Rare',stat:'+10 XP to each attribute',goal:10,yieldCount:2},
+ {id:'prismberry',resource:'Prismberry',name:'Prismberry',emoji:'🌈',rarity:'Legendary',stat:'+1 point to each attribute',goal:15,yieldCount:1}
+];
+function trailFruit(v){
+ if(!v.rarity)return v.emoji;
+ return '<i aria-hidden="true" class="trailFruit '+v.id+'"></i>';
+}
 (()=>{
  const varieties=[
   {id:'brambleberry',name:'Brambleberry',emoji:'🫐',stat:'Strength',note:'A sturdy berry that grows along old roots.'},
@@ -4740,11 +4748,12 @@ function egOpenLibraryArea(key){
   if(egWorld.fernBerryExpeditionDate===day){
    const trail=last?.day===day&&trails[last.trail];
    if(!trail){root.innerHTML=fern+'<p>Fern already explored today. Your seeds are in the Hearthstead garden satchel.</p><p>Come back tomorrow for another trail.</p>';return}
-   const items=last.seeds.map(id=>varieties.find(v=>v.id===id)).filter(Boolean);
-   root.innerHTML='<div class="trailScene">'+picture(last.trail)+fern+'</div><h3>'+trail.name+'</h3><p>'+trail.stories[last.story]+'</p><div class="trailFinds">'+items.map((v,i)=>'<span style="--n:'+i+'">'+v.emoji+' '+v.name+(i===3?' <b>Bonus!</b>':'')+'</span>').join('')+'</div><p>'+items.length+' seeds added to your Hearthstead satchel. Explore again tomorrow.</p>';
+   const items=last.seeds.map(id=>[...varieties,...rareTrailBerries].find(v=>v.id===id)).filter(Boolean);
+   const special=items.find(v=>v.rarity);
+   root.innerHTML='<div class="trailScene">'+picture(last.trail)+fern+'</div><h3>'+trail.name+'</h3><p>'+trail.stories[last.story]+'</p><div class="trailFinds">'+items.map((v,i)=>'<span class="'+(v.rarity?v.id:'')+'" style="--n:'+i+'">'+trailFruit(v)+' '+v.name+(v.rarity?' <b>✦ '+v.rarity+'</b>':i===3?' <b>Bonus!</b>':'')+'</span>').join('')+'</div>'+(special?'<div class="trailReward">'+special.goal+' quests to grow · Harvest ×'+special.yieldCount+'<br>'+special.stat+' per berry</div>':'')+'<p>'+items.length+' seeds added to your Hearthstead satchel. Explore again tomorrow.</p>';
    return;
   }
-  root.innerHTML='<div class="trailGuide">'+fern+'<p>“Which trail shall we follow today?”</p></div><div class="trailChoices" role="group" aria-label="Choose a trail">'+trails.map((t,i)=>'<button type="button" aria-pressed="'+(i===chosen)+'">'+picture(i)+'<strong>'+t.name+'</strong><small>'+t.hint+'</small></button>').join('')+'</div><p>Each trail favors the berries shown. Find three seeds daily, with a 25% chance of a fourth.</p><button type="button" class="trailGo">Explore with Fern</button>';
+  root.innerHTML='<div class="trailGuide">'+fern+'<p>“Which trail shall we follow today?”</p></div><div class="trailChoices" role="group" aria-label="Choose a trail">'+trails.map((t,i)=>'<button type="button" aria-pressed="'+(i===chosen)+'">'+picture(i)+'<strong>'+t.name+'</strong><small>'+t.hint+'</small></button>').join('')+'</div><p>Each trail favors the berries shown. Find three seeds daily, plus a chance at a fourth.</p><p class="trailOdds">25% extra regular · 12% Goldenberry · 3% Prismberry</p><button type="button" class="trailGo">Explore with Fern</button>';
   const buttons=root.querySelectorAll('.trailChoices button');
   buttons.forEach((b,i)=>b.onclick=()=>{chosen=i;buttons.forEach((el,j)=>el.setAttribute('aria-pressed',i===j))});
   root.querySelector('.trailGo').onclick=window.egSendFernBerryExpedition;
@@ -4754,9 +4763,11 @@ function egOpenLibraryArea(key){
   if(egWorld.fernBerryExpeditionDate===day)return;
   const t=trails[chosen],pool=varieties.concat(t.fav.map(i=>varieties[i]),t.fav.map(i=>varieties[i]));
   const bag=egWorld.berrySeeds||(egWorld.berrySeeds={}),seeds=[];
-  const count=Math.random()<.25?4:3;
+  const roll=Math.random();
+  const special=roll<.03?rareTrailBerries[1]:roll<.15?rareTrailBerries[0]:null;
+  const count=roll<.40?4:3;
   for(let i=0;i<count;i++){
-   const v=pool[Math.floor(Math.random()*pool.length)];
+   const v=i===3&&special?special:pool[Math.floor(Math.random()*pool.length)];
    bag[v.id]=Math.max(0,Math.floor(Number(bag[v.id])||0))+1;
    seeds.push(v.id);
   }
@@ -4783,23 +4794,24 @@ function egOpenLibraryArea(key){
 <script id="step148-functional-berry-beds-logic">
 (function(){
  const KEY='eg_hearthstead_berry_beds_v2';
- const varieties=[{id:'brambleberry',name:'Brambleberry',emoji:'🫐',stat:'Strength',resource:'Brambleberry'},{id:'swiftberry',name:'Swiftberry',emoji:'🍓',stat:'Agility',resource:'Swiftberry'},{id:'moonberry',name:'Moonberry',emoji:'🌙',stat:'Intelligence',resource:'Moonberry'},{id:'heartberry',name:'Heartberry',emoji:'❤️',stat:'Endurance',resource:'Heartberry'},{id:'starberry',name:'Starberry',emoji:'✨',stat:'Magic',resource:'Starberry'}];
+ const varieties=[{id:'brambleberry',name:'Brambleberry',emoji:'🫐',stat:'Strength',resource:'Brambleberry'},{id:'swiftberry',name:'Swiftberry',emoji:'🍓',stat:'Agility',resource:'Swiftberry'},{id:'moonberry',name:'Moonberry',emoji:'🌙',stat:'Intelligence',resource:'Moonberry'},{id:'heartberry',name:'Heartberry',emoji:'❤️',stat:'Endurance',resource:'Heartberry'},{id:'starberry',name:'Starberry',emoji:'✨',stat:'Magic',resource:'Starberry'},...rareTrailBerries];
  const beds=[{id:'sunny',name:'Sunny Patch',note:'A warm little bed beneath the morning light.'},{id:'moss',name:'Mossy Corner',note:'A sheltered patch with soft woodland moss.'},{id:'trellis',name:'Old Trellis',note:'A climbing bed beside the garden fence.'}];
  let state={beds:{sunny:null,moss:null,trellis:null}};try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&saved.beds)state={...state,...saved,beds:{...state.beds,...saved.beds}}}catch(e){}
  function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
  function seedCount(id){return Math.max(0,Math.floor(Number(egWorld?.berrySeeds?.[id])||0))}
  function render(){const grid=document.getElementById('hearthsteadBedGrid');if(!grid)return;const labels=varieties.filter(v=>seedCount(v.id)>0).map(v=>v.emoji+' '+v.name+' × '+seedCount(v.id));const seedEl=document.getElementById('hearthsteadGardenSeedCounts');if(seedEl)seedEl.textContent=labels.length?labels.join(' · '):'No seeds yet. Send Fern on a Wild Berry Exploration in Whispering Woods to gather your first seeds.';
- grid.innerHTML=beds.map(bed=>{const crop=state.beds[bed.id];if(!crop){const available=varieties.filter(v=>seedCount(v.id)>0);const options=available.map(v=>`<option value="${v.id}">${v.emoji} ${v.name} · ${v.stat}</option>`).join('');return `<article><div class="bed-emoji">🪴</div><b>${bed.name}</b><small>${bed.note}</small><div class="bed-status">${available.length?'An open bed, ready for a seed.':'No seeds available for planting yet.'}</div><select id="egHomeSeed-${bed.id}" aria-label="Choose seed for ${bed.name}" ${available.length?'':'disabled'}>${options||'<option value="">Find seeds in Whispering Woods</option>'}</select><button onclick="egPlantHomeBerry('${bed.id}')" ${available.length?'':'disabled'}>Plant seed</button></article>`;}
- const v=varieties.find(x=>x.id===crop.berry),progress=Math.min(5,Math.max(0,Number(crop.questProgress)||0)),pct=progress/5*100;return `<article><div class="bed-emoji">${progress>=5?'🌿':v.emoji+' 🌱'}</div><b>${bed.name}</b><small>${bed.note}</small><div class="bed-status">${v.name} · ${v.stat}<br>${progress>=5?'Ready to harvest!':progress+' of 5 completed household quests toward harvest.'}</div><div class="bed-progress"><i style="width:${pct}%"></i></div>${progress>=5?`<button onclick="egHarvestHomeBerry('${bed.id}')">Harvest ${v.name}</button>`:'<button disabled>Growing gently…</button>'}</article>`;}).join('');}
- window.egPlantHomeBerry=function(bedId){const bed=beds.find(x=>x.id===bedId),select=document.getElementById('egHomeSeed-'+bedId),v=varieties.find(x=>x.id===select?.value);if(!bed||state.beds[bedId]||!v)return;egWorld.berrySeeds=egWorld.berrySeeds||{};if(seedCount(v.id)<1)return showToast('You do not have that seed in your satchel.');egWorld.berrySeeds[v.id]=seedCount(v.id)-1;state.beds[bedId]={berry:v.id,questProgress:0,plantedAt:Date.now()};save();egSave();render();if(typeof renderKeeper==='function')renderKeeper();showToast(v.emoji+' '+v.name+' planted in '+bed.name+'! Five completed household quests will help it grow.');};
- window.egHarvestHomeBerry=function(bedId){const crop=state.beds[bedId],v=crop&&varieties.find(x=>x.id===crop.berry);if(!crop||!v||Number(crop.questProgress)<5)return showToast('This plant needs a few more completed household quests.');const amount=3+Math.floor(Math.random()*3);egWorld.resources=egWorld.resources||{};egWorld.resources[v.resource]=(Number(egWorld.resources[v.resource])||0)+amount;state.beds[bedId]=null;save();egSave();render();if(typeof renderKeeper==='function')renderKeeper();showToast(v.emoji+' Harvested '+amount+' '+v.name+'! Your companion satchel has been stocked.');};
+ grid.innerHTML=beds.map(bed=>{const crop=state.beds[bed.id];if(!crop){const available=varieties.filter(v=>seedCount(v.id)>0);const options=available.map(v=>`<option value="${v.id}">${v.emoji} ${v.name} · ${v.goal||5} quests · ${v.stat}</option>`).join('');return `<article><div class="bed-emoji">🪴</div><b>${bed.name}</b><small>${bed.note}</small><div class="bed-status">${available.length?'An open bed, ready for a seed.':'No seeds available for planting yet.'}</div><select id="egHomeSeed-${bed.id}" aria-label="Choose seed for ${bed.name}" ${available.length?'':'disabled'}>${options||'<option value="">Find seeds in Whispering Woods</option>'}</select><button onclick="egPlantHomeBerry('${bed.id}')" ${available.length?'':'disabled'}>Plant seed</button></article>`;}
+ const v=varieties.find(x=>x.id===crop.berry),goal=v.goal||5,progress=Math.min(goal,Math.max(0,Number(crop.questProgress)||0)),pct=progress/goal*100;return `<article><div class="bed-emoji">${v.rarity?trailFruit(v):progress>=goal?'🌿':v.emoji+' 🌱'}</div><b>${bed.name}</b><small>${bed.note}</small><div class="bed-status">${v.name} · ${v.rarity||v.stat}<br>Harvest ×${v.yieldCount||'3–5'}<br>${progress>=goal?'Ready to harvest!':progress+' of '+goal+' quests'}</div><div class="bed-progress"><i style="width:${pct}%"></i></div>${progress>=goal?`<button onclick="egHarvestHomeBerry('${bed.id}')">Harvest ${v.name}</button>`:'<button disabled>Growing gently…</button>'}</article>`;}).join('');}
+ window.egPlantHomeBerry=function(bedId){const bed=beds.find(x=>x.id===bedId),select=document.getElementById('egHomeSeed-'+bedId),v=varieties.find(x=>x.id===select?.value);if(!bed||state.beds[bedId]||!v)return;egWorld.berrySeeds=egWorld.berrySeeds||{};if(seedCount(v.id)<1)return showToast('You do not have that seed in your satchel.');egWorld.berrySeeds[v.id]=seedCount(v.id)-1;state.beds[bedId]={berry:v.id,questProgress:0,plantedAt:Date.now()};save();egSave();render();if(typeof renderKeeper==='function')renderKeeper();showToast(v.emoji+' '+v.name+' planted in '+bed.name+'! Complete '+(v.goal||5)+' quests to harvest.');};
+ window.egHarvestHomeBerry=function(bedId){const crop=state.beds[bedId],v=crop&&varieties.find(x=>x.id===crop.berry);if(!crop||!v||(Number(crop.questProgress)||0)<(v.goal||5))return showToast('This plant needs a few more completed household quests.');const amount=v.yieldCount||3+Math.floor(Math.random()*3);egWorld.resources=egWorld.resources||{};egWorld.resources[v.resource]=(Number(egWorld.resources[v.resource])||0)+amount;state.beds[bedId]=null;save();egSave();render();if(typeof renderKeeper==='function')renderKeeper();showToast(v.emoji+' Harvested '+amount+' '+v.name+'! Your companion satchel has been stocked.');};
  function advanceGrowth(){
   let changed=false;
   beds.forEach(b=>{
    const crop=state.beds[b.id];
    if(!crop)return;
    const current=Math.max(0,Math.floor(Number(crop.questProgress)||0));
-   if(current<5){crop.questProgress=Math.min(5,current+1);changed=true;}
+   const goal=varieties.find(v=>v.id===crop.berry)?.goal||5;
+   if(current<goal){crop.questProgress=Math.min(goal,current+1);changed=true;}
   });
   if(changed){save();render();}
   return changed;
@@ -6749,7 +6761,22 @@ body:has(#workshopDrawer.open .regional-catalog) #egShopkeeperWelcome{display:no
 .trailScene .trailArt{aspect-ratio:3.1;border-radius:14px;background-size:104% auto}
 .trailScene .trailFern{position:absolute;bottom:4%;left:42%;width:16%;height:auto}
 .trailFinds span{background:#fffdf4;border:1px solid #dccda8;border-radius:20px;padding:8px 12px;font:600 13px Georgia}
-.trailFinds b{color:#96600c}
+.trailFinds b{color:#88560a}
+.trailFinds span.goldenberry,.trailFinds span.prismberry{display:inline-flex;align-items:center;gap:7px;border:2px solid #c48825;background:#fff1b7;color:#624912}
+.trailFinds span.prismberry{background:linear-gradient(120deg,#ffe0f4,#e7e3ff,#c8f8ff);border-color:#8964b8;color:#503574}
+.trailFinds .prismberry b{color:#693b86}
+.trailReward{margin:12px auto 0;font:700 14px/1.6 Georgia;color:#395436}
+#woodsBerrySeedPatches .trailOdds{font:600 12px/1.5 Arial;color:#74542c}
+.trailFruit{position:relative;display:inline-block;width:28px;height:30px;margin:5px;vertical-align:middle;border-radius:48% 48% 58% 58%;background:radial-gradient(circle at 32% 28%,white 4%,transparent 13%),linear-gradient(140deg,#fff8ac,#ffc129 55%,#d77609);box-shadow:inset -3px -4px 3px #73250c45,0 0 9px #ffcb47}
+.trailFruit.prismberry{background:radial-gradient(circle at 32% 28%,white 5%,transparent 14%),conic-gradient(#89f4f8,#b590ff,#ff97bb,#ffeb84,#70edbc,#89f4f8);box-shadow:inset -3px -4px 3px #47296559,0 0 10px #ac89fa}
+.trailFruit:before{content:'';position:absolute;top:-6px;left:38%;width:53%;height:28%;border-radius:100% 0;background:#5b923f;box-shadow:-8px 2px #376833}
+.trailFruit:after{content:'✦';position:absolute;right:-9px;top:-9px;color:white;text-shadow:0 0 3px #9a5e0e;font:18px Georgia}
+@media(prefers-reduced-motion:no-preference){
+ .trailFinds span:is(.goldenberry,.prismberry){animation:rareArrival .78s 1.2s backwards}
+ .trailFruit:after{animation:berrySpark 2.6s ease-in-out infinite}
+}
+@keyframes rareArrival{0%{opacity:0;transform:translateY(12px) scale(.65)}60%{transform:scale(1.08);box-shadow:0 0 22px #ffce53}100%{transform:scale(1)}}
+@keyframes berrySpark{50%{opacity:.25;transform:rotate(90deg) scale(.6)}}
 @media(max-width:640px){
  .trailChoices{grid-template-columns:1fr;gap:8px}
  .trailChoices button{display:grid;grid-template-columns:36% 1fr;grid-template-rows:1fr 1fr;padding:0;text-align:left;align-items:center;column-gap:5px}
@@ -7913,29 +7940,42 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
  window.egFeedBerryToCompanion=function(){const id=document.getElementById('egBerryFriend')?.value,b=berryDefs.find(x=>x.id===document.getElementById('egBerryChoice')?.value),c=id&&egWorld.creatures[id];if(!c||!b)return showToast('Choose a companion and berry first.');if((Number(egWorld.resources[b.resource])||0)<1)return showToast('You do not have a '+b.name+' to share yet.');c.stats=c.stats||{};c.statXP=c.statXP||{};const statValue=Number(c.stats[b.stat])||0;if(statValue>=100)return showToast('That companion has reached the current '+b.stat+' limit.');egWorld.resources[b.resource]--;c.statXP[b.stat]=(Number(c.statXP[b.stat])||0)+10;let gained=0;while(c.statXP[b.stat]>=25&&Number(c.stats[b.stat])<100){c.statXP[b.stat]-=25;c.stats[b.stat]++;gained++}if(Number(c.stats[b.stat])>=100)c.statXP[b.stat]=0;c.experience=(Number(c.experience)||0)+3;egSave();if(typeof egRender==='function')egRender();if(typeof renderKeeper==='function')renderKeeper();render();showToast(`${b.emoji} ${c.name||id} enjoyed a ${b.name}! +10 ${b.stat} XP${gained?' · +'+gained+' '+b.stat:''}.`)};
 
  window.egRenderSanctuaryBerryControl=function(creatureId){
-   const available=berryDefs.filter(b=>(Number(egWorld.resources[b.resource])||0)>0);
+   const available=[...berryDefs,...rareTrailBerries].filter(b=>(Number(egWorld.resources[b.resource])||0)>0);
    if(!available.length)return `<div class="sanctuary-berry-feed"><span class="eg-berry-status">No berries in your satchel. Berry harvests will become available through regional discoveries.</span></div>`;
    const selectId='egSanctuaryBerry-'+creatureId;
    return `<div class="sanctuary-berry-feed"><label class="sr-only" for="${selectId}">Choose a berry for ${creatureId}</label><select id="${selectId}" aria-label="Choose a berry for ${creatureId}">${available.map(b=>`<option value="${b.id}">${b.emoji} ${b.name} · ${Number(egWorld.resources[b.resource])||0} available · ${b.stat}</option>`).join('')}</select><button class="living-action primary" onclick="egFeedSanctuaryBerry('${creatureId}')">🍇 Feed berry</button></div>`;
  };
  window.egFeedSanctuaryBerry=function(creatureId){
    const c=egWorld.creatures[creatureId],select=document.getElementById('egSanctuaryBerry-'+creatureId);
-   const b=berryDefs.find(x=>x.id===select?.value);
+   const b=[...berryDefs,...rareTrailBerries].find(x=>x.id===select?.value);
    if(!c||!b)return showToast('Choose a companion and a berry first.');
    if((Number(egWorld.resources[b.resource])||0)<1)return showToast('You do not have a '+b.name+' in your inventory.');
    c.stats=c.stats||{};c.statXP=c.statXP||{};
-   if((Number(c.stats[b.stat])||0)>=100)return showToast('That companion has reached the current '+b.stat+' limit.');
+   const targets=(b.rarity?['strength','agility','intelligence','endurance','magic']:[b.stat])
+    .filter(k=>(Number(c.stats[k])||0)<100);
+   if(!targets.length)return showToast('Already at the maximum. You kept your '+b.name+'.');
    egWorld.resources[b.resource]--;
-   c.statXP[b.stat]=(Number(c.statXP[b.stat])||0)+10;
-   let gained=0;
-   while(c.statXP[b.stat]>=25&&(Number(c.stats[b.stat])||0)<100){c.statXP[b.stat]-=25;c.stats[b.stat]++;gained++}
-   if((Number(c.stats[b.stat])||0)>=100)c.statXP[b.stat]=0;
+   const gains=[];
+   for(const k of targets){
+    let value=Number(c.stats[k])||0,xp=Number(c.statXP[k])||0;
+    const before=value;
+    if(b.id==='prismberry')value++;
+    else xp+=10;
+    while(xp>=25&&value<100){xp-=25;value++}
+    c.stats[k]=value;c.statXP[k]=value>=100?0:xp;
+    if(value>before)gains.push('+'+(value-before)+' '+k);
+   }
+
+
+
+
+
    c.experience=(Number(c.experience)||0)+3;
    egSave();
    if(typeof egRender==='function')egRender();
    if(typeof renderKeeper==='function')renderKeeper();
    render();
-   showToast(`${b.emoji} ${c.name||creatureId} enjoyed a ${b.name}! -1 ${b.name} · +10 ${b.stat} XP${gained?' · +'+gained+' '+b.stat:''}.`);
+   showToast(b.emoji+' '+(c.name||creatureId)+' enjoyed a '+b.name+'! '+(b.id==='prismberry'?'':'+10 XP · ')+ (gains.join(' · ')|| (b.rarity?'All uncapped attributes':b.stat)));
  };
  const oldRender=window.renderWorkshop;window.renderWorkshop=function(tab){oldRender.apply(this,arguments);if(tab==='decorate'){ensurePanel();render()}else document.getElementById('egBerryGarden')?.remove()};document.addEventListener('change',e=>{if(e.target?.id==='egBerryFriend'||e.target?.id==='egBerryChoice')preview()});window.egRenderBerryGarden=render;
 })();
@@ -8075,7 +8115,7 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
 (function(){
  window.openHearthsteadGarden=function(){closePanels();closeGreatLibrary();document.getElementById('hearthsteadGardenScreen').classList.add('open');document.getElementById('hearthsteadGardenBedsView').hidden=true;};
  window.closeHearthsteadGarden=function(){document.getElementById('hearthsteadGardenScreen').classList.remove('open');document.getElementById('hearthsteadGardenBedsView').hidden=true;};
- window.openHearthsteadGardenBeds=function(){const panel=document.getElementById('hearthsteadGardenBedsView');panel.hidden=false;const seeds=egWorld?.berrySeeds||{};const labels=[['brambleberry','Brambleberry'],['swiftberry','Swiftberry'],['moonberry','Moonberry'],['heartberry','Heartberry'],['starberry','Starberry']];const found=labels.filter(([id])=>Number(seeds[id])>0).map(([id,name])=>name+' × '+Math.floor(Number(seeds[id])));document.getElementById('hearthsteadGardenSeedCounts').textContent=found.length?found.join(' · '):'No seeds yet. Send Fern on a Wild Berry Exploration in Whispering Woods to gather your first seeds.';panel.scrollIntoView({behavior:'smooth',block:'nearest'});};
+ window.openHearthsteadGardenBeds=function(){const panel=document.getElementById('hearthsteadGardenBedsView');panel.hidden=false;const seeds=egWorld?.berrySeeds||{};const labels=[['brambleberry','Brambleberry'],['swiftberry','Swiftberry'],['moonberry','Moonberry'],['heartberry','Heartberry'],['starberry','Starberry'],...rareTrailBerries.map(v=>[v.id,v.name])];const found=labels.filter(([id])=>Number(seeds[id])>0).map(([id,name])=>name+' × '+Math.floor(Number(seeds[id])));document.getElementById('hearthsteadGardenSeedCounts').textContent=found.length?found.join(' · '):'No seeds yet. Send Fern on a Wild Berry Exploration in Whispering Woods to gather your first seeds.';panel.scrollIntoView({behavior:'smooth',block:'nearest'});};
  window.closeHearthsteadGardenBeds=function(){document.getElementById('hearthsteadGardenBedsView').hidden=true;};
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.getElementById('hearthsteadGardenScreen')?.classList.contains('open'))closeHearthsteadGarden();});
 })();
@@ -9564,7 +9604,7 @@ function closeMoonlitCarnival(){
     {id:'swiftberry',name:'Swiftberry',emoji:'🍓',stat:'agility',resource:'Swiftberry'},
     {id:'moonberry',name:'Moonberry',emoji:'🌙',stat:'intelligence',resource:'Moonberry'},
     {id:'heartberry',name:'Heartberry',emoji:'❤️',stat:'endurance',resource:'Heartberry'},
-    {id:'starberry',name:'Starberry',emoji:'✨',stat:'magic',resource:'Starberry'}
+    {id:'starberry',name:'Starberry',emoji:'✨',stat:'magic',resource:'Starberry'},...rareTrailBerries
   ];
   const sections={pip:'#creatureDrawer .creature-section:has(#pipAffectionFill)',clover:'#cloverBondPanel',brook:'#brookBondPanel',fern:'#fernBondPanel',tansy:'#tansyBondPanel',marigold:'#marigoldBondPanel'};
   function isUnlocked(id){
@@ -9587,12 +9627,12 @@ function closeMoonlitCarnival(){
       const c=egWorld.creatures?.[id],stats=c?.stats||{},statXP=c?.statXP||{};
       const previous=panel.querySelector('select')?.value;
       const available=berries.filter(b=>(Number(egWorld.resources?.[b.resource])||0)>0);
-      const opts=available.map(b=>'<option value="'+b.id+'">'+b.emoji+' '+b.name+' ('+(Number(egWorld.resources[b.resource])||0)+') · '+labels[b.stat]+'</option>').join('');
+      const opts=available.map(b=>'<option value="'+b.id+'">'+b.emoji+' '+b.name+' ('+(Number(egWorld.resources[b.resource])||0)+') · '+(b.rarity||labels[b.stat])+'</option>').join('');
       panel.innerHTML='<h4>🌟 Companion attributes</h4><div class="eg-circle-stat-grid">'+Object.entries(labels).map(([key,label])=>'<div class="eg-circle-stat"><span>'+label+'</span><b>'+(Number(stats[key])||0)+'</b></div>').join('')+'</div>'+
         '<div class="eg-circle-berry"><strong>🫐 Feed a berry</strong>'+(available.length?'<select aria-label="Choose a berry for '+id+'">'+opts+'</select><small class="eg-berry-xp-note"></small><button type="button">Feed berry</button>':'<small>No berries available. Harvest berries in the Hearthstead garden.</small>')+'</div>';
       const select=panel.querySelector('select');
       if(select&&available.some(b=>b.id===previous))select.value=previous;
-      function updateNote(){const b=berries.find(x=>x.id===select?.value);const note=panel.querySelector('.eg-berry-xp-note');if(note&&b)note.textContent=labels[b.stat]+' '+(Number(stats[b.stat])||0)+' · '+(Number(statXP[b.stat])||0)+'/25 stat XP. Each berry gives +10 XP.'}
+      function updateNote(){const b=berries.find(x=>x.id===select?.value);const note=panel.querySelector('.eg-berry-xp-note');if(note&&b)note.textContent=b.rarity?b.stat+" below 100 · "+Object.keys(labels).filter(k=>(Number(stats[k])||0)<100).length+" of 5 eligible":labels[b.stat]+' '+(Number(stats[b.stat])||0)+' · '+(Number(statXP[b.stat])||0)+'/25 stat XP. Each berry gives +10 XP.'}
       select?.addEventListener('change',updateNote);updateNote();
       panel.querySelector('button')?.addEventListener('click',()=>{
         const berry=berries.find(x=>x.id===select.value);
