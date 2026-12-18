@@ -1475,8 +1475,13 @@ const curiosityTreasures=[
 {id:'curio-golden-star',name:'The Everbright Star',desc:'A golden star tied with a rose ribbon, given to those who bring wonder wherever they go.',asset:'curio-golden-star.png',icon:'⭐',acorns:320,level:8,lore:'It shines brightest when shared.'}
 ];
 let curiosityOwned=[];try{const savedCurios=JSON.parse(localStorage.getItem('egCuriosityCollectionV1')||'[]');if(Array.isArray(savedCurios))curiosityOwned=savedCurios}catch(e){}
+// Keep the retired compass visible only in existing collections.
+if(!curiosityOwned.includes('curio-leaf-compass')){
+ const index=curiosityTreasures.findIndex(x=>x.id==='curio-leaf-compass');
+ if(index>=0)curiosityTreasures.splice(index,1);
+}
 function saveCuriosityCollection(){try{localStorage.setItem('egCuriosityCollectionV1',JSON.stringify(curiosityOwned))}catch(e){}}
-function buyCuriosity(id){const item=curiosityTreasures.find(x=>x.id===id);if(!item||curiosityOwned.includes(id)||keeperLevel()<item.level||keeper.acorns<item.acorns)return;keeper.acorns-=item.acorns;curiosityOwned.push(id);saveCuriosityCollection();saveKeeper();renderKeeper();renderWorkshop('market');showToast(item.name+' has a place in your keepsake collection! ✨')}
+function buyCuriosity(id){if(id==='curio-leaf-compass')return;const item=curiosityTreasures.find(x=>x.id===id);if(!item||curiosityOwned.includes(id)||keeperLevel()<item.level||keeper.acorns<item.acorns)return;keeper.acorns-=item.acorns;curiosityOwned.push(id);saveCuriosityCollection();saveKeeper();renderKeeper();renderWorkshop('market');showToast(item.name+' has a place in your keepsake collection! ✨')}
 function renderCuriosityEmporium(){let h='<div class="emporium-welcome"><div class="emporium-sparkle">✧ THE CURIOSITY EMPORIUM ✧</div><h3>Rare little wonders</h3><p>Collectible keepsakes and magical mementos. These live in Your Keepsakes, not your furniture inventory, so they never crowd Decorate.</p></div><div class="quest-section-title"><span>Curiosities & keepsakes</span><span class="quest-count">'+curiosityOwned.length+' / '+curiosityTreasures.length+' collected</span></div><div class="item-grid">';curiosityTreasures.forEach(x=>{const owned=curiosityOwned.includes(x.id),level=keeperLevel()>=x.level,afford=keeper.acorns>=x.acorns;h+='<article class="item-card curiosity-card"><div class="curiosity-art"><img src="assets/'+x.asset+'" alt="'+x.name+'"></div><h3>'+x.name+'</h3><p>'+x.desc+'</p><div class="curiosity-lore">“'+x.lore+'”</div><div class="item-cost">🌰 '+x.acorns+' Acorns · Keeper Level '+x.level+'</div><button '+(owned||!level||!afford?'disabled':'')+' onclick="buyCuriosity(\''+x.id+'\')">'+(owned?'✓ Collected':!level?'Unlock at Level '+x.level:afford?'Collect keepsake':'Need more Acorns')+'</button></article>'});h+='</div><div class="notice">Keepsakes are saved separately from furnishings and remain yours across updates.</div>';return h}
 
 let activeArtisanShop='hearthstead';
@@ -4955,7 +4960,7 @@ function trailFruit(v){
    document.getElementById('egArchiveRecipe').textContent=item.name;
    art.replaceChildren();
    art.style.background='';
-   const index=['shared-starlight-medley','shared-brambleburst-tart','shared-heartblossom-preserve','shared-wayfinders-compass'].indexOf(item.id);
+   const index=['shared-starlight-medley','shared-brambleburst-tart','shared-heartblossom-preserve'].indexOf(item.id);
    if(index>=0){
     art.style.background='url("assets/world-and-regions/archive-discoveries.webp") '+(index%2*100)+'% '+(index>1?100:0)+'% / 200% 200% no-repeat';
    }else{
@@ -7073,7 +7078,7 @@ body:has(#workshopDrawer.open .regional-catalog) #egShopkeeperWelcome{display:no
 /* Step 154 — seven shared recipes, expedition and monthly Sticks, repeatable crafted decor. */
 (function(){
  const catalog=window.egMoonpetalRecipeCatalog||[];
- const ids=['shared-moonflower-lantern','shared-petalwind-chimes','shared-mossbell-fountain','shared-blossom-arch','shared-starlight-medley','shared-brambleburst-tart','shared-heartblossom-preserve','shared-wayfinders-compass'];
+ const ids=['shared-moonflower-lantern','shared-petalwind-chimes','shared-mossbell-fountain','shared-blossom-arch','shared-starlight-medley','shared-brambleburst-tart','shared-heartblossom-preserve'];
  const defs=[
   {id:ids[0],name:'Moonflower Lantern',icon:'🏮',asset:'eg209-moonflower-lantern.png',desc:'A softly glowing flower lantern for a cozy cottage corner.',category:'decoration',kind:'lighting',materials:{MoonpetalSilk:4,Moonwood:2,Sticks:2}},
   {id:ids[1],name:'Petalwind Chimes',icon:'🎐',asset:'eg209-petalwind-chimes.png',desc:'Petals, riverglass, and tiny bells catch every passing breeze.',category:'decoration',kind:'accent',materials:{Riverglass:3,Sunpetal:3,Sticks:2}},
@@ -7082,7 +7087,6 @@ body:has(#workshopDrawer.open .regional-catalog) #egShopkeeperWelcome{display:no
   {id:ids[4],name:'Starlight Medley',icon:'🌙',desc:'A bright blend of berries that glimmers with gentle magic.',category:'treat',materials:{MoonpetalSilk:2,Moonberry:2,Starberry:1,Sticks:1},bonuses:{intelligence:2,magic:2,endurance:1}},
   {id:ids[5],name:'Brambleburst Tart',icon:'🍓',desc:'A hearty berry tart for companions ready for an adventure.',category:'treat',materials:{Moonwood:2,Brambleberry:2,Swiftberry:1,Sticks:1},bonuses:{strength:2,agility:2,endurance:1}},
   {id:ids[6],name:'Heartblossom Preserve',icon:'🍯',desc:'A sweet preserve carrying a little courage and resilience.',category:'treat',materials:{Sunpetal:2,Heartberry:2,Moonberry:1,Sticks:1},bonuses:{endurance:2,intelligence:2,strength:1}},
-  {id:ids[7],name:"Wayfinder's Compass",icon:'🧭',desc:'A treasured compass said to point toward places where magic is waiting.',category:'keepsake',materials:{Riverglass:3,Frostcrystal:3,Sticks:3}}
  ];
  // Replace the former region-specific recipe set; preserve existing owned inventory records.
  const retired=new Set(catalog.map(x=>x.id));
