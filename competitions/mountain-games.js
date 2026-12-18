@@ -60,6 +60,20 @@ function init(){
  #mgCups span{font-size:24px}
  #mgCollect{width:100%;margin-top:10px}
  #mgReceipt{display:block;text-align:center;color:#265536}
+ #mgDetail .mg-stats{border:1px solid #b4cdd5;border-radius:13px;padding:10px;background:#fffdf6;color:#23435a;font:13px/1.45 Arial}
+ #mgDetail .mg-rating{background:#e4eff4;padding:8px;border-radius:8px}
+ #mgDetail .mg-rating strong{display:block;font:700 16px/1.3 Georgia}
+ #mgDetail .mg-rating b{font-size:16px}
+ #mgDetail table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:6px 0}
+ #mgDetail th,#mgDetail td{padding:4px;text-align:right;font-size:12px}
+ #mgDetail th:first-child{text-align:left;width:42%}
+ #mgDetail .mg-main{background:#fff0c7;color:#644418;font-weight:bold}
+ #mgDetail .mg-meter{display:block;height:4px;background:#dce7ea;border-radius:3px;margin:2px 0}
+ #mgDetail .mg-meter i{display:block;background:#397e91;border-radius:3px;height:100%}
+ #mgDetail .mg-main i{background:#ae6918}
+ #mgDetail .mg-tip{margin-top:6px;font-weight:bold}
+ #mgDetail small{font-size:12px}
+ #egMountainGames #mgEnter{width:100%}
  @media(max-width:540px){#mgCups{grid-template-columns:repeat(2,minmax(0,1fr))}}
  @media(max-width:540px){#egMountainGames .mg-panel{padding:13px}#egMountainGames .mg-events{grid-template-columns:repeat(2,minmax(0,1fr))}}
  `;document.head.appendChild(css);
@@ -136,13 +150,31 @@ const courses={
 const singles=EVENTS.slice(0,5);
 const medals=id=>singles.filter(e=>progress(id,e[0])>0).length;
 const label=k=>k[0].toUpperCase()+k.slice(1);
+function breakdown(id,ev){
+ const stats=egWorld.creatures[id]?.stats||{},course=courses[ev[0]];
+ return singles.map(e=>{
+  const key=e[3],value=Number(stats[key])||0;
+  const weight=!course ? .2 : key===ev[3] ? .62 : course.slice(0,2).includes(key) ? .13 : .06;
+  return {key,value,weight,points:value*weight};
+ });
+}
 function rating(id,ev){
- const stats=egWorld.creatures[id]?.stats||{};
- const course=courses[ev[0]];
- return singles.reduce((total,e)=>{
-  const k=e[3],weight=!course ? .2 : k===ev[3] ? .62 : course.slice(0,2).includes(k) ? .13 : .06;
-  return total+weight*(Number(stats[k])||0);
- },0);
+ return breakdown(id,ev).reduce((sum,row)=>sum+row.points,0);
+}
+function summary(id,name,ev,target){
+ const rows=breakdown(id,ev).sort((a,b)=>b.weight-a.weight);
+ const score=rating(id,ev),gap=target-score;
+ const number=n=>String(Number(n.toFixed(2)));
+ const status=!target?'':Math.abs(gap)<1e-8?'On target':number(Math.abs(gap))+(gap>0?' below target':' above target');
+ const tip=!target?'':gap>=15?'Train in Crystalbrook to bring this rank within reach.':gap>=11?'You’ll need a cheer and a strong run to win.':'Each run varies by up to 11 points. Cheer once for +4.';
+ return `<section class="mg-stats" aria-label="Competition stats">
+  <div class="mg-rating" aria-live="polite"><strong>${name} · ${ev[2]}</strong>
+  <div>Rating <b>${number(score)}</b>${target?' / '+target+' · '+status:''}</div></div>
+  <table><thead><tr><th>Attribute</th><th>Stat</th><th>Weight</th><th>Points</th></tr></thead>
+  <tbody>${rows.map(r=>`<tr class="${r.weight>.5?'mg-main':''}"><th scope="row">${label(r.key)}<span class="mg-meter"><i style="width:${Math.min(100,Math.max(0,r.value))}%"></i></span></th><td>${r.value}</td><td>${Math.round(r.weight*100)}%</td><td>${number(r.points)}</td></tr>`).join('')}</tbody></table>
+  <small>${ev[0]==='relay'?'All five stats count equally.':label(rows[0].key)+' has the biggest impact.'} Expedition gear doesn’t count here.</small>
+  ${tip?'<div class="mg-tip">'+tip+'</div>':''}
+ </section>`;
 }
 function render(){
  if(running)return;
@@ -161,12 +193,11 @@ function render(){
   return `<button data-event="${key}" aria-pressed="${key===eventId}" class="${key===eventId?'selected':''}">${icon} ${title}<small>${focus} · ${status}</small></button>`;
  }).join('');
  byId('mgEvents').querySelectorAll('button').forEach(b=>b.onclick=()=>{eventId=b.dataset.event;render()});
- const score=rating(id,ev),target=TARGETS[wins];
+ const target=TARGETS[wins];
  const missing=singles.filter(e=>!progress(id,e[0])).map(e=>e[2]);
- let help=locked?'Earn a medal with this companion in '+missing.join(', ')+'.':!rank?'🏆 All six ranks mastered!':
-  (eventId==='relay'?'Five legs, one per attribute. All five count equally.':label(ev[3])+' matters most, followed by '+courses[eventId][0]+' and '+courses[eventId][1]+'.');
- if(rank&&!locked)help+='<br>Rating <b>'+score.toFixed(1)+'</b> · Target <b>'+target+'</b> · Cheer once for +4.'+(score+15<=target?'<br>Train in Crystalbrook before attempting this rank.':'');
- byId('mgDetail').innerHTML=`<h3>${ev[1]} ${ev[2]}</h3><div class="mg-ranks">${RANKS.map((r,i)=>`<span class="${i===wins&&!locked?'current':i>=wins?'locked':''}">${r} ${i<wins?'✓':''}</span>`).join('')}</div><p>${help}</p><button id="mgEnter" class="mg-primary" ${locked||!rank?'disabled':''}>${locked?'Relay locked':rank?'Enter rank '+rank:'All ranks completed'}</button>`;
+ const help=locked?'Earn a medal with this companion in '+missing.join(', ')+'.':!rank?'🏆 All six ranks mastered!':'';
+ const stats=summary(id,friends.find(f=>f.id===id)?.name||'Companion',ev,locked?null:target);
+ byId('mgDetail').innerHTML=`${stats}<div class="mg-ranks">${RANKS.map((r,i)=>`<span class="${i===wins&&!locked?'current':i>=wins?'locked':''}">${r} ${i<wins?'✓':''}</span>`).join('')}</div>${help?`<p>${help}</p>`:""}<button id="mgEnter" class="mg-primary" ${locked||!rank?'disabled':''}>${locked?'Relay locked':rank?'Enter rank '+rank:'All ranks completed'}</button>`;
  byId('mgEnter').onclick=start;
 }
 function start(){
