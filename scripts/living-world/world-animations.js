@@ -8,7 +8,7 @@
   const layer = document.createElement('div');
   layer.className = 'eg-ambient-fireflies';
   layer.setAttribute('aria-hidden', 'true');
-  layer.dataset.version = '17';
+  layer.dataset.version = '18';
   layer.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2';
   const style = document.createElement('style');
   style.textContent = `
@@ -95,10 +95,10 @@
     .eg-ambient-fireflies.eg-running .eg-waterfall-streak,
     .eg-ambient-fireflies.eg-running .eg-waterfall-foam {animation-play-state:running;}
     @keyframes egWaterfallFlow {
-      0% { left:var(--from-x); top:var(--from-y); opacity:0; }
+      0% { transform:translate(-50%,-50%) rotate(var(--tilt)); opacity:0; }
       18% {opacity:var(--strength);}
       75% {opacity:var(--strength);}
-      100% { left:var(--to-x); top:var(--to-y); opacity:0; }
+      100% { transform:translate(var(--end-x),var(--end-y)) rotate(var(--tilt)); opacity:0; }
     }
     .eg-ambient-fireflies .eg-waterfall-foam {
       position:absolute; pointer-events:none; border-radius:50%;
@@ -566,7 +566,9 @@
       const streak = document.createElement('span');
       streak.className = 'eg-waterfall-streak';
       const vars = {
-        'from-x':localX(x0),'from-y':localY(y0),'to-x':localX(x1),'to-y':localY(y1),
+        'from-x':localX(x0),'from-y':localY(y0), 
+        // Translate by the travel distance in units of this streak's own size.
+        'end-x':((x1-x0)/w*100-50)+'%','end-y':((y1-y0)/h*100-50)+'%',
         'streak-width':(w/width*100)+'%','streak-height':(h/height*100)+'%',
         'duration':duration+'s','delay':(-((i*.37+.18)%duration))+'s','tilt':tilt+'deg',
         'strength':(.43+(i%3)*.13).toFixed(2)
