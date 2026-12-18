@@ -10437,6 +10437,14 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
 <style id="eg-precise-decoration-picking-style">
 #egPlacedFurniturePicker{grid-column:1/-1;width:100%;min-height:30px;border:1px solid #c6a768;border-radius:8px;background:#fffaf0;color:#3c4835;font:12px Arial}
 </style>
+<style id="moonmoss-floor-angle">
+/* Keep the floor projection aligned with the room as the rug rotates. */
+.spatial-object img[src*="woods-moonmoss-rug.png"]{
+  --moonmoss-depth: .78;
+  scale: 1 var(--moonmoss-depth);
+  transform-origin: center;
+}
+</style>
 <script id="eg-precise-decoration-picking">
 (function(){
  const stage=document.getElementById('spatialStage'),layer=document.getElementById('spatialObjects'),panel=document.getElementById('spatialSelectedPanel');
@@ -10461,7 +10469,10 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
   const img=node.querySelector('img'),r=node.getBoundingClientRect();if(!img||!r.width||!r.height)return false;
   const w=img.offsetWidth,h=img.offsetHeight;if(!w||!h)return false;
   let x=(e.clientX-(r.left+r.width/2))*node.offsetWidth/r.width,y=(e.clientY-(r.top+r.height/2))*node.offsetHeight/r.height;
-  try{const t=getComputedStyle(img).transform;if(t!=='none'){const p=new DOMPoint(x,y).matrixTransform(new DOMMatrix(t).inverse());x=p.x;y=p.y;}}catch(err){}
+  try{const style=getComputedStyle(img);
+  // Undo the floor projection before reversing the player's rotation and flip.
+  y/=parseFloat(style.getPropertyValue('--moonmoss-depth'))||1;
+  const t=style.transform;if(t!=='none'){const p=new DOMPoint(x,y).matrixTransform(new DOMMatrix(t).inverse());x=p.x;y=p.y;}}catch(err){}
   const ratio=Math.min(w/(img.naturalWidth||w),h/(img.naturalHeight||h)),iw=(img.naturalWidth||w)*ratio,ih=(img.naturalHeight||h)*ratio;
   const u=(x+iw/2)/iw,v=(y+ih/2)/ih;if(u<0||u>=1||v<0||v>=1)return false;
   const data=mask(img);if(!data)return false;
