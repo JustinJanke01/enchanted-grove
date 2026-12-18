@@ -31,7 +31,20 @@
       animation:egMillTurn 22s linear infinite paused;
     }
     @keyframes egMillTurn {from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+    .eg-moon-gate {opacity:0}
+    .eg-moon-current {animation:egMoonFlow 9s linear infinite paused}
+    .eg-moon-curl {animation-duration:5.7s;opacity:.78}
+    .eg-moon-star {transform-box:fill-box;transform-origin:center;animation:egMoonTwinkle 3s ease-in-out infinite paused}
+    @keyframes egMoonFlow {from{stroke-dashoffset:0}to{stroke-dashoffset:-100}}
+    @keyframes egMoonTwinkle {
+      0%,100% {opacity:.12;transform:scale(.3)}
+      37% {opacity:1;transform:scale(1.16)}
+      62% {opacity:.34;transform:scale(.55)}
+    }
     @media (prefers-reduced-motion:no-preference) {
+      #worldMapDrawer.open .eg-moon-gate {opacity:1}
+      #worldMapDrawer.open .eg-moon-current,
+      #worldMapDrawer.open .eg-moon-star {animation-play-state:running;}
       #worldMapDrawer.open .eg-map-fx .eg-mill-rotor {animation-play-state:running;}
       #worldMapDrawer.open .eg-map-fx span {animation-play-state:running;}
     }
@@ -104,7 +117,7 @@
   add('glow',1461,232,86,103,6.7,'#dbacffdd');
   [[1036,730,44],[1215,790,89],[1530,705,97],[1573,796,76]]
     .forEach(([x,y,w],i)=>add('glow',x,y,w,w,4.3+i*.71,i===2?'#f1aaffec':'#81faffef'));
-  for(const [x,y,color] of [[1459,246,'#ffe9ff'],[318,625,'#ffe9a2'],[193,722,'#fff1ac'],
+  for(const [x,y,color] of [[1459,271,'#ffe9ff'],[318,625,'#ffe9a2'],[193,722,'#fff1ac'],
     [217,254,'#ffea84'],[1212,802,'#daffff'],[1532,710,'#ffefff']]) {
     for(let i=0;i<5;i++) add('spark',x+(i-2)*12,y+(i*17%37)-13,3.5,3.5,3.4+i*.58,color);
   }
@@ -147,5 +160,32 @@
   }
   svgNode(face,'circle',{cx:32,cy:32,r:31.7,fill:'none',stroke:'#502c13','stroke-width':2.4});
   svgNode(face,'circle',{cx:32,cy:32,r:8.7,fill:'none',stroke:'#ab6b31','stroke-width':2});
+  // Moonpetal gate. The paths follow the purple opening around the crescent.
+  const gate=svgNode(layer,'svg',{class:'eg-moon-gate',viewBox:'0 0 54 70',
+    preserveAspectRatio:'none',focusable:'false'});
+  Object.assign(gate.style,{left:(1432/1672*100)+'%',top:(198/941*100)+'%',
+    width:(54/1672*100)+'%',height:(70/941*100)+'%'});
+  const gateDefs=svgNode(gate,'defs',{});
+  const aperture=svgNode(gateDefs,'clipPath',{id:'eg-moon-aperture'});
+  svgNode(aperture,'path',{d:'M4 67 L1 57 V28 Q4 2 26 1 Q50 2 52 26 V60 L47 69Z'});
+  const magic=svgNode(gate,'g',{'clip-path':'url(#eg-moon-aperture)'});
+  const orbit='M26 4 C56 4 59 58 29 61 C-2 64 -8 8 26 4 Z';
+  for(const [width,color,alpha] of [[4,'#c688ff',.38],[1.3,'#fff2ff',.95]]){
+    svgNode(magic,'path',{class:'eg-moon-current',d:orbit,fill:'none',
+      stroke:color,'stroke-opacity':alpha,'stroke-width':width,
+      'stroke-linecap':'round','stroke-dasharray':'23 19 7 51',pathLength:100});
+  }
+  // A smaller curl spirals into the hollow of the moon.
+  svgNode(magic,'path',{class:'eg-moon-current eg-moon-curl',
+    d:'M49 19 C53 43 27 48 26 30 C25 16 44 16 41 28 Q39 34 34 31',
+    fill:'none',stroke:'#e1c1ff','stroke-width':1.6,'stroke-linecap':'round',
+    'stroke-dasharray':'18 82',pathLength:100});
+  for(const [i,[x,y]] of [[8,15],[42,22],[45,32],[8,51],[14,58],[28,62],[42,59]].entries()){
+    const point=svgNode(magic,'g',{transform:'translate('+x+' '+y+')'});
+    const star=svgNode(point,'path',{class:'eg-moon-star',fill:i%2?'#fff6d4':'#f5edff',
+      d:'M0 -4 Q.45 -.55 3.2 0 Q.45 .55 0 4 Q-.45 .55 -3.2 0 Q-.45 -.55 0 -4'});
+    star.style.animationDuration=(2.6+i*.37)+'s';
+    star.style.animationDelay=(-i*1.51)+'s';
+  }
   stage.insertBefore(layer,pins);
 })();
