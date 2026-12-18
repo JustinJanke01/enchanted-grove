@@ -70,7 +70,45 @@
       94% {opacity:0}
       99% {transform:translate(20%,4%);opacity:0}
     }
+    .eg-map-fx .eg-flock {
+      inset:0;opacity:0;
+      animation:var(--route) var(--flight) linear var(--start) infinite paused;
+    }
+    .eg-flock .eg-swallow {overflow:visible;animation:egMapGlide var(--glide) ease-in-out var(--lag) infinite paused;}
+    .eg-flock .eg-flight-wings {
+      transform-box:view-box;transform-origin:12px 8px;
+      animation:egMapWingbeat var(--beat) ease-in-out var(--lag) infinite paused;
+    }
+    @keyframes egMapWingbeat {
+      0%,100% {transform:scaleY(1)}
+      9%,27%,45% {transform:scaleY(-.56)}
+      18%,36% {transform:scaleY(.94)}
+      55%,86% {transform:scaleY(.32)}
+    }
+    @keyframes egMapGlide {
+      0%,100% {transform:translateY(0) rotate(-4deg)}
+      50% {transform:translateY(-31%) rotate(5deg)}
+    }
+    @keyframes egMapHighFlight {
+      0% {transform:translate(12%,25%);opacity:0}
+      4% {opacity:.84}
+      13% {transform:translate(32%,13%)}
+      25% {transform:translate(52%,8%)}
+      35% {transform:translate(69%,12%);opacity:.84}
+      42%,100% {transform:translate(80%,21%);opacity:0}
+    }
+    @keyframes egMapLowFlight {
+      0% {transform:translate(88%,57%);opacity:0}
+      5% {opacity:.86}
+      14% {transform:translate(68%,65%)}
+      26% {transform:translate(49%,71%)}
+      36% {transform:translate(33%,66%);opacity:.86}
+      44%,100% {transform:translate(21%,57%);opacity:0}
+    }
     @media (prefers-reduced-motion:no-preference) {
+      #worldMapDrawer.open .eg-flock,
+      #worldMapDrawer.open .eg-swallow,
+      #worldMapDrawer.open .eg-flight-wings {animation-play-state:running;}
       #worldMapDrawer.open .eg-cloud-bank {animation-play-state:running;}
       #worldMapDrawer.open .eg-banner {opacity:1}
       #worldMapDrawer.open .eg-banner .eg-cloth {animation-play-state:running;}
@@ -289,5 +327,31 @@
       layer.appendChild(cloud);
     });
   }
+  // Two short passages separated by quiet stretches. The parent moves in
+  // map percentages while each bird glides independently within the flock.
+  const flights=[
+    ['egMapHighFlight',48,-2,[[0,0,19],[-26,-12,16],[-34,12,18],[-60,20,15]]],
+    ['egMapLowFlight',48,-26,[[0,0,22],[32,-13,19],[39,14,21]]]
+  ];
+  flights.forEach(([route,period,start,members],j)=>{
+    const flock=document.createElement('div');
+    flock.className='eg-flock';
+    flock.style.setProperty('--route',route);
+    flock.style.setProperty('--flight',period+'s');
+    flock.style.setProperty('--start',start+'s');
+    members.forEach(([x,y,w],i)=>{
+      const bird=svgNode(flock,'svg',{class:'eg-swallow',viewBox:'0 0 24 16',
+        fill:j?'#493a39':'#30394d',focusable:'false'});
+      Object.assign(bird.style,{left:x/1672*100+'%',top:y/941*100+'%',
+        width:w/1672*100+'%',height:(w*2/3)/941*100+'%'});
+      bird.style.setProperty('--beat',(2.65+i*.16+j*.09)+'s');
+      bird.style.setProperty('--glide',(3.1+i*.57)+'s');
+      bird.style.setProperty('--lag',(-i*.73-j*.35)+'s');
+      svgNode(bird,'path',{class:'eg-flight-wings',
+        d:'M0 2 Q6 1 12 7 Q18 1 24 2 Q18 3 14 9 L10 9 Q6 3 0 2Z'});
+      svgNode(bird,'path',{d:'M10 8 Q12 4 14 8 L12.7 10 14 13 12 12 10 13 11.3 10Z'});
+    });
+    layer.appendChild(flock);
+  });
   stage.insertBefore(layer,pins);
 })();
