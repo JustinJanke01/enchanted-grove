@@ -9002,7 +9002,7 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
       if(img){
         img.style.width='100%';img.style.height='100%';
         img.style.objectFit='contain';img.style.objectPosition='center';
-        img.style.transform=(o.flip?'scaleX(-1) ':'')+'rotate('+(((Number(o.rotation)||0)%360+360)%360)+'deg)';
+        img.style.transform=window.egPieceTransform?.(o)??((o.flip?'scaleX(-1) ':'')+'rotate('+(Number(o.rotation)||0)+'deg)');
       }
     });
     const selected=spatialState.items.find(x=>x.uid===spatialState.selected);
@@ -9641,7 +9641,7 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
 <script src="scripts/step301-crafted-shelf-inventory-status.js"></script>
 <script src="scripts/step302-regional-shop-render-routing.js"></script>
 <script src="scripts/step303-hearthstead-tiered-marketplace.js?v=56-sage-floor-flat-v3"></script>
-<script src="scripts/step304-decorate-rotation.js"></script>
+<script src="scripts/step304-decorate-rotation.js?v=half-degree1"></script>
 <script src="scripts/step305-regional-shop-artwork-paths.js?v=twilight1"></script>
 <script src="scripts/step306-frostfall-artwork-reconciliation.js"></script>
 <script src="scripts/step307-recipe-artwork-reconciliation.js?v=archive1"></script>
@@ -10229,7 +10229,7 @@ function egApplyBerries(c,b,quantity){
    img.src='assets/'+String(d.asset).replace(/^assets\//,'');
    img.alt=d.name||'';
    img.draggable=false;
-   Object.assign(img.style,{width:'100%',height:'100%',objectFit:'contain',transform:(item.flip?'scaleX(-1) ':'')+'rotate('+(Number(item.rotation??item.rot)||0)+'deg)',transformOrigin:'center center'});
+   Object.assign(img.style,{width:'100%',height:'100%',objectFit:'contain',transform:window.egPieceTransform?.(item)??((item.flip?'scaleX(-1) ':'')+'rotate('+(Number(item.rotation??item.rot)||0)+'deg)'),transformOrigin:'center center'});
    node.appendChild(img);
    fragment.appendChild(node);
   }
@@ -10303,8 +10303,8 @@ function egApplyBerries(c,b,quantity){
  const done=document.createElement('button');done.id='egMobileDone';done.className='eg-mobile-only';done.type='button';done.textContent='✓ Done';done.onclick=()=>finishSpatialDesign();head.appendChild(done);
 
  const priorOpen=window.openSpatialDecorator;if(typeof priorOpen==='function')window.openSpatialDecorator=function(){setBrowse(false);return priorOpen.apply(this,arguments);};
- const actions=document.querySelector('#spatialSelectedPanel .spatial-actions');
- if(actions)for(const delta of [-15,15]){const b=document.createElement('button');b.type='button';b.className='eg-mobile-only';b.textContent=delta<0?'↶ 15°':'↷ 15°';b.onclick=()=>{const item=spatialState.items.find(o=>o.uid===spatialState.selected);if(!item)return;item.rotation=((Number(item.rotation)||0)+delta+360)%360;renderSpatial();saveSpatialSilently();};actions.insertBefore(b,actions.lastElementChild);}
+
+
 })();
 </script>
 
@@ -11770,7 +11770,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  #spatialDecor #spatialCategoryTabs button{min-height:40px;font-size:13px!important}
  #spatialDecor #spatialCatalog .spatial-choice-main{width:100%;font-size:13px!important;line-height:1.2}
  #spatialDecor #spatialCatalog .spatial-choice-main small{display:none}
- #spatialDecor.eg-edit-controls #spatialSelectedPanel{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"picker picker" "actions actions" "size rotation" "slider rotation" "layer layer";min-height:0;overflow:auto;overscroll-behavior:contain;align-items:center;gap:3px 10px;opacity:1}
+ #spatialDecor.eg-edit-controls #spatialSelectedPanel{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"picker picker" "actions actions" "size size" "slider slider" "rotation rotation" "layer layer";min-height:0;overflow:auto;overscroll-behavior:contain;align-items:center;gap:3px 10px;opacity:1}
  #spatialDecor #spatialSelectedPanel #egPlacedFurniturePicker{grid-area:picker;min-width:0}
  #spatialDecor #spatialSelectedPanel #spatialSelectedName,#spatialDecor #spatialSelectedPanel.eg-no-piece>:not(#egPlacedFurniturePicker){display:none!important}
  #spatialDecor #spatialSelectedPanel .spatial-actions{grid-area:actions;flex-wrap:wrap}

@@ -1,48 +1,57 @@
-/* Decorate rotation slider: free 0–360 degree rotation, saved with spatial items. */
+/* Per-piece rotation and local perspective, in half-degree increments. */
 (function(){
 'use strict';
 const selected=()=>typeof spatialState!=='undefined'?spatialState.items.find(o=>o.uid===spatialState.selected):null;
-const normalize=value=>((Number(value)||0)%360+360)%360;
+const signed=value=>((Number(value)||0)%360+540)%360-180;
+const tilt=value=>Math.max(-15,Math.min(15,Number(value)||0));
+window.egPieceTransform=item=>(item.flip?'scaleX(-1) ':'')+'rotate('+signed(item.rotation??item.rot)+'deg) skewY('+tilt(item.perspectiveAngle)+'deg)';
 const applyRotation=root=>{
  if(!root||typeof spatialState==='undefined')return;
  root.querySelectorAll('.spatial-object').forEach((node,index)=>{
   const item=node.dataset.uid?spatialState.items.find(o=>o.uid===node.dataset.uid):spatialState.items[index];
   const img=node.querySelector('img');
   if(!item||!img)return;
-  img.style.transform=(item.flip?'scaleX(-1) ':'')+'rotate('+normalize(item.rotation)+'deg)';
+  img.style.transform=window.egPieceTransform(item);
   img.style.transformOrigin='center center';
  });
 };
-const slider=document.createElement('div');
-slider.id='egDecorateRotationControl';
-slider.className='eg-decorate-rotation';
-slider.innerHTML='<label for="egDecorateRotationSlider">Rotation <output id="egDecorateRotationValue">0°</output></label><input type="range" id="egDecorateRotationSlider" min="0" max="360" step="1" value="0" aria-label="Rotate selected furniture"><small>Drag to rotate the selected furnishing.</small>';
-const panel=document.querySelector('#spatialDecor .spatial-size-readout')?.parentElement||document.querySelector('#spatialDecor .spatial-actions')?.parentElement;
-if(panel)panel.appendChild(slider);
-const input=slider.querySelector('input');
-const output=slider.querySelector('output');
-function sync(){
- const item=selected();
- input.disabled=!item;
- input.value=item?normalize(item.rotation):0;
- output.textContent=item?Math.round(normalize(item.rotation))+'°':'Select item';
+const panel=document.getElementById('spatialSelectedPanel');
+const controls=document.createElement('div');
+controls.id='egDecorateRotationControl';
+controls.className='eg-decorate-rotation';
+panel.appendChild(controls);
+const rows=[];
+for(const [key,title,normalize] of [['rotation','Rotation',signed],['perspectiveAngle','Perspective',tilt]]){
+ const row=document.createElement('div');
+ row.setAttribute('role','group');
+ row.setAttribute('aria-label',title);
+ row.innerHTML='<strong>'+title+'</strong>';
+ controls.appendChild(row);
+ const value=item=>normalize(item[key]??(key==='rotation'?item.rot:0));
+ const buttons=[-0.5,0,0.5].map(delta=>{
+  const b=document.createElement('button');
+  b.type='button';
+  b.textContent=delta<0?'−':delta>0?'+':'0°';
+  b.title=delta?(delta<0?'Decrease ':'Increase ')+title+' by 0.5°':'Reset '+title+' to 0°';
+  b.setAttribute('aria-label',b.title);
+  b.onclick=()=>{
+   const item=selected();if(!item)return;
+   item[key]=delta?normalize(value(item)+delta):0;
+   applyRotation(document.getElementById('spatialObjects'));
+   sync();
+   saveSpatialSilently();
+  };
+  row.appendChild(b);
+  return b;
+ });
+ rows.push(item=>{
+  const v=item?value(item):0;
+  buttons[1].textContent=v+'°';
+  buttons[1].setAttribute('aria-label',title+' '+v+' degrees. Reset to zero');
+  buttons.forEach((b,i)=>b.disabled=!item||(key==='perspectiveAngle'&&((i===0&&v<=-15)||(i===2&&v>=15))));
+ });
 }
-input.addEventListener('input',()=>{
- const item=selected();if(!item)return;
- item.rotation=Number(input.value)%360;
- output.textContent=item.rotation+'°';
- applyRotation(document.getElementById('spatialObjects'));
- applyRotation(document.getElementById('roomSpatialObjects'));
-});
-input.addEventListener('change',()=>{
- // The editor may rebuild its sprite DOM when the range pointer is released.
- // Reapply the saved rotation to the newly rendered nodes immediately.
- if(typeof saveSpatialSilently==='function')saveSpatialSilently();
- if(typeof renderSpatial==='function')renderSpatial();
- if(typeof renderHomeSpatial==='function')renderHomeSpatial();
- applyRotation(document.getElementById('spatialObjects'));
- applyRotation(document.getElementById('roomSpatialObjects'));
-});
+function sync(){const item=selected();rows.forEach(update=>update(item));}
 const originalRender=window.renderSpatial;
 if(typeof originalRender==='function')window.renderSpatial=function(){
  const result=originalRender.apply(this,arguments);
@@ -59,7 +68,15 @@ if(typeof originalHome==='function')window.renderHomeSpatial=function(){
 const oldButton=document.getElementById('egDecorateRotateButton');
 if(oldButton)oldButton.remove();
 const style=document.createElement('style');
-style.textContent='.eg-decorate-rotation{padding:9px 0;display:grid;gap:5px}.eg-decorate-rotation label{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:12px}.eg-decorate-rotation input{width:100%;accent-color:#65834d;cursor:pointer}.eg-decorate-rotation small{font-size:10px;color:#6b6658}';
+style.textContent=`
+#egDecorateRotationControl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:6px;padding:6px 0}
+#egDecorateRotationControl>div{display:grid;grid-template-columns:1fr 1.45fr 1fr;gap:2px;text-align:center}
+#egDecorateRotationControl strong{grid-column:1/-1;font-size:13px}
+#egDecorateRotationControl button{min-width:0;min-height:42px;padding:0;border:1px solid #beac80;border-radius:8px;background:#fff9e9;color:#304d37;font:700 20px system-ui}
+#egDecorateRotationControl button:nth-child(3){font-size:13px;background:#f4ecd7;font-variant-numeric:tabular-nums}
+#egDecorateRotationControl button:disabled{opacity:.45}
+#egDecorateRotationControl button:active{background:#dce5cc}
+`;
 document.head.appendChild(style);
 sync();
 })();
