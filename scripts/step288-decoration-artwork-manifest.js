@@ -3,6 +3,7 @@
 (function(){
  'use strict';
  const folders={
+  "frostfall-outfitters/alpine": ["aurora-frostglass-mirror.png","snowdrift-settee.png","winterberry-canopy-bed.png","silverpine-writing-desk.png","frostwoven-rocking-chair.png","snowflake-hearth-rug.png","glacial-oak-bookshelf.png","aurora-glass-chandelier.png","winterwood-wardrobe.png","alpine-stone-fireplace.png","frosted-evergreen-planter.png","starlit-mountain-tapestry.png"],
   "frostfall-outfitters": ["alpine-stone-fireplace.png","aurora-frostglass-mirror.png","aurora-glass-chandelier.png","frosted-evergreen-planter.png","frostwoven-rocking-chair.png","glacial-oak-bookshelf.png","silverpine-writing-desk.png","snowberry-window-box.png","snowdrift-settee.png","snowflake-hearth-rug.png","starlit-mountain-tapestry.png","winterberry-canopy-bed.png","winterwood-wardrobe.png"],
   "hearthstead-marketplace": [
     "bloomkeeper-wardrobe.png",
