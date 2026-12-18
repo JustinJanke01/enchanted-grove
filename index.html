@@ -8014,28 +8014,9 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
    const b=[...berryDefs,...rareTrailBerries].find(x=>x.id===select?.value);
    if(!c||!b)return showToast('Choose a companion and a berry first.');
    if((Number(egWorld.resources[b.resource])||0)<1)return showToast('You do not have a '+b.name+' in your inventory.');
-   c.stats=c.stats||{};c.statXP=c.statXP||{};
-   const targets=(b.rarity?['strength','agility','intelligence','endurance','magic']:[b.stat])
-    .filter(k=>(Number(c.stats[k])||0)<100);
-   if(!targets.length)return showToast('Already at the maximum. You kept your '+b.name+'.');
-   egWorld.resources[b.resource]--;
-   const gains=[];
-   for(const k of targets){
-    let value=Number(c.stats[k])||0,xp=Number(c.statXP[k])||0;
-    const before=value;
-    if(b.id==='prismberry')value++;
-    else xp+=10;
-    while(xp>=25&&value<100){xp-=25;value++}
-    c.stats[k]=value;c.statXP[k]=value>=100?0:xp;
-    if(value>before)gains.push('+'+(value-before)+' '+k);
-   }
-
-
-
-
-
-   c.experience=(Number(c.experience)||0)+3;
-   egSave();
+   const plan=egApplyBerries(c,b,1);
+   if(!plan)return showToast('Already at the maximum. You kept your '+b.name+'.');
+   const gains=plan.rows.filter(r=>r.end>r.start).map(r=>'+'+(r.end-r.start)+' '+r.key);
    if(typeof egRender==='function')egRender();
    if(typeof renderKeeper==='function')renderKeeper();
    render();
@@ -9660,7 +9641,69 @@ function closeMoonlitCarnival(){
 #creatureDrawer .eg-circle-berry button:disabled{opacity:.5;cursor:default}
 #creatureDrawer .eg-circle-berry small{color:#766c56}
 </style>
+<style>
+#circleBasket{width:min(470px,94vw);max-height:90vh;max-height:90dvh;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;padding:0;border:2px solid #c9ac6d;border-radius:22px;background:#fffaec;color:#344c33;font:14px Georgia;box-shadow:0 16px 56px #14231970}
+#circleBasket::backdrop{background:#152b20b0}
+#circleBasket header,.basketSteps,.basketActions,#circleBasket .basketChoices button,.basketPreview>div{display:flex;align-items:center;gap:10px}
+#circleBasket header{background:linear-gradient(115deg,#e6edce,#faf0ce);padding:10px 16px;border-bottom:1px solid #d5ccad}
+#circleBasket img{width:68px;height:68px;object-fit:contain}
+#circleBasket h3,#circleBasket h4{font:bold 23px Georgia;margin:4px 0}
+#circleBasket header small{font:700 10px Arial;letter-spacing:1.5px}
+.basketBody{padding:16px;text-align:center}
+#circleBasket button{font:700 15px Georgia;cursor:pointer;padding:10px;border:1px solid #d3c69e;border-radius:13px;background:#fffef6;color:#345039;min-height:42px}
+#circleBasket button:disabled{opacity:.6;cursor:default}
+#circleBasket .basketClose{margin-left:auto;font-size:24px;line-height:1;border-radius:50%;width:42px;padding:0}
+.basketChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#circleBasket .basketChoices button{text-align:left;padding:8px;gap:6px;font-size:14px;min-height:55px}
+#circleBasket .basketChoices button[aria-pressed=true]{background:#e5efd6;border-color:#557345;box-shadow:inset 0 0 0 1px #557345}
+.basketChoices small{display:block;color:#697456;font:12px Arial;margin-top:3px}
+.basketChoices b{margin-left:auto;font:700 12px Arial}
+.basketChoices .trailFruit{zoom:.55;flex:none}
+.basketSteps,.basketActions{justify-content:center}
+#circleBasket .basketSteps button{width:44px;font-size:19px}
+.basketSteps strong{min-width:35px;font-size:19px}
+.basketPreview{margin:14px 0;font:13px/1.5 Arial}
+.basketPreview>div{justify-content:space-between;flex-wrap:wrap;gap:3px;padding:7px 0;border-top:1px solid #e1d8bd}
+.basketPreview strong{color:#347042}
+#circleBasket .basketFeed,#circleBasket .basketDone{background:#41633f;color:#fff9d6}
+#circleBasket .basketFeed{width:100%}
+@media(max-width:415px){.basketBody{padding:10px}.basketChoices{grid-template-columns:repeat(auto-fit,minmax(148px,1fr))}#circleBasket .basketChoices button{font-size:13px;padding:5px;gap:4px}}
+@media(prefers-reduced-motion:no-preference){.snackHappy{animation:snackHop .45s ease-out 2}}
+@keyframes snackHop{40%{transform:translateY(-9px) rotate(-7deg)}75%{transform:rotate(4deg)}}
+</style>
 <script id="eg-circle-stats-berry-feeding">
+// Preview and feeding share the same cap, rollover and inventory rules.
+function egBerryPlan(c,b,quantity){
+ const stock=Math.max(0,Math.floor(Number(egWorld.resources?.[b.resource])||0));
+ const keys=b.rarity?['strength','agility','intelligence','endurance','magic']:[b.stat];
+ const direct=b.id==='prismberry';
+ const rows=keys.map(key=>{
+  const start=Number(c.stats?.[key])||0,xp=Number(c.statXP?.[key])||0;
+  const needed=direct?100-start:Math.ceil(((100-start)*25-xp)/10);
+  return {key,start,xp,needed};
+ });
+ const limit=Math.min(stock,Math.max(0,...rows.map(r=>r.needed)));
+ const count=Math.min(limit,Math.max(0,Math.floor(Number(quantity)||0)));
+ for(const r of rows){
+  const total=r.xp+(direct?0:count*10);
+  r.end=Math.min(100,r.start+(direct?count:Math.floor(total/25)));
+  r.after=r.end>=100?0:total%25;
+ }
+ return {count,limit,rows,stock};
+}
+function egApplyBerries(c,b,quantity){
+ const plan=egBerryPlan(c,b,quantity);
+ if(!plan.count||plan.count!==quantity)return null;
+ c.stats=c.stats||{};c.statXP=c.statXP||{};
+ for(const r of plan.rows){
+  if(r.start>=100)continue;
+  c.stats[r.key]=r.end;c.statXP[r.key]=r.after;
+ }
+ egWorld.resources[b.resource]=plan.stock-plan.count;
+ c.experience=(Number(c.experience)||0)+3*plan.count;
+ egSave();
+ return plan;
+}
 (function(){
   const labels={strength:'Strength',agility:'Agility',intelligence:'Intelligence',endurance:'Endurance',magic:'Magic'};
   const berries=[
@@ -9679,6 +9722,62 @@ function closeMoonlitCarnival(){
     if(id==='fern')return !!(typeof fernFriend!=='undefined'&&fernFriend.welcomed);
     return !!c?.welcomed;
   }
+  const basket=document.createElement('dialog');
+  basket.id='circleBasket';basket.setAttribute('aria-labelledby','basketTitle');
+  document.body.appendChild(basket);
+  basket.addEventListener('click',e=>{
+   const r=basket.getBoundingClientRect();
+   if(e.target===basket&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))basket.close();
+  });
+  function openBasket(id){
+   const c=egWorld.creatures[id];if(!c||!isUnlocked(id))return;
+   const name=id[0].toUpperCase()+id.slice(1);
+   const available=berries.filter(b=>Number(egWorld.resources?.[b.resource])>=1);
+   if(!available.length){render();return}
+   let berry=available.find(b=>egBerryPlan(c,b,1).limit)||available[0],qty=1;
+   basket.innerHTML=`<header><img alt="" src="assets/characters/pixel/${id}-pixel.png"><div><small>CREATURE CIRCLE</small><h3 id="basketTitle">Feed ${name}</h3></div><button class="basketClose" aria-label="Close berry basket">×</button></header>
+    <section class="basketBody"><div class="basketChoices" role="group" aria-label="Choose a harvested berry">${available.map(b=>`<button type="button">${trailFruit(b)} <span>${b.name}<small>${b.rarity||labels[b.stat]}</small></span><b>×${egWorld.resources[b.resource]}</b></button>`).join('')}</div>
+    <p class="basketEffect"></p><div class="basketSteps"><button aria-label="One fewer">−</button><strong></strong><button aria-label="One more">+</button></div>
+    <div class="basketPreview" aria-live="polite"></div><button class="basketFeed"></button></section>`;
+   const find=selector=>basket.querySelector(selector);
+   const choices=[...basket.querySelectorAll('.basketChoices button')];
+   const [minus,plus]=basket.querySelectorAll('.basketSteps button');
+   const feed=find('.basketFeed'),preview=find('.basketPreview');
+   basket.onclose=()=>document.querySelector(sections[id])?.querySelector('.eg-circle-berry button')?.focus({preventScroll:true});
+   find('.basketClose').onclick=()=>basket.close();
+   function value(n,xp){return n>=100?'100 · Max':n+' <small>('+xp+'/25 XP)</small>'}
+   function changes(plan){
+    return plan.rows.map(r=>`<div><b>${labels[r.key]}</b>${r.start>=100?'<span>100 · Max</span>':`<span>${value(r.start,r.xp)} → <strong>${value(r.end,r.after)}</strong></span>`}</div>`).join('');
+   }
+   function update(){
+    const plan=egBerryPlan(c,berry,qty);qty=plan.count;
+    choices.forEach((el,i)=>el.setAttribute('aria-pressed',available[i]===berry));
+    find('.basketEffect').textContent=(berry.rarity?berry.stat+' below 100':'+10 '+labels[berry.stat]+' XP')+' per berry';
+    find('.basketSteps strong').textContent=qty;
+    minus.disabled=qty<=1;plus.disabled=qty>=plan.limit;
+    preview.innerHTML=changes(plan);
+    feed.disabled=!qty;
+    feed.textContent=qty?'Feed '+qty+(qty===1?' berry':' berries'):plan.stock?'Already at maximum':'Out of berries';
+   }
+   choices.forEach((el,i)=>el.onclick=()=>{berry=available[i];qty=1;update()});
+   minus.onclick=()=>{qty--;update()};plus.onclick=()=>{qty++;update()};
+   feed.onclick=()=>{
+    const plan=egApplyBerries(c,berry,qty);
+    if(!plan){update();return}
+    feed.disabled=true;
+    const reaction=berry.id==='prismberry'?'Prism sparks dance around '+name+'!':berry.id==='goldenberry'?name+' glows with golden light!':name+' loved the snack!';
+    const gains=plan.rows.filter(r=>r.end>r.start).map(r=>'+'+(r.end-r.start)+' '+labels[r.key]).join(' · ');
+    find('.basketBody').innerHTML=`<div role="status"><h4>${reaction}</h4>${gains?'<strong>'+gains+'</strong>':''}<p>${berry.name} ×${qty} · ${plan.stock-qty} left · +${qty*3} companion XP</p><div class="basketPreview">${changes(plan)}</div></div><div class="basketActions"><button class="basketDone">Done</button>${berries.some(b=>egBerryPlan(c,b,1).limit)?'<button class="basketMore">Feed again</button>':''}</div>`;
+    find('img').classList.add('snackHappy');
+    find('.basketDone').onclick=()=>basket.close();
+    if(find('.basketMore'))find('.basketMore').onclick=()=>openBasket(id);
+    if(typeof egRender==='function')egRender();
+    if(typeof renderKeeper==='function')renderKeeper();
+    render();basket.scrollTop=0;find('.basketDone').focus({preventScroll:true});
+   };
+   update();if(!basket.open)basket.showModal();
+   basket.scrollTop=0;find('.basketClose').focus({preventScroll:true});
+  }
   function render(){
     const drawer=document.getElementById('creatureDrawer');
     if(!drawer)return;
@@ -9689,31 +9788,11 @@ function closeMoonlitCarnival(){
       if(!isUnlocked(id)){panel?.remove();return}
       if(!panel){panel=document.createElement('div');panel.className='eg-circle-stats';target.appendChild(panel)}
       const c=egWorld.creatures?.[id],stats=c?.stats||{},statXP=c?.statXP||{};
-      const previous=panel.querySelector('select')?.value;
-      const available=berries.filter(b=>(Number(egWorld.resources?.[b.resource])||0)>0);
-      const opts=available.map(b=>'<option value="'+b.id+'">'+b.emoji+' '+b.name+' ('+(Number(egWorld.resources[b.resource])||0)+') · '+(b.rarity||labels[b.stat])+'</option>').join('');
+      const total=berries.reduce((sum,b)=>sum+(Number(egWorld.resources?.[b.resource])||0),0);
       panel.innerHTML='<h4>🌟 Companion attributes</h4><div class="eg-circle-stat-grid">'+Object.entries(labels).map(([key,label])=>'<div class="eg-circle-stat"><span>'+label+'</span><b>'+(Number(stats[key])||0)+'</b></div>').join('')+'</div>'+
-        '<div class="eg-circle-berry"><strong>🫐 Feed a berry</strong>'+(available.length?'<select aria-label="Choose a berry for '+id+'">'+opts+'</select><small class="eg-berry-xp-note"></small><button type="button">Feed berry</button>':'<small>No berries available. Harvest berries in the Hearthstead garden.</small>')+'</div>';
-      const select=panel.querySelector('select');
-      if(select&&available.some(b=>b.id===previous))select.value=previous;
-      function updateNote(){const b=berries.find(x=>x.id===select?.value);const note=panel.querySelector('.eg-berry-xp-note');if(note&&b)note.textContent=b.rarity?b.stat+" below 100 · "+Object.keys(labels).filter(k=>(Number(stats[k])||0)<100).length+" of 5 eligible":labels[b.stat]+' '+(Number(stats[b.stat])||0)+' · '+(Number(statXP[b.stat])||0)+'/25 stat XP. Each berry gives +10 XP.'}
-      select?.addEventListener('change',updateNote);updateNote();
-      panel.querySelector('button')?.addEventListener('click',()=>{
-        const berry=berries.find(x=>x.id===select.value);
-        if(!berry)return;
-        // Use the existing berry-feeding implementation so inventory, XP,
-        // stat gains and the saved world remain consistent everywhere.
-        const original=document.getElementById('egSanctuaryBerry-'+id);
-        const temporary=document.createElement('select');
-        temporary.id='egSanctuaryBerry-'+id;
-        temporary.style.display='none';
-        const option=document.createElement('option');option.value=berry.id;temporary.appendChild(option);temporary.value=berry.id;
-        if(original)original.id='egSanctuaryBerry-paused-'+id;
-        drawer.appendChild(temporary);
-        try{window.egFeedSanctuaryBerry?.(id)}
-        finally{temporary.remove();if(original)original.id='egSanctuaryBerry-'+id}
-        render();
-      });
+        '<div class="eg-circle-berry">'+(total?'<button type="button">🫐 Feed berries · '+total+' available</button>':'<small>Harvest berries in the Hearthstead garden to feed this companion.</small>')+'</div>';
+      const opener=panel.querySelector('button');
+      if(opener)opener.onclick=()=>openBasket(id);
     });
   }
   window.egRenderCircleStats=render;
