@@ -171,7 +171,20 @@
       68% {transform:rotate(215deg) scaleX(1)}
       100% {transform:rotate(330deg) scaleX(.9)}
     }
+    .eg-map-fx .eg-aurora {opacity:0;overflow:hidden}
+    .eg-aurora .eg-curtain {
+      animation:egPolarDrift var(--cycle) ease-in-out var(--lag) infinite paused;
+      transform-origin:50% 0;transform-box:view-box;
+    }
+    @keyframes egPolarDrift {
+      0%,100% {transform:translate(-14px,-3px) scaleY(.94);opacity:.56}
+      32% {transform:translate(13px,3px) scaleY(1.05);opacity:.91}
+      64% {transform:translate(29px,-1px) scaleY(.92);opacity:.67}
+      84% {transform:translate(7px,2px) scaleY(1.07);opacity:.83}
+    }
     @media (prefers-reduced-motion:no-preference) {
+      #worldMapDrawer.open .eg-aurora {opacity:1}
+      #worldMapDrawer.open .eg-curtain {animation-play-state:running;}
       #worldMapDrawer.open .eg-woods-swing {opacity:1}
       #worldMapDrawer.open .eg-woods-swing,
       #worldMapDrawer.open .eg-leaf-blade,
@@ -496,6 +509,35 @@
       fill:['#e6aa37','#c87938','#ffe287','#d8ba50'][i%4],stroke:'#925328','stroke-width':.65});
     svgNode(blade,'path',{d:'M1 15 Q7 8 12 4 M6 10 L6 7 M8 8 L11 8',
       fill:'none',stroke:'#865226','stroke-width':.8});
+  });
+  // The summit reaches the top edge. Clip two sky openings separately
+  // so the drifting bands never sweep across the peak or the fir trees.
+  const sky=svgNode(layer,'svg',{class:'eg-aurora',viewBox:'0 0 900 124',
+    preserveAspectRatio:'none',focusable:'false'});
+  Object.assign(sky.style,{left:520/1672*100+'%',top:'0',width:900/1672*100+'%',height:124/941*100+'%'});
+  const skyDefs=svgNode(sky,'defs',{});
+  const horizon=svgNode(skyDefs,'clipPath',{id:'eg-frostfall-sky'});
+  svgNode(horizon,'path',{d:'M35 0H350L332 3 312 30 289 36 284 25 277 39 267 26 259 8 249 30 239 44 226 48 205 30 171 62 151 66 132 33 108 64 91 61 67 72 50 48Z M443 0H850L842 45 823 69 814 45 798 67 766 73 731 82 710 70 694 66 681 40 665 68 657 58 648 68 628 27 606 69 597 55 588 59 565 30 552 37 520 6 491 30 471 17 457 17Z'});
+  const soft=svgNode(skyDefs,'filter',{id:'eg-sky-soft',x:'-20%',y:'-100%',width:'140%',height:'300%'});
+  svgNode(soft,'feGaussianBlur',{stdDeviation:'2.3'});
+  const visibleSky=svgNode(sky,'g',{'clip-path':'url(#eg-frostfall-sky)'});
+  const bands=[
+    ['#3ae8bb',21,-6,'M-40 38 Q60 47 124 27 T244 20 T392 17 T570 22 Q630 51 697 32 T864 24 L950 4'],
+    ['#a899ff',28,-19,'M-40 24 Q95 16 149 32 T270 11 T480 9 Q574 3 672 42 T794 31 T946 24'],
+    ['#75fff4',17,-2,'M-40 18 Q69 58 148 22 T309 13 T475 7 Q551 3 609 23 T744 29 T919 15']
+  ];
+  bands.forEach(([color,cycle,lag,d],i)=>{
+    const id='eg-polar-band-'+i;
+    const grad=svgNode(skyDefs,'linearGradient',{id,gradientUnits:'userSpaceOnUse',x1:0,y1:0,x2:900,y2:0});
+    for(const [x,a] of [[0,0],[.08,0],[.17,.95],[.29,.76],[.37,0],[.52,0],[.65,.85],[.78,1],[.89,0],[1,0]])
+      svgNode(grad,'stop',{offset:x,'stop-color':color,'stop-opacity':a});
+    const ribbon=svgNode(visibleSky,'g',{class:'eg-curtain',fill:'none',stroke:'url(#'+id+')'});
+    ribbon.style.setProperty('--cycle',cycle+'s');
+    ribbon.style.setProperty('--lag',lag+'s');
+    const veil=svgNode(ribbon,'g',{filter:'url(#eg-sky-soft)'});
+    for(const [dy,width,opacity] of [[-12,18,.15],[-6,11,.27],[-2,5,.68]])
+      svgNode(veil,'path',{d,transform:'translate(0 '+dy+')','stroke-width':width,opacity});
+    svgNode(ribbon,'path',{d,'stroke-width':1.25,opacity:.54});
   });
   stage.insertBefore(layer,pins);
 })();
