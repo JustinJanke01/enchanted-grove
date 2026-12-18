@@ -1,8 +1,8 @@
 # Cottage decoration perspective
 
-Use the existing room art as the perspective reference. For new wall fixtures, use suncrest-gardens/suncrest-sunburst-wall-lantern.png as the visual template. Keep verticals upright, with a nearly frontal view and only a little of the top visible. Pair lights on one flat backplate.
+Use the Suncrest and Crystalbrook paired sconces as the starting references for wall lights. Keep some side depth on the backplate and show a little of the top of each shade. Keep upright features vertical and both lamps on a single wall plane.
 
-For the left bedroom wall, the right lamp center should sit about 10–11 pixels higher per 100 pixels of horizontal separation (about 6 degrees). Mirror for the opposite wall. Measure the line between matching points such as finials before exporting. Use the room trim as a check. Avoid rotating the fixture as a whole, which tilts the verticals.
+Start around 14 degrees, with a rise of about 25 pixels per 100 horizontal pixels between matching points on the lamps. Mirror for the opposite wall. Compare both silhouettes at game size and adjust by eye. Avoid deriving the projection from one room’s trim.
 
 For freestanding pieces match the three-quarter view of the nearby furniture. For rugs match the floor plane. The wall slope applies only to wall pieces.
 
