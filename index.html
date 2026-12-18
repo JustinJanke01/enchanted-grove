@@ -1575,6 +1575,18 @@ function placeItem(id){const ix=groveItems.stored.indexOf(id);if(ix<0)return;gro
 function storeItem(id){const ix=groveItems.placed.indexOf(id);if(ix<0)return;groveItems.placed.splice(ix,1);groveItems.stored.push(id);saveItems();renderWorkshop('decorate');showToast('Decoration safely stored.')}
 function renderWorkshop(tab){const el=document.getElementById('workshopContent');if(!el)return;let html='';
  if(tab==='market'){
+  const current=artisanShops.find(x=>x.id===activeArtisanShop);
+  if(current?.region && artisanShopUnlocked(current)){
+   const shop=current;
+   document.getElementById('workshopTitle').textContent=shop.name;
+     const stock=shop.stock.map(id=>hearthsteadMarket.find(x=>x.id===id)).filter(Boolean);
+      const shopResource=regionalShopResource(shop),shopBalance=shopResource?(Number(egWorld?.resources?.[shopResource])||0):0;
+   const ownedCount=stock.filter(x=>marketOwned(x.id)).length;
+   html='<section class="eg-market-v1 regional-catalog"><div class="regional-summary"><span>🌰 '+keeper.acorns+' Acorns</span><span>'+shopBalance+' '+regionalResourceLabel(shopResource)+'</span><span>'+ownedCount+' / '+stock.length+' owned</span></div><div class="eg-market-grid">';
+   stock.forEach((x,index)=>{const signature=!!shop.region&&index===shop.stock.length-1,owned=marketOwned(x.id),level=regionalShopItemLevel(shop,x,index),revealed=!shop.region||regionalShopItemUnlocked(shop,x,index),cost=shopResource?regionalShopCost(x):x.acorns,afford=shopResource?shopBalance>=cost&&keeper.acorns>=regionalShopAcornCost(x):keeper.acorns>=cost,currency=shopResource?regionalResourceLabel(shopResource):'Acorns',symbol=shopResource?({Moonwood:'🪵',MoonpetalSilk:'🌸',Riverglass:'💧',Frostcrystal:'❄️',Sunpetal:'🌻'}[shopResource]||'✧'):'🌰';html+=`<article class="eg-market-card ${signature?'shop-signature-discovery ':''}${!revealed?'locked shop-item-locked':''}">${signature?`<div class="shop-secret-ribbon">✧ Shopkeeper’s Secret ✧</div>`:''}<div class="eg-market-art"><img src="assets/${x.asset}" alt="${revealed?x.name:'A furnishing yet to be revealed'}"></div><div class="eg-market-card-copy"><h4>${revealed?x.name:'???'}</h4><p>${revealed?(signature?'A special piece chosen personally by '+({woods:'Fern',meadow:'Clover',brook:'Brook',peaks:'Tansy',gardens:'Marigold'}[shop.id])+'. '+x.desc:x.desc):signature?'A shopkeeper has set aside one especially treasured design. It will be revealed at a higher Keeper level.':'A special regional design awaits a little more experience.'}</p></div><div class="eg-market-card-foot">${revealed?`<div class="eg-market-price">${symbol} ${cost} ${currency}${shopResource?' · 🌰 '+regionalShopAcornCost(x)+' Acorns':''}</div>`:`<div class="eg-market-price">🔒 Keeper Level ${level}</div>`}<button ${!revealed||owned||!afford?'disabled':''} onclick="buyMarketItem('${x.id}')">${!revealed?'Unlock at Level '+level:owned?'✓ In your collection':afford?'Buy furnishing':shopResource?'Need more resources or Acorns':'Need more '+currency}</button></div></article>`});
+   el.innerHTML=html+'</div></section>';
+   return;
+  }
   if(typeof window.egRenderMarketplaceV1==='function'){el.innerHTML=window.egRenderMarketplaceV1();return;}
   const shop=artisanShops.find(x=>x.id===activeArtisanShop)||artisanShops[0];
   const unlocked=artisanShopUnlocked(shop);
@@ -2698,16 +2710,16 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
 #restorationDrawer.eg-screen-drawer{position:fixed!important;z-index:10020!important;top:0!important;right:0!important;bottom:0!important;left:auto!important;width:min(470px,95vw)!important;height:100dvh!important;max-height:100dvh!important;transform:translateX(105%)!important;overflow-y:auto!important;overscroll-behavior:contain!important;box-sizing:border-box!important}
 #restorationDrawer.eg-screen-drawer.open{transform:translateX(0)!important}
 #workshopDrawer{z-index:10010}
-#workshopDrawer #workshopContent .eg-market-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
-#workshopDrawer #workshopContent .eg-market-card{min-width:0;padding:11px;border:1px solid #d9cba9;border-radius:14px;background:linear-gradient(150deg,#fffaf0,#f1ead8);box-shadow:0 3px 10px #493b2010}
-#workshopDrawer #workshopContent .eg-market-art{height:118px;border-radius:11px;background:#eae4d3;display:flex;align-items:center;justify-content:center;margin-bottom:8px;overflow:hidden}
-#workshopDrawer #workshopContent .eg-market-art img{width:94%;height:100%;object-fit:contain}
-#workshopDrawer #workshopContent .eg-market-card h3{font:700 14px Georgia;color:#40583f;margin:5px 0}
-#workshopDrawer #workshopContent .eg-market-card p{font:11px/1.4 Arial;color:#6d644f;min-height:44px;margin:4px 0}
-#workshopDrawer #workshopContent .eg-market-price{font:700 12px Arial;color:#785c2d;margin:8px 0}
-#workshopDrawer #workshopContent .eg-market-card button{width:100%;padding:10px 7px;border-radius:10px;background:#496b45;color:#fff8e8;font:700 11px Arial}
-#workshopDrawer #workshopContent .eg-market-card button:disabled{background:#ddd7c8;color:#716b5d;opacity:1}
-@media(max-width:390px){#workshopDrawer #workshopContent .eg-market-grid{grid-template-columns:1fr}}
+#workshopDrawer #workshopContent:not(:has(.regional-catalog)) .eg-market-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+#workshopDrawer #workshopContent:not(:has(.regional-catalog)) .eg-market-card{min-width:0;padding:11px;border:1px solid #d9cba9;border-radius:14px;background:linear-gradient(150deg,#fffaf0,#f1ead8);box-shadow:0 3px 10px #493b2010}
+#workshopDrawer #workshopContent:not(:has(.regional-catalog)) .eg-market-art{height:118px;border-radius:11px;background:#eae4d3;display:flex;align-items:center;justify-content:center;margin-bottom:8px;overflow:hidden}
+#workshopDrawer #workshopContent:not(:has(.regional-catalog)) .eg-market-art img{width:94%;height:100%;object-fit:contain}
+#workshopDrawer #workshopContent:not(:has(.regional-catalog)) .eg-market-card h3{font:700 14px Georgia;color:#40583f;margin:5px 0}
+#workshopDrawer #workshopContent:not(:has(.regional-catalog)) .eg-market-card p{font:11px/1.4 Arial;color:#6d644f;min-height:44px;margin:4px 0}
+#workshopDrawer #workshopContent:not(:has(.regional-catalog)) .eg-market-price{font:700 12px Arial;color:#785c2d;margin:8px 0}
+#workshopDrawer #workshopContent:not(:has(.regional-catalog)) .eg-market-card button{width:100%;padding:10px 7px;border-radius:10px;background:#496b45;color:#fff8e8;font:700 11px Arial}
+#workshopDrawer #workshopContent:not(:has(.regional-catalog)) .eg-market-card button:disabled{background:#ddd7c8;color:#716b5d;opacity:1}
+@media(max-width:390px){#workshopDrawer #workshopContent:not(:has(.regional-catalog)) .eg-market-grid{grid-template-columns:1fr}}
 </style>
 <script>
 (function(){
@@ -4637,7 +4649,7 @@ function egOpenLibraryArea(key){
    actions.insertBefore(btn,actions.firstElementChild);
  }
  const priorRender=window.renderWorkshop;
- window.renderWorkshop=function(tab){priorRender.apply(this,arguments);if(tab!=='market'||activeArtisanShop!=='peaks')return;const content=document.getElementById('workshopContent');if(!content||content.querySelector('.tansy-shop-welcome'))return;const welcome=document.createElement('section');welcome.className='tansy-shop-welcome';welcome.innerHTML='<b>❄️ Tansy’s Frostfall Outfitters</b><p>Warm lamps, winter comforts, and Tansy’s hand-finished winter heirlooms. Explore twelve exclusive alpine furnishings, from cozy seating to starlit wall art. Purchases use Frostcrystal, the same regional resource used for Frostfall crafting.</p>';const first=content.querySelector('.market-welcome');if(first)first.after(welcome);else content.prepend(welcome)};
+ window.renderWorkshop=function(tab){priorRender.apply(this,arguments);if(tab!=='market'||activeArtisanShop!=='peaks')return;const content=document.getElementById('workshopContent');if(!content||content.querySelector('.regional-catalog,.tansy-shop-welcome'))return;const welcome=document.createElement('section');welcome.className='tansy-shop-welcome';welcome.innerHTML='<b>❄️ Tansy’s Frostfall Outfitters</b><p>Warm lamps, winter comforts, and Tansy’s hand-finished winter heirlooms. Explore twelve exclusive alpine furnishings, from cozy seating to starlit wall art. Purchases use Frostcrystal, the same regional resource used for Frostfall crafting.</p>';const first=content.querySelector('.market-welcome');if(first)first.after(welcome);else content.prepend(welcome)};
  const style=document.createElement('style');style.textContent='.tansy-shop-welcome{margin:10px 0 14px;padding:13px 15px;border:1px solid #b8cbd0;border-radius:13px;background:linear-gradient(135deg,#edf5f4,#f8f4e8);color:#425c60}.tansy-shop-welcome b{font:700 15px Georgia,serif}.tansy-shop-welcome p{font:12px/1.5 Arial,sans-serif;margin:5px 0 0;color:#637477}';document.head.appendChild(style);
 })();
 </script>
@@ -4667,7 +4679,7 @@ function egOpenLibraryArea(key){
    priorRender.apply(this,arguments);
    if(tab!=='market'||activeArtisanShop!=='gardens')return;
    const content=document.getElementById('workshopContent');
-   if(!content||content.querySelector('.marigold-shop-welcome'))return;
+   if(!content||content.querySelector('.regional-catalog,.marigold-shop-welcome'))return;
    const welcome=document.createElement('section');welcome.className='marigold-shop-welcome';
    welcome.innerHTML='<b>🌻 Marigold’s Suncrest Conservatory</b><p>Step into a sunlit collection of botanical furnishings, greenhouse accents, and garden treasures. Purchases use Sunpetal, the same regional resource used for Suncrest crafting.</p>';
    const first=content.querySelector('.market-welcome');if(first)first.after(welcome);else content.prepend(welcome);
@@ -6629,6 +6641,18 @@ let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFra
  reset();
 })();
 </script>
+<style id="regional-marketplace">
+#workshopDrawer:has(.regional-catalog) :is(.drawer-head .eyebrow,#workshopIntro),
+#workshopDrawer:has(.regional-catalog) > .notice,
+body:has(#workshopDrawer.open .regional-catalog) #egShopkeeperWelcome{display:none!important}
+#workshopDrawer:has(.regional-catalog) .drawer-head{align-items:center;margin-bottom:8px}
+#workshopDrawer:has(.regional-catalog) #workshopTitle{font:700 clamp(19px,5vw,24px)/1.15 Georgia;color:#43583d;margin:0}
+#workshopContent .regional-summary{display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px;margin:0 0 12px;padding:10px 12px;background:#edf1e4;color:#465839;border-radius:12px;font:700 12px/1.4 Arial}
+.regional-summary span:last-child{margin-left:auto}
+.regional-catalog .eg-market-card{min-width:0;overflow-wrap:anywhere}
+.regional-catalog .eg-market-card-foot{margin-top:auto}
+.regional-catalog .locked img{filter:blur(2px)}
+</style>
 </body>
 <script id="step140-regional-shop-experience-polish">
 /* Step 140 — unify regional shop presentation and show collection progress. */
@@ -6642,6 +6666,7 @@ let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFra
    const shop=artisanShops.find(x=>x.id===activeArtisanShop);
    if(!shop||!regionalIds.includes(shop.id))return;
    const content=document.getElementById('workshopContent');if(!content)return;
+   if(content.querySelector('.regional-catalog'))return;
    const old=content.querySelector('.regional-shop-progress');if(old)old.remove();
    const stock=hearthsteadMarket.filter(x=>shop.stock.includes(x.id));
    const owned=stock.filter(x=>marketOwned(x.id)).length;
@@ -7882,7 +7907,7 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
   button.addEventListener('click',function(){const n=turns[id]||0;p.textContent=script.lines[n%script.lines.length];turns[id]=n+1;});
   banner.append(p,button);
   const welcome=content.querySelector('.market-welcome,.eg-woods-shop-welcome,.eg-meadow-shop-welcome,.eg-brook-shop-welcome,.tansy-shop-welcome,.marigold-shop-welcome');
-  if(welcome)welcome.insertAdjacentElement('afterend',banner);else content.prepend(banner);
+  if(content.querySelector('.regional-catalog'))content.append(banner);else if(welcome)welcome.insertAdjacentElement('afterend',banner);else content.prepend(banner);
  }
  const prior=window.renderWorkshop;
  if(typeof prior==='function')window.renderWorkshop=function(tab){const result=prior.apply(this,arguments);if(tab==='market')addConversation();return result;};
@@ -7922,7 +7947,7 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
   const panel=document.createElement('section');panel.className='regional-shop-commendation';
   panel.innerHTML='<div class="regional-shop-commendation-icon">'+award.icon+'</div><div><div class="regional-shop-commendation-kicker">✧ COLLECTION COMPLETE ✧</div><strong>'+award.name+'</strong><p>'+award.note+' This keepsake recognizes your completed shop collection.</p></div>';
   const progress=content.querySelector('.regional-shop-progress');
-  if(progress)progress.after(panel);else content.prepend(panel);
+  if(content.querySelector('.regional-catalog'))content.append(panel);else if(progress)progress.after(panel);else content.prepend(panel);
  };
  const style=document.createElement('style');
  style.textContent='.regional-shop-commendation{display:flex;align-items:center;gap:12px;margin:10px 0 15px;padding:13px 15px;border:1px solid #c7ad70;border-radius:13px;background:linear-gradient(120deg,rgba(242,231,196,.72),rgba(255,251,237,.94));color:var(--ink,#4c5547)}.regional-shop-commendation-icon{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:50%;background:rgba(194,165,98,.2);font-size:24px}.regional-shop-commendation-kicker{font:700 9px Arial,sans-serif;letter-spacing:.13em;color:#80683a;margin-bottom:4px}.regional-shop-commendation strong{font:700 13px Georgia,serif}.regional-shop-commendation p{font:12px/1.4 Arial,sans-serif;margin:4px 0 0;opacity:.82}';
@@ -8538,7 +8563,7 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
     if(typeof window.selectWorkshopTab==='function')window.selectWorkshopTab('market');
     else if(typeof window.renderWorkshop==='function')window.renderWorkshop('market');
     const market=document.getElementById('workshopContent');
-    if(market){
+    if(market&&!market.querySelector('.regional-catalog')){
       const old=market.querySelector('.eg-regional-shop-title');
       if(old)old.remove();
       const heading=document.createElement('div');
@@ -8546,7 +8571,7 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
       heading.textContent=displayName;
       market.prepend(heading);
     }
-    if(typeof showToast==='function')showToast('Welcome to '+displayName+'!');
+
   }
   window.openMarigoldShop=function(){openShop('gardens','gardens','suncrestScene','Marigold’s Suncrest Conservatory','marigold');};
   window.openTansyShop=function(){openShop('peaks','peaks','frostfallScene','Tansy’s Frostfall Outfitters','tansy');};
