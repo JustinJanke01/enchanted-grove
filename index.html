@@ -6551,9 +6551,11 @@ let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFra
 #woodsScene .woods-art{height:100%!important;object-fit:fill!important;filter:none!important;pointer-events:none}
 #woodsScene .eg-scene-hotspots,#woodsStageSubtitle{display:none!important}
 #woodsArtWrap .woodPlace{position:absolute;z-index:4;background:transparent;border:none;box-shadow:none;padding:0;border-radius:38%;cursor:pointer;touch-action:none}
-.woodPlace span{opacity:0;display:inline-block;white-space:nowrap;background:#19392aeb;color:#fff4cb;padding:8px 12px;border:1px solid #ebca82;border-radius:22px;font:bold 14px Georgia;transform:scale(var(--inverse));transition:opacity .15s}
-#woodsScene.labels .woodPlace span,.woodPlace:focus-visible span{opacity:1}
-@media(hover:hover){.woodPlace:hover span{opacity:1}}
+.woodPlace .eg-living-labels span{left:50%;top:86%;opacity:0;transform:translate(-50%,-50%) scale(var(--inverse));transition:opacity .15s}
+.woodPlace .eg-living-labels span{font-size:clamp(15px,2vw,20px)}
+.woodPlace:focus-visible span{text-decoration:underline;text-underline-offset:4px}
+#woodsScene.labels .woodPlace span,#woodsScene .woodPlace:focus-visible span{opacity:1}
+@media(hover:hover){#woodsScene .woodPlace:hover span{opacity:1}}
 #woodsScene .woodTools{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));right:12px;z-index:5;display:flex;gap:4px;padding:4px;background:#183528df;border:1px solid #e4c58a;border-radius:28px}
 .woodTools button{min-width:40px;height:40px;border-radius:24px;border:0;background:#fff0cd;color:#234332;font:bold 15px Georgia;cursor:pointer}
 .woodTools button[aria-pressed=true]{background:#eac16c}
@@ -6587,7 +6589,7 @@ let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFra
 (()=>{
  const root=document.getElementById('woodsScene'),map=document.getElementById('woodsArtWrap'),view=map.parentElement;
  const tools=document.createElement('div');tools.className='woodTools';
- tools.innerHTML='<button aria-label="Zoom out">−</button><button aria-label="Center woods">⌂</button><button aria-label="Zoom in">+</button><button aria-pressed="false">Labels</button>';
+ tools.innerHTML='<button aria-label="Zoom out">−</button><button aria-label="Center woods">⌂</button><button aria-label="Zoom in">+</button><button aria-pressed="true">Labels</button>';
  view.append(tools);
  let w,h,z=1,x=0,y=0,moved=false;
  const fingers=new Map(),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -6607,6 +6609,7 @@ let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFra
  }
  const [minus,home,plus,labels]=tools.children;
  minus.onclick=()=>zoom(.8);home.onclick=reset;plus.onclick=()=>zoom(1.25);
+ root.classList.add("labels");
  labels.onclick=()=>labels.setAttribute('aria-pressed',root.classList.toggle('labels'));
  for(const [name,left,top,width,height,run] of [
   ['Woodland Weavery',7,16,32,37,()=>window.openWoodsShop()],
@@ -6615,7 +6618,12 @@ let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFra
  ]){
   const btn=document.createElement('button');btn.className='woodPlace';btn.type='button';
   btn.style.cssText='left:'+left+'%;top:'+top+'%;width:'+width+'%;height:'+height+'%';
-  btn.innerHTML='<span>'+name+'</span>';btn.onclick=run;
+  const caption=document.createElement('span');
+  caption.textContent=name;
+  if(name==='Fern’s Pond')caption.style.top='24%';
+  const layer=document.createElement('span');
+  layer.className='eg-living-labels';layer.append(caption);
+  btn.append(layer);btn.onclick=run;
   btn.onfocus=()=>{if(btn.matches(':focus-visible')){x=view.clientWidth/2-w*z*(left+width/2)/100;y=view.clientHeight/2-h*z*(top+height/2)/100;paint()}};
   map.append(btn);
  }
