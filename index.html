@@ -6568,6 +6568,45 @@ let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFra
 .wwLamp{width:6%;aspect-ratio:1;background:radial-gradient(#fffde0 2%,#ffdc65bd 15%,#ffb12055 38%,transparent 70%)}
 .wwRing{aspect-ratio:5.2;border:1.5px solid #e2ffff;border-left-color:#b5fffcb0;border-right-color:#b5fffcb0;box-sizing:border-box}
 .wwGlow{width:clamp(3px,.3%,6px);aspect-ratio:1;background:#fffddd;box-shadow:0 0 4px 2px #fff471,0 0 10px 3px #f5e03877}
+/* Fern's short route stays inside the existing pond target. */
+.wwFernStage{position:absolute;inset:0;pointer-events:none}
+#wwAtmosphere[data-detail="low"] .wwFernStage{display:none}
+.wwFernStage svg,.wwFernStage img,.wwFernStage div{position:absolute;pointer-events:none}
+.wwFernStage .wwPad{left:50.1196%;top:78.64%;width:5.7417%;height:auto}
+.wwFernStage .wwRoute{left:53.05%;top:85.44%;width:4.42%;aspect-ratio:1;animation:fernRoute 16s linear infinite}
+.wwRoute .wwLeap{inset:0;animation:fernLeap 16s infinite}
+#woodsArtWrap .wwLeap img{width:100%;height:100%;left:-50%;bottom:94%;object-fit:contain;transform-origin:50% 96%;animation:fernPose 16s ease-in-out infinite}
+.wwRoute .wwShade{width:77%;height:16%;top:-10%;left:-38%;background:radial-gradient(ellipse,#183509af,transparent 72%);animation:fernShadow 16s infinite}
+.wwRoute .wwLanding{width:140%;height:43%;left:-70%;top:-21%;border:1.5px solid #e1ffff;border-radius:50%;animation:fernLanding 16s linear infinite}
+@keyframes fernRoute{
+ 0%,28%,68%,100%{transform:translate(0,0)}
+ 32%,64%{transform:translate(-96%,64%)}
+}
+@keyframes fernLeap{
+ 0%,28%,32%,64%,68%,100%{transform:translateY(0);animation-timing-function:ease-out}
+ 30%,66%{transform:translateY(-82%);animation-timing-function:ease-in}
+}
+@keyframes fernPose{
+ 0%,22%,72%,100%{transform:scale(1)}
+ 7%,18%,78%,93%{transform:scale(.99,1.045) rotate(3deg)}
+ 12%,84%{transform:rotate(-4deg)}
+ 24%{transform:scaleX(.12)}
+ 25%,38%,55%{transform:scaleX(-1)}
+ 0%,26%,36%,62%,70.5%,100%{scale:1 1}
+ 28%,32.5%,64%,68.5%{scale:1.08 .82}
+ 30%,34%,66%,70%{scale:1 1}
+ 28.9%,31%,64.9%,67%{scale:.94 1.08}
+ 43%,51%{transform:scale(-1,1.05) rotate(-5deg)}
+ 48%{transform:scale(-1,1) rotate(2deg)}
+ 58%{transform:scaleX(-.12)}
+ 59%,69%{transform:scaleX(1)}
+}
+@keyframes fernShadow{0%,28%,32%,64%,68%,100%{opacity:1}30%,66%{opacity:.1}}
+@keyframes fernLanding{
+ 0%,31.9%,67.9%,100%{opacity:0;transform:scale(.45)}
+ 32%,68%{opacity:.95;transform:scale(.48)}
+ 39%,75%{opacity:0;transform:scale(1.32)}
+}
 @keyframes wwLight{
  0%,100%{opacity:.2;transform:translate(-50%,-50%) scale(.73)}
  42%,57%{opacity:.88;transform:translate(-50%,-50%) scale(1.16)}
@@ -10914,6 +10953,28 @@ for(const id of ['spatialObjects','roomSpatialObjects']){const layer=document.ge
   fx.dataset.detail=quality?.value||'balanced';
   fx.hidden=document.hidden;
  }
+ // Cover the painted frog only once the companion sprite is ready.
+ const fern=new Image();
+ fern.alt='';
+ fern.onload=()=>{
+  const stage=document.createElement('div');
+  stage.className='wwFernStage';
+  stage.innerHTML=`<svg class="wwPad" viewBox="0 0 96 70" xmlns="http://www.w3.org/2000/svg">
+   <defs>
+    <radialGradient id="wwPool"><stop stop-color="#10e8d5"/><stop offset=".88" stop-color="#0fcdbd"/><stop offset="1" stop-color="#08baa9" stop-opacity="0"/></radialGradient>
+    <linearGradient id="wwLeaf" x2=".3" y2="1"><stop stop-color="#ccf339"/><stop offset=".55" stop-color="#95c20c"/><stop offset="1" stop-color="#bcd622"/></linearGradient>
+   </defs>
+   <ellipse cx="50" cy="35" rx="46" ry="35" fill="url(#wwPool)"/>
+   <path fill="none" stroke="#a7fff6" stroke-width="1.3" opacity=".7" d="M22 25l8 -1m31 -7h7m-24 4h8M17 36h12m31 -5h19m-51 7h10m20 3h19"/>
+   <path fill="#fffbd1" d="M41 30l1 -3 1 3 3 1-3 1-1 3-1-3-3-1zM72 23h3v2h-3zM34 17h2v2h-2z"/>
+   <ellipse cx="48" cy="59" rx="41" ry="10" fill="url(#wwLeaf)"/>
+   <path stroke="#729813" stroke-width="1.4" fill="none" d="M10 59l39 1 39-2M25 51l24 9 24-9M20 66l29-6 25 6"/>
+   <path fill="#577d08" d="M49 60l4 10-6-1z"/>
+  </svg><div class="wwRoute"><div class="wwShade"></div><div class="wwLanding"></div><div class="wwLeap"></div></div>`;
+  stage.querySelector('.wwLeap').append(fern);
+  fx.append(stage);
+ };
+ fern.src='assets/characters/pixel/fern-pixel.png';
  sync();map.append(fx);
  quality?.addEventListener('change',sync);
  document.addEventListener('visibilitychange',sync);
