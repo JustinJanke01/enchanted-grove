@@ -800,9 +800,9 @@ button{font:inherit;cursor:pointer;border:0}
  <div class="world-map-content"><div class="world-map-zoom"><button type="button" aria-label="Zoom out">−</button><span id="kingdomZoomReadout"></span><button type="button" aria-label="Reset map">⌂</button><button type="button" aria-label="Zoom in">+</button></div><div class="kingdom-art-wrap eg-camera-managed" id="kingdomArtWrap"><div class="kingdom-map-inner"><img class="kingdom-art" src="assets/world-and-regions/kingdom-world-map.png" alt="Text-free illustrated map of the Enchanted Grove kingdom, with Hearthstead at its heart"><div id="kingdomPins"></div></div></div><div class="map-legend">✦ Open region　　🔒 Locked regions unlock as your Keeper levels up</div></div>
 </section>
 
-<section class="woods-scene" id="woodsScene" aria-label="Whispering Woods restored region">
- <header class="woods-head"><div><h2>🌲 Whispering Woods</h2><p id="woodsStageSubtitle">An ancient woodland waiting to whisper again</p></div><div style="display:flex;gap:8px;align-items:center"><button onclick="closeWhisperingWoodsScene()">← Back to World Map</button></div></header>
- <div class="woods-stage"><div class="woods-art-wrap stage-quiet" id="woodsArtWrap"><img class="woods-art" src="assets/world-and-regions/whispering-woods-region.png" alt="Whispering Woods with ancient trees, treehouse, mossy bridge, lanterns, stream and glowing monolith"><div class="woods-magic" id="woodsMagic"></div></div></div>
+<section class="woods-scene" id="woodsScene" aria-label="Whispering Woods">
+ <header class="woods-head"><div><h2>🌲 Whispering Woods</h2><p>Drag to explore · Tap a place to visit</p><p id="woodsStageSubtitle">An ancient woodland waiting to whisper again</p></div><div style="display:flex;gap:8px;align-items:center"><button onclick="closeWhisperingWoodsScene()">← Back to World Map</button></div></header>
+ <div class="woods-stage"><div class="woods-art-wrap stage-quiet" id="woodsArtWrap"><img class="woods-art" src="assets/world-and-regions/whispering-woods-clearing.webp" alt="Woodland Weavery to the left, berry garden to the right and Fern’s pond below"><div class="woods-magic" id="woodsMagic"></div></div></div>
  <section id="woodsBerryGarden" class="woods-berry-area" aria-label="Whispering Woods berry garden"><div class="woods-berry-intro"><div><span class="woods-berry-kicker">A woodland gathering place</span><h3>🫐 The Wild Berry Garden</h3><p>Fern knows the hidden paths where magical berry seeds take root. Send her on a little gathering expedition and she will return right away with three seeds for your Hearthstead garden.</p></div><span class="woods-berry-mark">🌿</span></div><div id="woodsBerrySeedPatches" class="woods-berry-patches"></div><p class="woods-berry-footnote">Fern can gather once each day. Every expedition brings exactly three random seeds; duplicates are possible. Seeds stay safely in your satchel until you plant them.</p></section>
  <div class="woods-panel"><div class="woods-panel-row"><img class="woods-fern" src="assets/characters/pixel/fern-pixel.png" alt="Fern the frog, Moss Tender"><div class="woods-copy"><b id="woodsStageTitle">The woods are listening</b><p id="woodsStageText">Every completed household quest helps the ancient roots awaken. There is no deadline and nothing can fade.</p><div class="woods-progress"><i id="woodsProgressFill" style="width:0%"></i></div></div><span class="woods-percent" id="woodsPercent">0%</span></div></div>
 </section>
@@ -6526,6 +6526,81 @@ let queued=false;function schedule(){if(!queued){queued=true;requestAnimationFra
 <script src="scripts/living-world/map-registry.js?v=1"></script>
 <script src="scripts/living-world/maps/enchanted-grove.js?v=1"></script>
 <script src="scripts/living-world/map-navigation.js?v=3"></script>
+<style>
+#woodsScene .woods-stage{overflow:hidden!important;touch-action:none;user-select:none;background:#193e30;cursor:grab}
+#woodsScene #woodsArtWrap{position:absolute!important;inset:0 auto auto 0;max-width:none!important;width:var(--ww)!important;height:var(--wh)!important;transform-origin:0 0}
+#woodsScene .woods-art{height:100%!important;object-fit:fill!important;filter:none!important;pointer-events:none}
+#woodsScene .eg-scene-hotspots,#woodsStageSubtitle{display:none!important}
+#woodsArtWrap .woodPlace{position:absolute;z-index:4;background:transparent;border:none;box-shadow:none;padding:0;border-radius:38%;cursor:pointer;touch-action:none}
+.woodPlace span{opacity:0;display:inline-block;white-space:nowrap;background:#19392aeb;color:#fff4cb;padding:8px 12px;border:1px solid #ebca82;border-radius:22px;font:bold 14px Georgia;transform:scale(var(--inverse));transition:opacity .15s}
+#woodsScene.labels .woodPlace span,.woodPlace:focus-visible span{opacity:1}
+@media(hover:hover){.woodPlace:hover span{opacity:1}}
+#woodsScene .woodTools{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));right:12px;z-index:5;display:flex;gap:4px;padding:4px;background:#183528df;border:1px solid #e4c58a;border-radius:28px}
+.woodTools button{min-width:40px;height:40px;border-radius:24px;border:0;background:#fff0cd;color:#234332;font:bold 15px Georgia;cursor:pointer}
+.woodTools button[aria-pressed=true]{background:#eac16c}
+@media(prefers-reduced-motion:no-preference){
+#woodsArtWrap:after{content:'';position:absolute;left:48%;top:82%;width:10%;height:6%;border-radius:50%;border:2px solid #d9fff9;pointer-events:none;animation:pondRing 4s ease-out infinite}
+@keyframes pondRing{from{opacity:.7;transform:scale(.65)}to{opacity:0;transform:scale(1.44)}}
+}
+</style>
+<script>
+(()=>{
+ const root=document.getElementById('woodsScene'),map=document.getElementById('woodsArtWrap'),view=map.parentElement;
+ const tools=document.createElement('div');tools.className='woodTools';
+ tools.innerHTML='<button aria-label="Zoom out">−</button><button aria-label="Center woods">⌂</button><button aria-label="Zoom in">+</button><button aria-pressed="false">Labels</button>';
+ view.append(tools);
+ let w,h,z=1,x=0,y=0,moved=false;
+ const fingers=new Map(),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ function paint(){
+  x=clamp(x,view.clientWidth-w*z,0);y=clamp(y,view.clientHeight-h*z,0);
+  map.style.transform='translate('+x+'px,'+y+'px) scale('+z+')';
+  map.style.setProperty('--inverse',1/z);
+ }
+ function reset(){
+  if(!view.clientWidth||!view.clientHeight)return;
+  w=Math.max(view.clientWidth,view.clientHeight*1672/941);h=w*941/1672;
+  map.style.setProperty('--ww',w+'px');map.style.setProperty('--wh',h+'px');
+  z=1;x=(view.clientWidth-w)/2;y=(view.clientHeight-h)/2;paint();
+ }
+ function zoom(f,cx=view.clientWidth/2,cy=view.clientHeight/2){
+  const next=clamp(z*f,1,3);x=cx-(cx-x)*next/z;y=cy-(cy-y)*next/z;z=next;paint();
+ }
+ const [minus,home,plus,labels]=tools.children;
+ minus.onclick=()=>zoom(.8);home.onclick=reset;plus.onclick=()=>zoom(1.25);
+ labels.onclick=()=>labels.setAttribute('aria-pressed',root.classList.toggle('labels'));
+ for(const [name,left,top,width,height,run] of [
+  ['Woodland Weavery',7,16,32,37,()=>window.openWoodsShop()],
+  ['Wild Berry Garden',57,20,41,32,()=>window.showWoodsBerryGarden()],
+  ['Fern’s Pond',34,68,40,26,()=>fernFriend.welcomed?window.talkToFern():window.beginFernStory()]
+ ]){
+  const btn=document.createElement('button');btn.className='woodPlace';btn.type='button';
+  btn.style.cssText='left:'+left+'%;top:'+top+'%;width:'+width+'%;height:'+height+'%';
+  btn.innerHTML='<span>'+name+'</span>';btn.onclick=run;
+  btn.onfocus=()=>{if(btn.matches(':focus-visible')){x=view.clientWidth/2-w*z*(left+width/2)/100;y=view.clientHeight/2-h*z*(top+height/2)/100;paint()}};
+  map.append(btn);
+ }
+ function center(){
+  const [a,b=a]=fingers.values(),r=view.getBoundingClientRect();
+  return [(a.clientX+b.clientX)/2-r.left,(a.clientY+b.clientY)/2-r.top,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)];
+ }
+ view.onpointerdown=e=>{
+  if(tools.contains(e.target)||e.button!==0)return;
+  if(!fingers.size)moved=false;else moved=true;
+  fingers.set(e.pointerId,e);e.target.setPointerCapture(e.pointerId);
+ };
+ view.onpointermove=e=>{
+  if(!fingers.has(e.pointerId))return;
+  const [a,b,d]=center();
+  if(!moved&&Math.hypot(e.clientX-fingers.get(e.pointerId).clientX,e.clientY-fingers.get(e.pointerId).clientY)<6)return;
+  moved=true;fingers.set(e.pointerId,e);const [u,v,k]=center();x+=u-a;y+=v-b;zoom(d?k/d:1,u,v);
+ };
+ view.onpointercancel=view.onpointerup=view.onlostpointercapture=e=>fingers.delete(e.pointerId);
+ view.addEventListener('click',e=>{if(moved&&e.detail&&map.contains(e.target)){e.preventDefault();e.stopPropagation()}},true);
+ view.addEventListener('wheel',e=>{e.preventDefault();const r=view.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+ new ResizeObserver(reset).observe(view);
+ reset();
+})();
+</script>
 </body>
 <script id="step140-regional-shop-experience-polish">
 /* Step 140 — unify regional shop presentation and show collection progress. */
