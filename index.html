@@ -2195,7 +2195,27 @@ const egWonderDefs=[...egRegions.map(r=>({region:r.id,name:r.wonder,piece:r.piec
 let egWorld={creatures:{},resources:{Moonwood:0,MoonpetalSilk:0,Riverglass:0,Frostcrystal:0,Sunstone:0,Heartstone:0,Emberglass:0,Memoryglass:0,'Starlight Shards':0},owned:[],wonders:{},encounterXP:0};
 try{const old=JSON.parse(localStorage.getItem(EG_WORLD_KEY)||'null');if(old)egWorld={...egWorld,...old,creatures:{...(old.creatures||{})},resources:{...egWorld.resources,...(old.resources||{})},wonders:{...(old.wonders||{})}}}catch(e){}
 function egSave(){window.egRecordBerryFinds?.();try{localStorage.setItem(EG_WORLD_KEY,JSON.stringify(egWorld))}catch(e){}}
-egCreatureDefs.forEach(c=>{if(!egWorld.creatures[c.id])egWorld.creatures[c.id]={stats:{...c.stats},bond:0,experience:0,level:1,visits:0};else egWorld.creatures[c.id].stats={...c.stats,...egWorld.creatures[c.id].stats}});
+// Original definition stats are the baseline for saves made before this rebalance.
+const egRegionalBases={
+ fern:{strength:4,agility:4,intelligence:10,endurance:6,magic:5},
+ clover:{strength:4,agility:6,intelligence:8,endurance:5,magic:11},
+ brook:{strength:7,agility:9,intelligence:6,endurance:12,magic:5},
+ tansy:{strength:15,agility:8,intelligence:7,endurance:8,magic:11},
+ marigold:{strength:8,agility:11,intelligence:17,endurance:13,magic:10}
+};
+function egInitCompanion(def){
+ const old=def.stats,base=egRegionalBases[def.id]||old;
+ def.stats={...base};
+ const c=egWorld.creatures[def.id]??={bond:0,experience:0,level:1,visits:0};
+ if(def.id==='tansy'||def.id==='marigold')c.welcomed??=false;
+ const stats=c.stats??={};
+ for(const [key,value] of Object.entries(base)){
+  if(stats[key]==null)stats[key]=value;
+  else if(!c.regionalBaseV1)stats[key]=Math.min(100,Number(stats[key])+value-old[key]);
+ }
+ c.regionalBaseV1=true;
+}
+egCreatureDefs.forEach(egInitCompanion);
 function egCreatureKnown(id){if(id==='pip')return true;if(id==='clover')return !!cloverFriend?.welcomed;if(id==='brook')return !!brookFriend?.welcomed;if(id==='fern')return !!fernFriend?.welcomed;return false}
 function egLevel(c){return Math.max(1,Math.floor((c.experience||0)/100)+1)}
 function egResourceFor(id){return ({woods:'Moonwood',meadow:'MoonpetalSilk',brook:'Riverglass',peaks:'Frostcrystal',gardens:'Sunpetal'})[id]}
@@ -3384,7 +3404,7 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
  else egWonderDefs.push({region:'peaks',name:'Winter Star',piece:'Frostfall Prism',need:6,icon:'❄️',description:'A crystal globe holding a miniature snowfall, restored with Tansy’s help.'});
  egWorld.resources.Frostcrystal=egWorld.resources.Frostcrystal||0;
  egCreatureDefs.push({id:'tansy',name:'Tansy',role:'Mountain Lantern Keeper',trait:'Brave-hearted',gift:'Snowbell blossoms',region:'Frostfall Peaks',stats:{strength:4,agility:7,intelligence:6,endurance:7,magic:6}});
- if(!egWorld.creatures.tansy)egWorld.creatures.tansy={stats:{strength:4,agility:7,intelligence:6,endurance:7,magic:6},bond:0,experience:0,level:1,visits:0,welcomed:false};
+ egInitCompanion(egCreatureDefs[egCreatureDefs.length-1]);
  const oldKnown=egCreatureKnown;
  egCreatureKnown=function(id){if(id==='tansy')return !!egWorld.creatures.tansy.welcomed;return oldKnown(id)};
  egRegionUnlocked=function(id){return keeperLevel()>=( {woods:3,meadow:5,brook:8,peaks:12}[id]||99)};
@@ -8116,8 +8136,8 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
  if(sunWonder){sunWonder.region='gardens';sunWonder.name='Sunspire';sunWonder.piece='Suncrest Lens';sunWonder.description='A golden conservatory lens that gathers the first light of every morning.';}
  else if(!egWonderDefs.some(w=>w.region==='gardens'))egWonderDefs.push({region:'gardens',name:'Sunspire',piece:'Suncrest Lens',need:6,icon:'☀️',description:'A golden conservatory lens that gathers the first light of every morning.'});
  egCreatureDefs.push({id:'marigold',name:'Marigold',role:'Royal Garden Keeper',trait:'Bright-hearted',gift:'Sun-warmed seeds',region:'Suncrest Gardens',stats:{strength:4,agility:5,intelligence:7,endurance:5,magic:6}});
- if(!egWorld.creatures.marigold)egWorld.creatures.marigold={stats:{strength:4,agility:5,intelligence:7,endurance:5,magic:6},bond:0,experience:0,level:1,visits:0,welcomed:false};
- else egWorld.creatures.marigold.stats={strength:4,agility:5,intelligence:7,endurance:5,magic:6,...egWorld.creatures.marigold.stats};
+ egInitCompanion(egCreatureDefs[egCreatureDefs.length-1]);
+
  const priorKnown=egCreatureKnown;
  egCreatureKnown=function(id){if(id==='marigold')return !!egWorld.creatures.marigold.welcomed;return priorKnown(id)};
  const priorRegionUnlocked=egRegionUnlocked;
