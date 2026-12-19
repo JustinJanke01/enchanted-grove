@@ -110,7 +110,15 @@
  let music=Number.isFinite(prefs.music)?Math.max(0,Math.min(100,prefs.music)):10;
  const tracks=['woodland-fairytale','woodland-fairytale-2','small-white-flowers'];
  let player,bus,musicContext,current='',index=Math.floor(Math.random()*2),failed=0;
+ const cottageTracks=['woodland-quest','enchanted-village-waltz'];
+ let cottageIndex=Math.floor(Math.random()*cottageTracks.length);
  const positions=new Map();
+ function advanceSong(){
+  if(cottageTracks.includes(current))cottageIndex=(cottageIndex+1)%cottageTracks.length;
+  else index=(index+1)%tracks.length;
+  current='';
+  syncMusic();
+ }
  function syncMusic(){
   if(!enabled||!music||document.hidden||!ctx||ctx.state==='closed'){
    player?.pause();return;
@@ -128,18 +136,18 @@
    player.onplaying=()=>{failed=0};
    player.onended=()=>{
     positions.delete(current);
-    index=(index+1)%tracks.length;current='';syncMusic();
+    advanceSong();
    };
    player.onerror=()=>{
-    if(!player.error||player.loop||++failed>=tracks.length)return;
-    index=(index+1)%tracks.length;current='';syncMusic();
+    if(!player.error||++failed>=(cottageTracks.includes(current)?cottageTracks:tracks).length)return;
+    advanceSong();
    };
   }
   const inCottage=!!document.querySelector('#homeInteriorScreen.open, #spatialDecor.open');
-  const next=inCottage?'woodland-quest':tracks[index];
+  const next=inCottage?cottageTracks[cottageIndex]:tracks[index];
   if(current!==next||player.error){
    if(current&&player.currentTime)positions.set(current,player.currentTime);
-   current=next;player.loop=inCottage;
+   current=next;
    player.src='assets/music/'+next+'.mp3';
    bus.gain.cancelScheduledValues(ctx.currentTime);
    bus.gain.value=0;
