@@ -834,7 +834,7 @@ button{font:inherit;cursor:pointer;border:0}
  <header class="brook-nook-head"><div><h2>🏡 Brook’s Riverside Nook</h2><p id="brookNookSubtitle">A quiet little home beside the singing falls</p></div><button onclick="closeBrookNook()">← Back to Crystalbrook</button></header>
  <div class="brook-nook-stage"><div class="brook-nook-art-wrap" id="brookNookArtWrap"><img class="brook-nook-art" src="assets/buildings-and-interiors/brook-riverside-nook.png" alt="Brook’s cozy riverside cottage with glowing windows, crystal shelves, a reading nook, and sparkling waterfalls"><button class="brook-nook-marker" onclick="visitBrookNook()"><img src="assets/characters/pixel/brook-pixel.png" alt="Brook"><span>Visit Brook</span></button></div></div>
  <div class="brook-nook-panel"><div class="brook-nook-copy"><b id="brookNookTitle">A nook full of river songs</b><p id="brookNookText">Brook’s little home is tucked beside the falls. The shelves hold smooth stones, tiny treasures, and memories gathered along the stream.</p><div class="brook-nook-progress"><i id="brookNookProgress" style="width:0%"></i></div><div class="brook-nook-actions"><button onclick="visitBrookNook()">💬 Sit and talk</button><button onclick="brookNookNote()">📖 Read Brook’s note</button><button onclick="toggleBrookKeepsakes()">💎 Arrange keepsakes</button><button onclick="toggleBrookGarden()">🌿 Tend river garden</button></div></div></div>
- <section class="brook-keepsake-panel open" id="brookTrainingPanel" style="display:block" aria-label="Crystalbrook creature training"><div class="brook-keepsake-heading"><div><b>5 quests · Up to 5 attribute points</b><small>Points are distributed randomly among attributes below 100.</small></div></div><div id="brookTrainingRoster" class="brook-training-roster"></div></section>
+ <section class="brook-keepsake-panel open" id="brookTrainingPanel" style="display:block" aria-label="Crystalbrook creature training"><div class="brook-keepsake-heading"><div><b>5 quests · Up to 5 attribute points</b><small>Choose an emphasis for 3 guaranteed points plus 2 random points, or leave all 5 random. Each attribute caps at 100.</small></div></div><div id="brookTrainingRoster" class="brook-training-roster"></div></section>
  <section class="brook-keepsake-panel" id="brookKeepsakePanel"><div class="brook-keepsake-heading"><div><b>💎 Brook’s Keepsake Shelf</b><small>Choose a little treasure to display on the shelf.</small></div><button onclick="toggleBrookKeepsakes()">Close</button></div><div class="brook-keepsake-options" id="brookKeepsakeOptions"></div></section>
  <section class="brook-garden-panel" id="brookGardenPanel"><div class="brook-garden-heading"><div><b>🌿 Brook’s River Garden</b><small>Choose water-loving plants for each little nook. Changing them is always free.</small></div><button onclick="toggleBrookGarden()">Close</button></div><div class="brook-garden-beds" id="brookGardenBeds"></div><p class="brook-garden-footnote">New plants appear as Crystalbrook is restored. Your garden will wait just as you left it.</p></section>
 </section>
@@ -5227,6 +5227,7 @@ function trailFruit(v){
   const STAT_LABELS={strength:'Strength',agility:'Agility',intelligence:'Intelligence',endurance:'Endurance',magic:'Magic'};
   if(typeof egWorld==='undefined'||!egWorld.creatures)return;
   let selectedTrainingId=null;
+  const poolChoices=new Map();
   function trainingFor(id){
     const c=egWorld.creatures[id];
     if(!c)return null;
@@ -5254,7 +5255,7 @@ function trailFruit(v){
     if(!knownCompanions().some(d=>d.id===id))return;
     selectedTrainingId=id;window.egRenderCrystalbrookTraining();
   };
-  window.egBeginCrystalbrookTraining=function(id){
+  window.egBeginCrystalbrookTraining=function(id,emphasis=''){
     selectedTrainingId=id;
     const c=egWorld.creatures[id],t=trainingFor(id);
     if(!c||!t||!knownCompanions().some(d=>d.id===id)){showToast('Meet this companion before inviting them to train.');return false}
@@ -5263,13 +5264,23 @@ function trailFruit(v){
     if(current&&current!==id){const currentName=egWorld.creatures[current]?.name||knownCompanions().find(d=>d.id===current)?.name||'Another companion';showToast(currentName+' is already using the training pools. Only one companion can train at a time.');return false}
     if(isOnExpedition(id)){showToast((c.name||id)+' is away on an expedition and cannot begin training yet.');return false}
     if(STAT_KEYS.every(k=>(Number(c.stats?.[k])||0)>=100)){showToast((c.name||id)+' has reached the current limit in every attribute.');return false}
+    if(emphasis&&(!STAT_KEYS.includes(emphasis)||Number(c.stats?.[emphasis]||0)>97)){
+      showToast('Choose an attribute with room for 3 points.');return false;
+    }
+    t.emphasis=emphasis;poolChoices.delete(id);
     t.active=true;t.progress=0;t.startedAt=new Date().toISOString();t.lastGain=null;
     egSave();if(typeof egRender==='function')egRender();if(typeof renderCompanionExpedition==='function')renderCompanionExpedition();if(typeof window.egRenderCrystalbrookTraining==='function')window.egRenderCrystalbrookTraining();
     showToast((c.name||id)+' has begun training in Crystalbrook. Five household quests to go!');return true;
   };
-  function awardFive(c){
+  function awardFive(c,emphasis){
     c.stats=c.stats||{};const gains={strength:0,agility:0,intelligence:0,endurance:0,magic:0};
     let remaining=5,guard=0;
+    // Feeding can bring the chosen attribute near the cap mid-session.
+    if(STAT_KEYS.includes(emphasis)){
+      const before=Number(c.stats[emphasis])||0;
+      const points=Math.max(0,Math.min(3,100-before));
+      c.stats[emphasis]=before+points;gains[emphasis]=points;remaining-=points;
+    }
     while(remaining>0&&guard++<100){
       const eligible=STAT_KEYS.filter(k=>(Number(c.stats[k])||0)<100);
       if(!eligible.length)break;
@@ -5286,7 +5297,7 @@ function trailFruit(v){
       if(!t?.active||d.id!==activeId)return;
       t.progress=Math.min(5,t.progress+1);changed=true;
       if(t.progress>=5){
-        t.active=false;t.completedAt=new Date().toISOString();t.lastGain=awardFive(c);
+        t.active=false;t.completedAt=new Date().toISOString();t.lastGain=awardFive(c,t.emphasis);
         const record={id:d.id,name:c.name||d.name,completedAt:t.completedAt,gains:{...t.lastGain.gains},total:t.lastGain.total};
         if(!Array.isArray(egWorld.crystalbrookTrainingJournal))egWorld.crystalbrookTrainingJournal=[];
         egWorld.crystalbrookTrainingJournal.push(record);
@@ -5338,11 +5349,14 @@ function trailFruit(v){
     const journalPanel=`<section class="brook-training-journal"><div class="brook-training-journal-heading"><div><small>YOUR COMPANIONS’ GROWTH</small><h3>📖 Training Journal</h3></div><span>${journal.length} session${journal.length===1?'':'s'} recorded</span></div>${journalRows||'<p class="brook-training-journal-empty">Completed training sessions will be remembered here, along with each companion’s attribute gains.</p>'}</section>`;
     root.innerHTML=stage+(roster.length?'<div class="brook-training-roster-label">COMPANIONS</div>'+roster.map(x=>{
       const progress=x.training.progress||0,stats=STAT_KEYS.map(k=>`<span>${STAT_LABELS[k]} ${Number(x.stats[k])||0}</span>`).join('');
-      const status=x.training.active?`Training · ${progress}/5 quests completed`:x.onExpedition?'Away on an expedition':capped(x)?'All attributes at 100':x.blockedByOtherTraining?'Waiting for the pool':'Ready for training';
+      const status=x.training.active?`Training · ${STAT_LABELS[x.training.emphasis]||"Random"} · ${progress}/5 quests completed`:x.onExpedition?'Away on an expedition':capped(x)?'All attributes at 100':x.blockedByOtherTraining?'Waiting for the pool':'Ready for training';
       const available=!trainee&&!x.onExpedition&&!x.blockedByOtherTraining&&!capped(x);
       const sprite=pixelSprites[x.id]?`<img src="assets/characters/pixel/${pixelSprites[x.id]}" alt="Pixel-art ${x.name}" loading="lazy">`:'<span aria-hidden="true">🐾</span>';
-      return `<article class="brook-training-card ${x.id===selected.id?'is-selected':''}"><button type="button" class="brook-training-select" ${trainee?'disabled':''} onclick="egSelectCrystalbrookTraining('${x.id}')" aria-pressed="${x.id===selected.id}"><div class="brook-training-top"><div class="brook-training-sprite">${sprite}</div><div class="brook-training-identity"><b>${x.name}</b><small>${status}</small></div></div></button><div class="brook-training-stats">${stats}</div>${available?`<button type="button" onclick="egBeginCrystalbrookTraining('${x.id}')">Begin training with ${x.name}</button>`:""}</article>`;
+      return `<article class="brook-training-card ${x.id===selected.id?'is-selected':''}"><button type="button" class="brook-training-select" ${trainee?'disabled':''} onclick="egSelectCrystalbrookTraining('${x.id}')" aria-pressed="${x.id===selected.id}"><div class="brook-training-top"><div class="brook-training-sprite">${sprite}</div><div class="brook-training-identity"><b>${x.name}</b><small>${status}</small></div></div></button><div class="brook-training-stats">${stats}</div>${available?`<label style="display:block;margin:8px 0;font-weight:bold">Emphasis<select data-pool-choice="${x.id}" aria-label="Training emphasis for ${x.name}" style="display:block;width:100%;min-height:44px;font:16px Georgia;color:#264e47;background:#fff8e6;border:1px solid #98ada0;border-radius:10px;padding:6px"><option value="">None · All random</option>${STAT_KEYS.map(k=>`<option value="${k}" ${Number(x.stats[k])>97?"disabled":poolChoices.get(x.id)===k?"selected":""}>${STAT_LABELS[k]} ${Number(x.stats[k])>97?"· Too full":"+3"}</option>`).join("")}</select></label><button type="button" onclick="egBeginCrystalbrookTraining('${x.id}',this.closest('article').querySelector('select').value)">Begin training with ${x.name}</button>`:""}</article>`;
     }).join(''):'<p class="brook-training-status">Meet a companion to invite them to the training pools.</p>')+journalPanel;
+    root.querySelectorAll('select[data-pool-choice]').forEach(el=>{
+      el.onchange=()=>poolChoices.set(el.dataset.poolChoice,el.value);
+    });
   };
   const oldBrookOpen=window.openBrookNook;
   if(typeof oldBrookOpen==='function')window.openBrookNook=function(){oldBrookOpen.apply(this,arguments);window.egRenderCrystalbrookTraining()};
