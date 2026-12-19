@@ -109,7 +109,7 @@
  function gain(){if(master)master.gain.setTargetAtTime(enabled?volume/100:0,ctx.currentTime,.012)}
  let music=Number.isFinite(prefs.music)?Math.max(0,Math.min(100,prefs.music)):10;
  const tracks=['woodland-fairytale','woodland-fairytale-2','small-white-flowers'];
- let player,bus,musicContext,current='',index=0,failed=0;
+ let player,bus,musicContext,current='',index=Math.floor(Math.random()*2),failed=0;
  const positions=new Map();
  function syncMusic(){
   if(!enabled||!music||document.hidden||!ctx||ctx.state==='closed'){
