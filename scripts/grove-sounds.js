@@ -107,8 +107,51 @@
  };
  const rank={tap:1,reward:2,quest:3,level:4};
  function gain(){if(master)master.gain.setTargetAtTime(enabled?volume/100:0,ctx.currentTime,.012)}
+ let music=Number.isFinite(prefs.music)?Math.max(0,Math.min(100,prefs.music)):20;
+ const tracks=['woodland-fairytale','woodland-fairytale-2','small-white-flowers'];
+ let player,bus,musicContext,current='',index=0,failed=0;
+ const positions=new Map();
+ function syncMusic(){
+  if(!enabled||!music||document.hidden||!ctx||ctx.state==='closed'){
+   player?.pause();return;
+  }
+  if(musicContext!==ctx){
+   player?.pause();
+   player=new window.Audio();
+   bus=ctx.createGain();bus.gain.value=0;bus.connect(ctx.destination);
+   ctx.createMediaElementSource(player).connect(bus);
+   musicContext=ctx;current='';
+   player.onloadedmetadata=()=>{
+    const time=positions.get(current);
+    if(time && time<player.duration)player.currentTime=time;
+   };
+   player.onplaying=()=>{failed=0};
+   player.onended=()=>{
+    positions.delete(current);
+    index=(index+1)%tracks.length;current='';syncMusic();
+   };
+   player.onerror=()=>{
+    if(!player.error||player.loop||++failed>=tracks.length)return;
+    index=(index+1)%tracks.length;current='';syncMusic();
+   };
+  }
+  const decorating=!!document.querySelector('#spatialDecor.open');
+  const next=decorating?'woodland-quest':tracks[index];
+  if(current!==next||player.error){
+   if(current&&player.currentTime)positions.set(current,player.currentTime);
+   current=next;player.loop=decorating;
+   player.src='assets/music/'+next+'.mp3';
+   bus.gain.cancelScheduledValues(ctx.currentTime);
+   bus.gain.value=0;
+  }
+  bus.gain.setTargetAtTime(music/100,ctx.currentTime,.12);
+  if(player.paused)player.play().catch(()=>{});
+ }
+ const editor=document.getElementById('spatialDecor');
+ if(editor)new MutationObserver(syncMusic).observe(editor,{attributes:true,attributeFilter:['class']});
+ document.addEventListener('visibilitychange',syncMusic);
  function unlock(){
-  if(!enabled||(!volume&&!ambient))return;
+  if(!enabled||(!volume&&!ambient&&!music)){player?.pause();return;}
   try{
    const Audio=window.AudioContext||window.webkitAudioContext;
    if(!Audio)return;
@@ -116,6 +159,7 @@
     dispose();ctx=new Audio();ctx.onstatechange=refreshScene;master=ctx.createGain();master.gain.value=volume/100;master.connect(ctx.destination);refreshScene();
    }
    if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume().catch(()=>{});
+   syncMusic();
   }catch{}
  }
  function play(name){
@@ -152,19 +196,22 @@
  },true);
  const card=document.createElement('div');
  card.className='settings-card';card.id='egSoundSettings';
- card.innerHTML='<h3>Sound</h3><label><input type="checkbox"> Play game sounds</label><label style="display:flex;align-items:center;gap:10px;margin:12px 0">Effects <input type="range" min="0" max="100" step="1" style="min-width:0;flex:1;accent-color:#506b47"><output></output></label><label style="display:flex;align-items:center;gap:8px;margin:12px 0">Hearthstead ambience <input id="egAmbience" type="range" min="0" max="100" style="min-width:0;flex:1;accent-color:#506b47"><output id="egAmbienceValue"></output></label><div class="settings-actions"><button type="button">Preview chime</button></div>';
+ card.innerHTML='<h3>Sound</h3><label><input type="checkbox"> Play game sounds</label><label style="display:flex;align-items:center;gap:10px;margin:12px 0">Effects <input type="range" min="0" max="100" step="1" style="min-width:0;flex:1;accent-color:#506b47"><output></output></label><label style="display:flex;align-items:center;gap:8px;margin:12px 0">Hearthstead ambience <input id="egAmbience" type="range" min="0" max="100" style="min-width:0;flex:1;accent-color:#506b47"><output id="egAmbienceValue"></output></label><label style="display:flex;align-items:center;gap:8px;margin:12px 0">Music <input id="egMusic" type="range" min="0" max="100" style="min-width:0;flex:1;accent-color:#506b47"><output id="egMusicValue"></output></label><div class="settings-actions"><button type="button">Preview chime</button></div>';
  const toggle=card.querySelector('input'),slider=card.querySelector('input[type=range]'),preview=card.querySelector('button');
  const ambience=card.querySelector('#egAmbience');
+ const song=card.querySelector('#egMusic');
+ song.value=music;song.oninput=update;
  ambience.value=ambient;ambience.oninput=update;
  toggle.checked=enabled;slider.value=volume;
  function sync(){
+  song.disabled=!enabled;card.querySelector("#egMusicValue").textContent=music+"%";
   ambience.disabled=!enabled;card.querySelector('#egAmbienceValue').textContent=ambient+'%';
   slider.disabled=!enabled;preview.disabled=!enabled||!volume;
   card.querySelector('output').textContent=volume+'%';
  }
  function update(){
-  enabled=toggle.checked;volume=Number(slider.value);ambient=Number(ambience.value);sync();
-  try{localStorage.setItem(key,JSON.stringify({enabled,volume,ambient}))}catch{}
+  enabled=toggle.checked;volume=Number(slider.value);ambient=Number(ambience.value);music=Number(song.value);sync();
+  try{localStorage.setItem(key,JSON.stringify({enabled,volume,ambient,music}))}catch{}
   unlock();gain();refreshScene();
  }
  toggle.onchange=()=>{update();cue('tap')};

@@ -237,6 +237,7 @@ self.addEventListener('fetch',event=>{
  const req=event.request;
  if(req.method!=='GET'||new URL(req.url).origin!==self.location.origin)return;
  const path=new URL(req.url).pathname;
+ if(path.endsWith('.mp3'))return;
  const recipeArt=/\/assets\/decorations\/recipes\/[^/]+\.png$/.test(path);
  const marketplaceArt=/\/assets\/decorations\/hearthstead-market\/level-[1-4][^/]*\/[^/]+\.png$/.test(path);
  const code=recipeArt||marketplaceArt||req.mode==='navigate'||/\.(html|js)$/.test(path)||/\/assets\/buildings-and-interiors\/(hearthroom-architecture|cottage-(kitchen|sunroom|reading-loft|garden-room))\.png$/.test(path);
