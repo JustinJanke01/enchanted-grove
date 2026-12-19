@@ -131,7 +131,7 @@ function init(){
  @media(max-width:540px){#mgCups{grid-template-columns:repeat(2,minmax(0,1fr))}}
  @media(max-width:540px){#egMountainGames .mg-panel{padding:13px}#egMountainGames .mg-events{grid-template-columns:repeat(2,minmax(0,1fr))}}
  `;document.head.appendChild(css);
- const overlay=document.createElement('div');overlay.id='egMountainGames';overlay.innerHTML=`<section class="mg-panel" role="dialog" aria-modal="true" aria-labelledby="mgTitle"><div class="mg-top"><div><small>❄️ FROSTFALL PEAKS</small><h2 id="mgTitle">Mountain Games</h2></div><button id="mgClose">✕ Close</button></div><p>Win a medal in each of the five trials with the same companion to unlock the Grand Mountain Relay.</p><div class="mg-row"><label for="mgCompanion">Companion</label><select id="mgCompanion"></select></div><details id="mgShelf"><summary id="mgSummary"></summary><p>Reach S rank to earn each trophy. Every new medal earns 1 Frostcrystal. Relay medals also earn 1 stick, with 2 bonus gemstones at S rank.</p><div id="mgBanner"></div><div id="mgCups"></div><button type="button" class="mg-primary" id="mgCollect"></button><output id="mgReceipt" aria-live="polite"></output></details><div id="mgRankPicker"><b>Choose a rank</b><div id="mgRanks" role="group" aria-label="Race rank"></div><p id="mgGuide"></p><b>Choose a race</b><br><small>Two tries per companion, race and rank. Resets at midnight.</small></div><div class="mg-events" id="mgEvents"></div><div id="mgDetail"></div><div class="mg-stage" id="mgStage" hidden><strong id="mgRound"></strong><div id="mgCourse"><div id="mgVista"></div><div id="mgLanes"></div><footer id="mgOrder"></footer></div><p id="mgNarration"></p><button id="mgCheer">📣 Cheer!</button><div class="mg-result" id="mgResult" aria-live="polite"></div></div></section>`;
+ const overlay=document.createElement('div');overlay.id='egMountainGames';overlay.innerHTML=`<section class="mg-panel" role="dialog" aria-modal="true" aria-labelledby="mgTitle"><div class="mg-top"><div><small>❄️ FROSTFALL PEAKS</small><h2 id="mgTitle">Mountain Games</h2></div><button id="mgClose">✕ Close</button></div><p>Win a relay for the Banner of the Six. Win all five individual trials with one friend for the Champion’s Display.</p><div class="mg-row"><label for="mgCompanion">Companion</label><select id="mgCompanion"></select></div><details id="mgShelf"><summary id="mgSummary"></summary><p>Reach S rank to earn each trophy. Every new medal earns 1 Frostcrystal. Relay medals also earn 1 stick, with 2 bonus gemstones at S rank.</p><div id="mgBanner"></div><div id="mgCups"></div><button type="button" class="mg-primary" id="mgCollect"></button><output id="mgReceipt" aria-live="polite"></output></details><div id="mgRankPicker"><b>Choose a rank</b><div id="mgRanks" role="group" aria-label="Race rank"></div><p id="mgGuide"></p><b>Choose a race</b><br><small>Two tries per companion, race and rank. Resets at midnight.</small></div><div class="mg-events" id="mgEvents"></div><div id="mgDetail"></div><div class="mg-stage" id="mgStage" hidden><strong id="mgRound"></strong><div id="mgCourse"><div id="mgVista"></div><div id="mgLanes"></div><footer id="mgOrder"></footer></div><p id="mgNarration"></p><button id="mgCheer">📣 Cheer!</button><div class="mg-result" id="mgResult" aria-live="polite"></div></div></section>`;
  document.body.appendChild(overlay);
  byId('mgClose').onclick=close;
  byId('mgCollect').onclick=collect;
@@ -195,7 +195,6 @@ function collect(){
  if(typeof renderKeeper==='function')renderKeeper();
 }
 const singles=EVENTS.slice(0,5);
-const medals=id=>singles.filter(e=>progress(id,e[0])>0).length;
 const label=k=>k[0].toUpperCase()+k.slice(1);
 const paths=[
  ['Snowdash','Sprinting over the frozen stream','❄️'],
@@ -260,7 +259,6 @@ function entry(id,key,rank,data){
  const left=Math.max(0,2-(Number(data.used[slot])||0));
  let reason='';
  if(won>rank)reason='✓ Won';
- else if(key==='relay'&&medals(id)<5)reason='Win all five trials';
  else if(won<rank)reason='Win rank '+RANKS[rank-1]+' first';
  else if(!left)reason='Out of tries today';
  return {reason,left,slot};
@@ -463,10 +461,10 @@ function start(){
    records[id]??={};records[id][key]=wins+1;
    if(wins===5)message+=' 🏆 '+cups[EVENTS.indexOf(ev)]+' earned!';
    if(!save())message+=' Progress could not be saved on this device.';
-   if(!wins&&key!=='relay'&&medals(id)===5)message+=' Grand Mountain Relay unlocked!';
   }
   byId('mgResult').textContent=message;
   if(won&&key==='relay')window.egRelayBanner.celebrate(records,id,byId('mgResult'));
+  else if(won)window.egRelayBanner.individualWin(records,id,key,byId('mgResult'));
   byId('mgCheer').disabled=true;byId('mgCompanion').disabled=false;byId('mgClose').disabled=false;running=false;
   const back=document.createElement('button');back.textContent=won?'View trophy shelf & collect':'Return to competitions';
   back.onclick=()=>{
