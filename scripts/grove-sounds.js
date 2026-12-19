@@ -7,7 +7,7 @@
  let enabled=prefs.enabled!==false,volume=Number.isFinite(prefs.volume)?Math.max(0,Math.min(100,prefs.volume)):35;
  let ctx,master,pending='',timer,lastTap=-Infinity;
  // Hearthstead only. Short, non-looping sounds with quiet spaces between them.
- let ambient=Number.isFinite(prefs.ambient)?Math.max(0,Math.min(100,prefs.ambient)):14;
+ let ambient=Number.isFinite(prefs.ambient)?Math.max(0,Math.min(100,prefs.ambient)):50;
  let scene,waterTimer,birdTimer,cleanup,away=false;
  const screens='worldMapDrawer woodsScene meadowScene crystalbrookScene suncrestScene frostfallScene greatLibraryScreen hearthsteadGardenScreen homeInteriorScreen spatialDecor moonlitCarnivalScreen groveGatheringScreen egWorkshopScene secretArchiveScreen keeperChamberScreen keepsakeGalleryScreen'.split(' ');
  function atHome(){
@@ -107,7 +107,7 @@
  };
  const rank={tap:1,reward:2,quest:3,level:4};
  function gain(){if(master)master.gain.setTargetAtTime(enabled?volume/100:0,ctx.currentTime,.012)}
- let music=Number.isFinite(prefs.music)?Math.max(0,Math.min(100,prefs.music)):20;
+ let music=Number.isFinite(prefs.music)?Math.max(0,Math.min(100,prefs.music)):10;
  const tracks=['woodland-fairytale','woodland-fairytale-2','small-white-flowers'];
  let player,bus,musicContext,current='',index=0,failed=0;
  const positions=new Map();
@@ -135,11 +135,11 @@
     index=(index+1)%tracks.length;current='';syncMusic();
    };
   }
-  const decorating=!!document.querySelector('#spatialDecor.open');
-  const next=decorating?'woodland-quest':tracks[index];
+  const inCottage=!!document.querySelector('#homeInteriorScreen.open, #spatialDecor.open');
+  const next=inCottage?'woodland-quest':tracks[index];
   if(current!==next||player.error){
    if(current&&player.currentTime)positions.set(current,player.currentTime);
-   current=next;player.loop=decorating;
+   current=next;player.loop=inCottage;
    player.src='assets/music/'+next+'.mp3';
    bus.gain.cancelScheduledValues(ctx.currentTime);
    bus.gain.value=0;
@@ -147,8 +147,11 @@
   bus.gain.setTargetAtTime(music/100,ctx.currentTime,.12);
   if(player.paused)player.play().catch(()=>{});
  }
- const editor=document.getElementById('spatialDecor');
- if(editor)new MutationObserver(syncMusic).observe(editor,{attributes:true,attributeFilter:['class']});
+ const musicObserver=new MutationObserver(syncMusic);
+ for(const id of ['homeInteriorScreen','spatialDecor']){
+  const screen=document.getElementById(id);
+  if(screen)musicObserver.observe(screen,{attributes:true,attributeFilter:['class']});
+ }
  document.addEventListener('visibilitychange',syncMusic);
  function unlock(){
   if(!enabled||(!volume&&!ambient&&!music)){player?.pause();return;}
