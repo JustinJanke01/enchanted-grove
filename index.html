@@ -3488,7 +3488,7 @@ try{spatialState.items.forEach(item=>{if(!Number.isFinite(Number(item.layer)))it
   const tiers=[
     {id:'beginner',label:'First Steps Expedition',reward:2},
     {id:'standard',label:'Trail Expedition',reward:4},
-    {id:'advanced',label:'Deep Exploration',reward:8}
+    {id:'advanced',label:'Deep Exploration',reward:6}
   ];
   // Final thresholds: Standard 4–13, Advanced 16–30, no overlap.
   const pairs={
@@ -6481,7 +6481,7 @@ function trailFruit(v){
 <!-- The world camera is owned solely by scripts/living-world/world-camera.js. -->
 <script id="eg-expedition-tier-balance-and-stats">
 (function(){
-  // Standard expeditions retain half the Advanced resource reward.
+  // Standard expeditions award four regional resources.
   // Attribute thresholds are defined in the regional catalog.
   const defs=window.egRegionalExpeditionDefs||[];
   defs.filter(x=>x.tier==='standard').forEach(def=>{
@@ -6534,7 +6534,7 @@ function trailFruit(v){
     const before=Number(egWorld.resources?.[resource])||0;
     const result=originalReturn.apply(this,arguments);
     if(!companionExpedition.active&&resource){
-      const expected=active.tier==='standard'?4:active.tier==='advanced'?8:2;
+      const expected=defs.find(x=>x.tier===active.tier)?.reward??2;
       egWorld.resources=egWorld.resources||{};
       egWorld.resources[resource]=before+expected;
       egSave();
