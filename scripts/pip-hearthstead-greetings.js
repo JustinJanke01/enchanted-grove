@@ -158,9 +158,15 @@
  let lastLevel=getLevel(),wasHere=false,lastGreeting=-1;
  function greet(){
   const n=getLevel();
-  if(!state.introduced){
-   state.introduced=true;save();
-   say("Oh, hello! I'm Pip, and I'm so glad you're here in Hearthstead! This is our little home in the Grove. There are plenty of adventures ahead, but first, why not peek at the Quest Log? I think a few corners of Hearthstead could use some tidying. Every small act of care helps our home flourish!",true);return;
+  if(active()){
+   if(state.tour==='welcome')welcome();
+   else if(!document.querySelector('#questDrawer.open,#marketplaceDrawer.open,#spatialDecor.open')){
+    const placing=state.tour==='place',ready=n>=2;
+    say(placing?'Ready to decorate your cottage?':ready?'The Marketplace is open! Shall we find something for your cottage?':'Your Quest Log is right where we left it. Every little chore brings us closer to the Marketplace.',true);
+    const b=panel.querySelector('.eg-pip-action');b.textContent=placing?'Decorate cottage':ready?'Visit Marketplace':'Open Quest Log';
+    b.onclick=()=>{close();skip.hidden=true;(placing?decorate:ready?market:quests)();};skip.hidden=false;
+   }
+   return;
   }
   if(n>Number(state.lastMilestone||1)){
    const eligible=Object.keys(milestones).map(Number).filter(x=>x<=n&&x>Number(state.lastMilestone||1));
@@ -195,6 +201,116 @@
   const el=document.getElementById(id);
   if(el)observer.observe(el,{attributes:true,attributeFilter:['class']});
  });
+ // Pip's optional first cottage tour. Only normal game actions earn rewards.
+ const byId=id=>document.getElementById(id);
+ const isNew=!state.introduced && Number(keeper.xp)===0;
+ if(!state.introduced&&!isNew){state.introduced=true;save();}
+ if(isNew){state.tour='welcome';state.introduced=true;save();}
+ const active=()=>['welcome','quest','earn','shop','place'].includes(state.tour);
+ function step(next){if(state.tour!==next){state.tour=next;save();}}
+ const card=document.createElement('section');
+ card.className='eg-tour-tip';
+ card.setAttribute('aria-label','Pip’s cottage guide');
+ card.innerHTML='<img alt="" src="assets/characters/pixel/pip-pixel.png"><div><b>Pip’s cottage guide</b><p aria-live="polite"></p><button type="button"></button> <button type="button" class="skip">Skip guide</button></div>';
+ const message=card.querySelector('p'),go=card.querySelector('button');
+ const skip=document.createElement('button');skip.type='button';skip.textContent='Skip guide';skip.className='eg-tour-skip';
+ panel.querySelector('.eg-pip-action').after(skip);
+ skip.hidden=true;
+ const styles=document.createElement('style');
+ styles.textContent=`
+ .eg-tour-tip{display:flex;align-items:center;gap:9px;background:#fff7df;color:#354c37;border:1px solid #ceae71;border-radius:13px;margin:6px 0;padding:9px;font:13px/1.35 system-ui;flex:none}
+ .eg-tour-tip img{width:42px;height:42px;object-fit:contain}
+ .eg-tour-tip p{margin:3px 0;font:inherit}
+ .eg-tour-tip button,#settingsDrawer .eg-tour-start{padding:8px 11px;background:#456444;color:white;border:0;border-radius:9px;font-weight:bold}
+ .eg-tour-tip .skip,.eg-pip-welcome .eg-tour-skip{background:transparent;color:#46583a;text-decoration:underline;border:0}
+ .eg-tour-tip button[hidden],.eg-pip-welcome .eg-tour-skip[hidden]{display:none!important}
+ #questDrawer:has(.eg-tour-tip)>.intro,#marketplaceDrawer:has(.eg-tour-tip)>.intro{display:none!important}
+ #spatialDecor .eg-tour-tip{margin:0;padding:5px;font-size:12px;order:-2}
+ #spatialDecor .eg-tour-tip img{width:32px;height:32px}
+ #spatialDecor .eg-tour-tip b{display:none}
+ #spatialDecor .eg-tour-tip p{display:inline}
+ #spatialDecor .eg-tour-tip button{padding:5px}
+ `;document.head.append(styles);
+ function stop(){step('skipped');skip.hidden=true;close();card.remove();}
+ skip.onclick=card.querySelector('.skip').onclick=stop;
+ function quests(){close();skip.hidden=true;if(state.tour==='welcome')step('quest');openDrawer('quests');selectQuestTab('daily');update();}
+ panel.querySelector('.eg-pip-close').onclick=()=>{if(!skip.hidden)stop();else close();};
+ function welcome(){
+  say("I’m Pip! Around here, the little things you do at home help our Grove grow. Shall we pick a chore together and earn something for your cottage?",true);
+  const button=panel.querySelector('.eg-pip-action');
+  button.textContent='Choose a quest';button.onclick=quests;skip.hidden=false;
+ }
+ function tip(parent,text,label,action){
+  if(!parent)return;
+  if(card.parentNode!==parent){
+   const intro=parent.querySelector(':scope > .intro');
+   if(intro)intro.after(card);else parent.appendChild(card);
+  }
+  if(message.textContent!==text)message.textContent=text;
+  go.hidden=!label;go.textContent=label||'';go.onclick=action||null;
+ }
+ function market(){if(getLevel()<2)return;closePanels();window.openHearthsteadMarket();update();}
+ function decorate(){
+  closePanels();openHomeInterior();openSpatialDecorator();
+  const group=spatialCategoryGroups.find(g=>g.types?.includes(spatialDefs[state.tourItem]?.type));
+  if(group)setSpatialCategory(group.id);
+  if(window.egDecorTray?.mobile())window.egDecorTray.show('browse');
+  update();
+ }
+ const open=id=>byId(id)?.classList.contains('open');
+ function update(){
+  if(!active())return;
+  const editor=open('spatialDecor')&&!byId('spatialDecor').classList.contains('viewing');
+  const shop=open('marketplaceDrawer'),log=open('questDrawer');
+  if(!editor&&!shop&&!log){card.remove();return;}
+  skip.hidden=true;close();
+  if(state.tour==='welcome')step('quest');
+  if(getLevel()>=2&&state.tour!=='place'){state.lastMilestone=Math.max(2,state.lastMilestone||1);step('shop');}
+  const item=hearthsteadMarket.find(x=>x.id===state.tourItem);
+  if(editor){
+   if(state.tour!=='place'){card.remove();return;}
+   const placed=spatialState.items.some(o=>o.id===state.tourItem);
+   tip(byId('spatialDecor').querySelector('.spatial-tools'),placed?'Drag to move it. Tap to adjust it, then choose Done.':'Choose '+(item?.name||'your furnishing')+' in Browse to place it.');
+   return;
+  }
+  const parent=byId(shop?'marketplaceDrawer':'questDrawer');
+  if(state.tour==='place')return tip(parent,'Let’s find a spot for '+(item?.name||'your furnishing')+' in the Hearthroom.','Decorate cottage',decorate);
+  if(state.tour==='shop'){
+   if(!shop)return tip(parent,'The Marketplace and Library are open! Let’s spend a few acorns on your cottage.','Visit Marketplace',market);
+   const stock=artisanShops.find(x=>x.id==='hearthstead')?.stock||[];
+   const pick=hearthsteadMarket.find(x=>stock.includes(x.id)&&!marketOwned(x.id)&&x.acorns<=keeper.acorns&&(!x.id.startsWith('hearth-tier')||x.id.startsWith('hearth-tier1-')));
+   const owned=hearthsteadMarket.find(x=>stock.includes(x.id)&&marketOwned(x.id)&&spatialDefs[x.id]);
+   if(owned)return tip(parent,'You can buy a new piece or use your '+owned.name+'.','Use mine',()=>{state.tourItem=owned.id;step('place');decorate();});
+   return pick?tip(parent,'You have '+keeper.acorns+' acorns. Try the '+pick.name+' for '+pick.acorns+', or choose another piece you like.'):tip(parent,'Earn more acorns from chores, or decorate with something you own.','Quest Log',quests);
+  }
+  const left=Math.max(0,keeperXpForLevel(2)-keeper.xp);
+  tip(parent,state.tour==='earn'?'You earned acorns for furniture and XP to grow your Keeper level. Just '+left+' XP to open the Marketplace. Come back whenever you’re ready.':'Pick one small chore. Do it at home, then tap Complete here. Use Edit tasks to make the list your own.');
+ }
+ function setupTour(){
+  const settings=byId('settingsDrawer'),start=document.createElement('button');
+  start.className='eg-tour-start';start.type='button';start.textContent='Pip’s cottage guide';
+  start.onclick=()=>{closePanels();delete state.tourItem;step('welcome');welcome();};
+  settings.querySelector('.intro').after(start);
+  for(const id of ['questDrawer','marketplaceDrawer','spatialDecor']){
+   new MutationObserver(update).observe(byId(id),{attributes:true,attributeFilter:['class']});
+  }
+  for(const name of ['completeDailyQuest','completeBonusQuest','completeLongQuest','buyMarketItem','addSpatialItem','removeSpatialItem','finishSpatialDesign']){
+   const prior=window[name];if(typeof prior!=='function')continue;
+   window[name]=function(id,...args){
+    if(!active())return prior.apply(this,arguments);
+    const xp=keeper.xp,buy=name==='buyMarketItem'&&open('marketplaceDrawer')&&!marketOwned(id);
+    const result=prior.apply(this,arguments);
+    if(keeper.xp>xp&&['welcome','quest'].includes(state.tour))step('earn');
+    if(buy&&marketOwned(id)){state.tourItem=id;step('place');}
+    if(name==='finishSpatialDesign'&&state.tour==='place'&&spatialState.items.some(o=>o.id===state.tourItem)){
+     step('done');card.remove();showToast('Pip: It feels like home already! Your arrangement is saved.');return result;
+    }
+    update();return result;
+   };
+  }
+  update();
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setupTour,{once:true});else setupTour();
  enter();
  window.egPipHearthsteadGreeting=()=>{if(isHearthstead())greet()};
 })();
