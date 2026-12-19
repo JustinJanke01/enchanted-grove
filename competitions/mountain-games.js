@@ -17,6 +17,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(records));return tru
 const byId=id=>document.getElementById(id);
 const known=()=>{const defs=typeof egCreatureDefs!=='undefined'?egCreatureDefs:[];return defs.filter(d=>d.id==='pip'||(typeof egCreatureKnown==='function'&&egCreatureKnown(d.id))||!!egWorld?.creatures?.[d.id]?.welcomed)};
 const progress=(id,ev)=>Number(records[id]?.[ev]||0);
+window.egRelayBanner.sync(records);
 function init(){
  if(byId('egMountainGames'))return;
  const css=document.createElement('style');css.textContent=`
@@ -96,7 +97,7 @@ function init(){
  @media(max-width:540px){#mgCups{grid-template-columns:repeat(2,minmax(0,1fr))}}
  @media(max-width:540px){#egMountainGames .mg-panel{padding:13px}#egMountainGames .mg-events{grid-template-columns:repeat(2,minmax(0,1fr))}}
  `;document.head.appendChild(css);
- const overlay=document.createElement('div');overlay.id='egMountainGames';overlay.innerHTML=`<section class="mg-panel" role="dialog" aria-modal="true" aria-labelledby="mgTitle"><div class="mg-top"><div><small>❄️ FROSTFALL PEAKS</small><h2 id="mgTitle">Mountain Games</h2></div><button id="mgClose">✕ Close</button></div><p>Win a medal in each of the five trials with the same companion to unlock the Grand Mountain Relay.</p><div class="mg-row"><label for="mgCompanion">Companion</label><select id="mgCompanion"></select></div><details id="mgShelf"><summary id="mgSummary"></summary><p>Reach S rank to earn each trophy. Every new medal earns 1 Frostcrystal. Relay medals also earn 1 stick, with 2 bonus gemstones at S rank.</p><div id="mgCups"></div><button type="button" class="mg-primary" id="mgCollect"></button><output id="mgReceipt" aria-live="polite"></output></details><div class="mg-events" id="mgEvents"></div><div id="mgDetail"></div><div class="mg-stage" id="mgStage" hidden><strong id="mgRound"></strong><div id="mgCourse"><div id="mgVista"></div><div id="mgLanes"></div><footer id="mgOrder"></footer></div><p id="mgNarration"></p><button id="mgCheer">📣 Cheer!</button><div class="mg-result" id="mgResult" aria-live="polite"></div></div></section>`;
+ const overlay=document.createElement('div');overlay.id='egMountainGames';overlay.innerHTML=`<section class="mg-panel" role="dialog" aria-modal="true" aria-labelledby="mgTitle"><div class="mg-top"><div><small>❄️ FROSTFALL PEAKS</small><h2 id="mgTitle">Mountain Games</h2></div><button id="mgClose">✕ Close</button></div><p>Win a medal in each of the five trials with the same companion to unlock the Grand Mountain Relay.</p><div class="mg-row"><label for="mgCompanion">Companion</label><select id="mgCompanion"></select></div><details id="mgShelf"><summary id="mgSummary"></summary><p>Reach S rank to earn each trophy. Every new medal earns 1 Frostcrystal. Relay medals also earn 1 stick, with 2 bonus gemstones at S rank.</p><div id="mgBanner"></div><div id="mgCups"></div><button type="button" class="mg-primary" id="mgCollect"></button><output id="mgReceipt" aria-live="polite"></output></details><div class="mg-events" id="mgEvents"></div><div id="mgDetail"></div><div class="mg-stage" id="mgStage" hidden><strong id="mgRound"></strong><div id="mgCourse"><div id="mgVista"></div><div id="mgLanes"></div><footer id="mgOrder"></footer></div><p id="mgNarration"></p><button id="mgCheer">📣 Cheer!</button><div class="mg-result" id="mgResult" aria-live="polite"></div></div></section>`;
  document.body.appendChild(overlay);
  byId('mgClose').onclick=close;
  byId('mgCollect').onclick=collect;
@@ -129,6 +130,7 @@ function rewardsText(t){
  return Object.entries(t).filter(([,n])=>n).map(([k,n])=>n+' '+({Frostcrystal:'Frostcrystal',Sticks:'Stick',Gemstones:'Gemstone'})[k]+(n===1?'':'s')).join(' · ');
 }
 function renderShelf(){
+ byId('mgBanner').innerHTML=window.egRelayBanner.preview();
  const id=companionId,{totals,medals,trophies}=tally(id);
  byId('mgCompanion').innerHTML=known().map(f=>`<option value="${f.id}" ${f.id===id?'selected':''}>${f.name}${tally(f.id).totals.Frostcrystal?' · 🎁':''}</option>`).join('');
  byId('mgSummary').textContent='🏆 Trophy shelf · '+trophies+'/6 · '+medals+'/36 medals'+(totals.Frostcrystal?' · Collect rewards':'');
@@ -326,6 +328,7 @@ function start(){
    if(!wins&&key!=='relay'&&medals(id)===5)message+=' Grand Mountain Relay unlocked!';
   }
   byId('mgResult').textContent=message;
+  if(won&&key==='relay')window.egRelayBanner.celebrate(records,id,byId('mgResult'));
   byId('mgCheer').disabled=true;byId('mgCompanion').disabled=false;byId('mgClose').disabled=false;running=false;
   const back=document.createElement('button');back.textContent=won?'View trophy shelf & collect':'Return to competitions';
   back.onclick=()=>{

@@ -2692,7 +2692,7 @@ function spatialObjectMarkup(o,interactive){
  const selected=interactive&&o.uid===spatialState.selected;
  const sc=spatialZoomOf(o),w=d.w*SPATIAL_BASE_W*sc,h=d.h*SPATIAL_BASE_H*sc;
  const z=d.type==='rug'?1:d.type==='wall'||d.type==='ceiling'?2:d.type==='bookcase'?3:d.type==='table'?4:d.type==='lamp'?9:6;
- const img=`<img draggable="false" src="assets/${d.asset}" alt="${d.name}" style="transform:${o.flip?'scaleX(-1)':'none'}">`;
+ const img=`<img draggable="false" ${d.relayBanner?'data-relay-banner':''} src="${d.relayBanner?d.asset:'assets/'+d.asset}" alt="${d.name}" style="transform:${o.flip?'scaleX(-1)':'none'}">`;
  if(interactive)return `<button type="button" class="spatial-object ${selected?'selected':''} ${o.parent?'surface-child':''}" data-type="${d.type}" data-uid="${o.uid}" style="left:${o.x}%;top:${o.y}%;width:${w}%;height:${h}%;z-index:${z};transform:translate(-50%,-50%)" onpointerdown="beginSpatialDrag(event,'${o.uid}')" onclick="selectSpatialItem('${o.uid}')">${img}</button>`;
  return `<div class="spatial-object ${o.parent?'surface-child':''}" data-type="${d.type}" data-uid="${o.uid}" style="left:${o.x}%;top:${o.y}%;width:${w}%;height:${h}%;z-index:${z};transform:translate(-50%,-50%)">${img}</div>`;
 }
@@ -5870,7 +5870,7 @@ function trailFruit(v){
    const sc=Math.max(.7,Math.min(2.1,Number(o.scale)||1.55));
    const w=d.w*3.2*sc,h=d.h*5*sc;
    const z=d.type==='rug'?1:d.type==='wall'||d.type==='ceiling'?3:d.type==='bookcase'?4:d.type==='table'?5:d.type==='lamp'?12:7;
-   return `<button type="button" class="spatial-object ${selected?'selected':''} ${o.parent?'surface-child':''}" data-type="${d.type}" data-uid="${o.uid}" style="left:${o.x}%;top:${o.y}%;width:${w}%;height:${h}%;z-index:${z};transform:translate(-50%,-50%)" onpointerdown="beginSpatialDrag(event,'${o.uid}')" onclick="selectSpatialItem('${o.uid}')"><img draggable="false" src="assets/${d.asset}" alt="${d.name}" onerror="this.style.display='none';this.parentElement.classList.add('missing-art')"></button>`;
+   return `<button type="button" class="spatial-object ${selected?'selected':''} ${o.parent?'surface-child':''}" data-type="${d.type}" data-uid="${o.uid}" style="left:${o.x}%;top:${o.y}%;width:${w}%;height:${h}%;z-index:${z};transform:translate(-50%,-50%)" onpointerdown="beginSpatialDrag(event,'${o.uid}')" onclick="selectSpatialItem('${o.uid}')"><img draggable="false" ${d.relayBanner?'data-relay-banner':''} src="${d.relayBanner?d.asset:'assets/'+d.asset}" alt="${d.name}" onerror="this.style.display='none';this.parentElement.classList.add('missing-art')"></button>`;
   }).join('');
   const tabs=document.getElementById('spatialCategoryTabs');
   if(tabs)tabs.innerHTML=spatialCategoryGroups.map(g=>`<button type="button" class="${spatialActiveCategory===g.id?'active':''}" onclick="setSpatialCategory('${g.id}')">${g.label}</button>`).join('');
@@ -7484,6 +7484,7 @@ body:has(#workshopDrawer.open .regional-catalog) #egShopkeeperWelcome{display:no
       });
   }
   function categoryCount(group){
+    if(group.id==='relay-trophies')return 1;
     if(group.id==='companions')return ['pip','fern','clover','brook','tansy','marigold'].filter(id=>id==='pip'||!!(typeof egWorld!=='undefined'&&egWorld?.creatures?.[id]?.welcomed)||(typeof egCreatureKnown==='function'&&!!egCreatureKnown(id))).length;
     return categoryItems(group).length;
   }
@@ -7499,13 +7500,14 @@ body:has(#workshopDrawer.open .regional-catalog) #egShopkeeperWelcome{display:no
       const w=d.w*SPATIAL_BASE_W*sc,h=d.h*SPATIAL_BASE_H*sc;
       const z=d.type==='rug'?1:d.type==='wall'||d.type==='ceiling'?3:
         d.type==='bookcase'?4:d.type==='table'?5:d.type==='lamp'?12:7;
-      return `<button type="button" class="spatial-object ${selected?'selected':''} ${o.parent?'surface-child':''}" data-type="${d.type}" data-uid="${o.uid}" style="left:${o.x}%;top:${o.y}%;width:${w}%;height:${h}%;z-index:${z};transform:translate(-50%,-50%)" onpointerdown="beginSpatialDrag(event,'${o.uid}')" onclick="selectSpatialItem('${o.uid}')"><img draggable="false" src="assets/${d.asset}" alt="${d.name}" onerror="this.style.display='none';this.parentElement.classList.add('missing-art')"></button>`;
+      return `<button type="button" class="spatial-object ${selected?'selected':''} ${o.parent?'surface-child':''}" data-type="${d.type}" data-uid="${o.uid}" style="left:${o.x}%;top:${o.y}%;width:${w}%;height:${h}%;z-index:${z};transform:translate(-50%,-50%)" onpointerdown="beginSpatialDrag(event,'${o.uid}')" onclick="selectSpatialItem('${o.uid}')"><img draggable="false" ${d.relayBanner?'data-relay-banner':''} src="${d.relayBanner?d.asset:'assets/'+d.asset}" alt="${d.name}" onerror="this.style.display='none';this.parentElement.classList.add('missing-art')"></button>`;
     }).join('');
     const tabs=document.getElementById('spatialCategoryTabs');
     if(tabs)tabs.innerHTML=spatialCategoryGroups.map(g=>
       `<button type="button" class="${spatialActiveCategory===g.id?'active':''}" onclick="setSpatialCategory('${g.id}')">${g.label} (${categoryCount(g)})</button>`).join('');
     const cat=document.getElementById('spatialCatalog');
-    if(cat){
+    if(cat&&spatialActiveCategory==='relay-trophies')window.egRelayBanner.catalog(cat);
+    else if(cat){
       const group=spatialCategoryGroups.find(g=>g.id===spatialActiveCategory)||spatialCategoryGroups[0];
       const items=categoryItems(group);
       cat.innerHTML=items.length?items.map(([id,d])=>
@@ -10083,7 +10085,8 @@ function egApplyBerries(c,b,quantity){
 }
 </style>
 
-<script src="competitions/mountain-games.js?v=6" defer></script>
+<script src="competitions/relay-banner.js?v=1" defer></script>
+<script src="competitions/mountain-games.js?v=7" defer></script>
 
 <script src="scripts/level-milestones.js?v=2"></script>
 
@@ -10275,7 +10278,8 @@ function egApplyBerries(c,b,quantity){
    const scale=spatialZoomOf(item);
    Object.assign(node.style,{position:'absolute',left:item.x+'%',top:item.y+'%',width:(d.w*SPATIAL_BASE_W*scale)+'%',height:(d.h*SPATIAL_BASE_H*scale)+'%',transform:'translate(-50%,-50%)',pointerEvents:'none'});
    const img=document.createElement('img');
-   img.src='assets/'+String(d.asset).replace(/^assets\//,'');
+   if(d.relayBanner)img.setAttribute('data-relay-banner','');
+   img.src=d.relayBanner?d.asset:'assets/'+String(d.asset).replace(/^assets\//,'');
    img.alt=d.name||'';
    img.draggable=false;
    Object.assign(img.style,{width:'100%',height:'100%',objectFit:'contain',transform:window.egPieceTransform?.(item)??((item.flip?'scaleX(-1) ':'')+'rotate('+(Number(item.rotation??item.rot)||0)+'deg)'),transformOrigin:'center center'});
