@@ -63,8 +63,40 @@ function init(){
  #mgDetail .mg-forecast strong{background:#254960;color:#ffedb9;border-radius:20px;padding:5px 12px;font-size:17px}
  #mgStage{text-align:center}
  #mgRound{font: bold 19px Georgia}
+ #egMountainGames .mg-panel:has(#mgStage:not([hidden])) > :is(p,.mg-row){display:none}
  #mgCourse{border-radius:14px;overflow:hidden;margin:10px -8px;background:#20445c}
- #mgVista{background:linear-gradient(transparent 26%,#102e48ec),url('assets/world-and-regions/frostfall-aurora.webp') center 35%/cover;color:white;height:94px;display:flex;flex-direction:column;justify-content:flex-end;padding:8px;text-shadow:0 1px 4px #092037}
+ #mgVista{position:relative;isolation:isolate;background:#22435e;height:124px;display:flex;flex-direction:column;justify-content:flex-end;color:white;padding:0 6px 8px;overflow:hidden}
+ #mgVista svg,#mgVista:after{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+ #mgVista:after{content:"";background:linear-gradient(transparent 38%,#0a2339ed);z-index:-1}
+ #mgCourse[data-view=strength]{--snow:#f3ceae}
+ #mgCourse[data-view=intelligence]{--snow:#d3c6f2}
+ #mgCourse[data-view=endurance]{--snow:#b4dcd5}
+ #mgCourse[data-view=magic]{--snow:#c5c8fa}
+ #mgCourse #mgLanes{background:linear-gradient(165deg,var(--snow,#bbe4f5),#f8fdff 55%,var(--snow,#b4d7e6))}
+ #mgCourse #mgLanes.ceremony{padding:0}
+ #mgGates:after{content:'';position:absolute;right:-6px;width:8px;height:100%;background:conic-gradient(#234156 25%,white 0 50%,#234156 0 75%,white 0) 0 0/8px 8px;opacity:.68}
+ .mgLane:before{content:'';position:absolute;bottom:3px;left:0;right:0;border-bottom:2px dotted #6895ae66}
+ .mgRunner .mgBadge,.mgStep .mgBadge{position:absolute;left:1px;top:18px;line-height:1;font-size:12px;filter:drop-shadow(0 1px 1px white)}
+ .mgRunner[data-leg=agility] :is(img,svg){animation-name:mgDash}
+ .mgRunner[data-leg=strength] :is(img,svg){animation-name:mgPush;transform-origin:bottom}
+ .mgRunner[data-leg=intelligence] i{animation:mgFloat 1s infinite alternate}
+ .mgRunner[data-leg=endurance] :is(img,svg){animation-name:mgTrudge}
+ .mgRunner[data-leg=magic] :is(img,svg),.mgNorthern{animation:mgFloat 1.4s infinite alternate ease-in-out}
+ .mgRunner.mine.boosted:before{content:'✦ ✧';position:absolute;left:-12px;bottom:10px;color:#b86c08;animation:mgSpark .8s infinite}
+ #mgCourse .mgRunner.done * ,#mgCourse .mgRunner.done:before{animation:none}
+ .mgPodium{display:flex;align-items:end;justify-content:center;gap:4px;padding:18px 6px 0;background:linear-gradient(#29506d,#6d9ab4);color:white}
+ .mgStep{width:30%;max-width:124px;text-align:center;animation:mgRise .45s ease-out both}
+ .mgStep b{font: bold 15px Georgia}
+ .mgStep div{position:relative;width:58px;margin:4px auto}
+ .mgStep img,.mgStep svg{width:58px;height:58px;object-fit:contain;display:block}
+ .mgStep:nth-child(2) div{animation:mgBound .65s ease-in-out 3}
+ .mgStep span:not(.mgBadge){height:var(--rise);display:block;background:linear-gradient(var(--metal),#fff7df);border-radius:8px 8px 0 0;color:#254159;font:bold 20px/28px Georgia;border-top:3px solid white}
+ @keyframes mgDash{0%,100%{transform:rotate(6deg)}45%{transform:translate(2px,-7px) rotate(-4deg)}}
+ @keyframes mgTrudge{0%,100%{transform:rotate(-7deg)}50%{transform:translateY(-3px) rotate(8deg)}}
+ @keyframes mgPush{0%,100%{transform:translateX(-5px) rotate(3deg)}60%{transform:rotate(11deg)}}
+ @keyframes mgFloat{to{transform:translateY(-7px)}}
+ @keyframes mgSpark{to{transform:translate(-10px,-11px);opacity:0}}
+ @keyframes mgRise{from{transform:translateY(16px);opacity:0}}
  #mgVista b{font: bold 21px Georgia;color:#fff0c0}
  #mgVista span{font:14px Georgia}
  #mgLanes{padding:20px 30px 0;background:linear-gradient(165deg,#b6deea,#f6fcff 55%,#b4d7e6);position:relative;isolation:isolate}
@@ -88,7 +120,7 @@ function init(){
  #mgResult button{margin-top:10px}
  @keyframes mgBound{0%,100%{transform:translateY(0) rotate(3deg)}50%{transform:translateY(-5px) rotate(-5deg)}}
  @keyframes mgRoll{to{transform:rotate(360deg)}}
- @media(prefers-reduced-motion:reduce){#mgCourse *{animation:none!important}}
+ @media(prefers-reduced-motion:reduce){#mgCourse *,#mgCourse *:before{animation:none!important}}
  #mgDetail .mg-attributes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:12px 0 4px}
  #mgDetail .mg-attributes span{background:#fffdf6;border:1px solid #c8d9df;border-radius:10px;text-align:center;padding:6px 0;color:#34526a;font:bold 11px Arial}
  #mgDetail .mg-attributes b{display:block;font:bold 18px Georgia;margin-top:2px}
@@ -274,6 +306,62 @@ function render(){
 function hare(color){
  return `<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#fffaf1" stroke="#53778d" stroke-width="1.6"><circle cx="7" cy="30" r="5"/><ellipse cx="19" cy="31" rx="12" ry="10"/><ellipse cx="17" cy="39" rx="9" ry="4"/><ellipse cx="32" cy="38" rx="7" ry="3"/><path d="M27 19Q6 1 17 3Q25 4 31 15Q26 -3 34 4Q39 9 36 18"/><ellipse cx="33" cy="22" rx="11" ry="10"/></g><circle cx="37" cy="20" r="2" fill="#24405c"/><path d="M21 25Q28 32 37 30L35 35Q27 36 20 30L6 24L18 23Z" fill="${color}"/><circle cx="43" cy="24" r="2" fill="#cf816d"/></svg>`;
 }
+// Each backdrop is drawn once per leg. Movement stays on the small foreground sprites.
+function panorama(stat){
+ const [sky,horizon,rock,shade,ice]=({
+  agility:['#4d97c3','#ffedce','#6084a6','#335677','#91cfe4'],
+  strength:['#c87265','#ffdb93','#ab6150','#693e48','#fabf87'],
+  intelligence:['#4d438a','#e4abd8','#665991','#393866','#aa95e4'],
+  endurance:['#498289','#c7ede0','#51848b','#154752','#a3d6ca'],
+  magic:['#131942','#6183a7','#424b82','#20294f','#78dcda']
+ })[stat];
+ const repeat=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('');
+ const pines=(n,depth)=>repeat(n,i=>{
+  const x=(i*137+depth*29)%610,y=depth?134+i*17%10:108,h=(depth?35:15)+(i*i*17+i*31)%(depth?46:20);
+  return `<g transform="translate(${x} ${y}) scale(${h/60})"><path fill="${shade}" d="M-3 0v-12h-14l9-15h-5l8-14h-4l9-19 9 19H5l8 14H8l9 15H3V0Z"/><path fill="#effbff" d="M-9-41l9-19 9 19-9-6ZM-13-27l7-12 7 4 6-4 6 12-13-5Z"/></g>`;
+ });
+ const peaks=repeat(7,i=>`<g transform="translate(${i*100} ${26+i*41%39})"><path fill="${rock}" d="M-126 108L0 0 119 108Z"/><path fill="${shade}" opacity=".65" d="M0 0L119 108H27L9 57L17 55Z"/><path fill="#f4faf8" d="M-61 52L0 0 60 54 21 33 28 48 0 22-13 40-20 31Z"/></g>`);
+ const foreground=repeat(9,i=>{
+  const x=i*76-4,h=32+(i*i*17+i*7)%56;
+  if(stat==='strength')return `<g transform="translate(${x} 140)"><path fill="${shade}" d="M-50 0L-33 -${h} 5 -${h+8} 38 -${h-6} 55 0Z"/><path fill="${rock}" d="M-28 -${h}L4 -${h+8} 22 0H-18Z"/><path fill="#ffedce" d="M-33 -${h}L5 -${h+8} 38 -${h-6} 8 -${h-1} -8 -${h-7}Z"/></g>`;
+  if(stat==='intelligence')return `<g transform="translate(${x} 140) rotate(${i%2?15:-16})"><path fill="#7262c6" stroke="#d7ffff" stroke-width="2" d="M-18 0V-${h-18}L0 -${h} 18 -${h-18}V0Z"/><path fill="#a8f5fa" d="M-18 -${h-18}L0 -${h}V0Z"/><path fill="#ffecff" d="M0 -${h}L18 -${h-18} 0 -${h-26}Z"/></g>`;
+  return '';
+ });
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 154" width="600" height="154" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <defs><linearGradient id="mgSky" x2="0" y2="1"><stop stop-color="${sky}"/><stop offset="1" stop-color="${horizon}"/></linearGradient>
+ <linearGradient id="mgLights"><stop stop-color="#8d8ffc"/><stop offset=".52" stop-color="#69ffbf"/><stop offset="1" stop-color="#61c2ef"/></linearGradient></defs>
+ <rect width="600" height="154" fill="url(#mgSky)"/><circle cx="393" cy="37" r="29" fill="#fff6c9" opacity=".25"/><circle cx="393" cy="37" r="21" fill="#fff8d9"/>
+ ${stat==='magic'?'<path class="mgNorthern" d="M0 0Q152 84 238 27T440 23T600 8V37Q509 75 432 39T233 49T0 21Z" fill="url(#mgLights)" opacity=".8"/>':''}
+ ${repeat(43,i=>`<circle cx="${i*113%600}" cy="${i*43%91}" r="${i%3===0?1.6:.9}" fill="white"/>`)}
+ ${peaks}${pines(40,0)}<path d="M0 86Q160 110 330 94T600 88V154H0Z" fill="#eaf8fa"/>
+ <path d="M0 135L600 90V154H0Z" fill="${ice}"/>
+ ${stat==='agility'?'<path d="M0 126L600 95M120 141L470 117" stroke="white" stroke-width="3"/><path d="M190 120V70l37 8-37 12M404 111V61l37 8-37 12" fill="#c84846" stroke="#714138" stroke-width="3"/>':foreground||pines(stat==='endurance'?42:12,1)}
+ <path fill="${shade}" d="M0 116Q180 151 340 129T600 117V154H0Z"/></svg>`;
+}
+function fox(fur,scarf){
+ return `<svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#533c42" stroke-width="1.4" fill="${fur}" stroke-linejoin="round">
+ <path d="M19 36Q1 38 2 14Q6 20 12 21Q20 24 19 36Z"/><path d="M2 14L12 21L7 22L9 28L4 26Z" fill="#fff1da"/>
+ <path d="M11 34Q10 21 30 21L36 38L39 42H29L26 36L20 38L22 42H11Z"/>
+ <path d="M19 18L17 4L28 10L36 9L43 3L44 21L47 23Q37 34 23 29L14 22Z"/>
+ <path d="M18 22Q27 18 35 25L45 21Q38 32 27 29Z" fill="#fff6db" stroke="none"/>
+ <path d="M19 26Q25 32 36 29L34 34Q23 36 18 30L7 30L15 25Z" fill="${scarf}"/></g>
+ <circle cx="30" cy="18" r="2" fill="#251c30"/><circle cx="41" cy="17" r="1.7" fill="#251c30"/><path d="M34 22H40L37 25Z" fill="#422d3d"/></svg>`;
+}
+function field(id,name,seed){
+ const rivals=[['Flurry',hare('#bf5267')],['Ember',fox('#de793d','#298178')],['Rime',hare('#5160ab')],['Mist',fox('#a3baca','#994e82')]];
+ const gear=Object.keys(egWorld.sunGear||{}).find(k=>egWorld.sunGear[k]===id);
+ const badge={strength:'🔴',agility:'🪶',intelligence:'🔷',endurance:'🎒',magic:'☀️'}[gear];
+ const sprite=`<img alt="" src="assets/characters/pixel/${id}-pixel.png">`+(badge?`<span class="mgBadge" title="${label(gear)} gear">${badge}</span>`:'');
+ return [[name,sprite],rivals[seed%4],rivals[(seed+1)%4]];
+}
+function podium(racers,ends){
+ // Stable ties put the player first, matching the win rule and forecast.
+ const order=[0,1,2].sort((a,b)=>ends[a]-ends[b]||a-b);
+ return '<div class="mgPodium">'+[1,0,2].map(place=>{
+  const [name,art]=racers[order[place]];
+  return `<div class="mgStep" style="--rise:${[62,42,28][place]}px;--metal:${['#ffdb78','#d7e6f0','#efb58c'][place]}"><b>${name}</b><div>${art}</div><span>${['1st','2nd','3rd'][place]}</span></div>`;
+ }).join('')+'</div>';
+}
 function distance(times,elapsed){
  let leg=0;
  while(leg<times.length&&elapsed>=times[leg])elapsed-=times[leg++];
@@ -292,7 +380,8 @@ function start(){
  const name=friend.name,course=courseFor(id,ev),length=course.length;
  const form=()=>Math.floor(Math.random()*7)*2-6;
  const roll=form(),times=[splits(course,target,roll),splits(course,target,form(),1),splits(course,target,form(),-1)];
- const names=[name,'Flurry','Rime'];
+ const racers=field(id,name,EVENTS.indexOf(ev)+wins+attempt.left);
+ const names=racers.map(r=>r[0]);
  byId('mgShelf').open=false;byId('mgShelf').hidden=true;
  running=true;cheered=false;
  byId('mgEvents').hidden=true;byId('mgDetail').hidden=true;byId('mgStage').hidden=false;
@@ -302,8 +391,9 @@ function start(){
  byId('mgResult').textContent='';
  byId('mgRound').textContent=ev[2]+' · Rank '+RANKS[wins];
  const lanes=byId('mgLanes');
+ lanes.classList.remove('ceremony');
  lanes.innerHTML='<div id="mgGates">'+course.map(l=>'<span>'+l.path[2]+'</span>').join('')+'</div>'+
- [1,0,2].map(i=>`<div class="mgLane ${i===0?'mine':''}"><div class="mgRunner" id="mgRunner${i}"><em>${names[i]}</em>${i?hare(i===1?'#bf5267':'#5160ab'):'<img alt="" src="assets/characters/pixel/'+id+'-pixel.png">' }<i></i></div></div>`).join('');
+ [1,0,2].map(i=>`<div class="mgLane ${i===0?'mine':''}"><div class="mgRunner" id="mgRunner${i}"><em>${names[i]}</em>${racers[i][1]}<i></i></div></div>`).join('');
  const runners=names.map((_,i)=>byId('mgRunner'+i));
  const gates=byId('mgGates').children;
  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -312,7 +402,7 @@ function start(){
  panel.scrollTop=0;
  cheer.onclick=()=>{
   if(!running||cheered||elapsed>=total(times[0]))return;
-  cheered=true;cheer.disabled=true;cheer.textContent='Cheered!';
+  cheered=true;runners[0].classList.add('boosted');cheer.disabled=true;cheer.textContent='Cheered!';
   const at=distance(times[0],elapsed),leg=Math.floor(at);
   if(leg>=length)return;
   const boosted=splits(course,target,roll+4);
@@ -346,19 +436,25 @@ function start(){
    if(step!==previous||lastPlace!==place){
     if(previous>=0)gates[previous].classList.remove('active');
     gates[step].classList.add('active');
-    byId('mgVista').innerHTML='<b>'+part.path[0]+'</b><span>'+part.path[1]+'</span>';
+    if(previous!==step){
+     byId('mgCourse').dataset.view=part.stat;
+     byId('mgVista').innerHTML=panorama(part.stat)+'<b>'+part.path[0]+'</b><span>'+part.path[1]+'</span>';
+    }
     byId('mgOrder').textContent=name+' · '+['Leading','Second','Third'][place-1]+' · '+label(part.stat);
     byId('mgNarration').textContent=lastPlace>place?name+(place===1?' takes the lead at ':' gains a place at ')+part.path[0]+'!':
+     lastPlace&&place>lastPlace?names[pos[1]>pos[2]?1:2]+' surges ahead at '+part.path[0]+'!':
      part.value>target?name+'’s '+part.stat+' training shines here!':part.value<target?name+' is working hard to keep pace.':'A close match on this stretch!';
     previous=step;lastPlace=place;
    }
   }
-  if(finished)finish(place);else requestAnimationFrame(tick);
+  if(finished)finish(place,ends);else requestAnimationFrame(tick);
  }
- function finish(place){
+ function finish(place,ends){
   const won=place===1;
   cheer.hidden=true;
-  runners.forEach(node=>node.classList.add('done'));
+  lanes.classList.add('ceremony');
+  lanes.innerHTML=podium(racers,ends);
+  byId('mgVista').innerHTML=panorama(course[length-1].stat)+'<b>Summit ceremony</b><span>'+ev[2]+' · Rank '+RANKS[wins]+'</span>';
   const slow=course.reduce((a,b)=>a.value<=b.value?a:b);
   byId('mgOrder').textContent=name+' · '+['First','Second','Third'][place-1]+' place';
   byId('mgNarration').textContent=won?'The summit bells ring for '+name+'!':'Try training '+label(slow.stat)+' for '+slow.path[0]+' in Crystalbrook.';
