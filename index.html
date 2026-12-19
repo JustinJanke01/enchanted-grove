@@ -1305,7 +1305,7 @@ function keeperLevel(){let level=1;while(keeper.xp>=keeperXpForLevel(level+1))le
 function levelTitle(level){return [[1,"🦔","New Keeper"],[10,"🌱","Grove Apprentice"],[20,"🌿","Woodland Steward"],[30,"🍄","Whisperwood Warden"],[40,"🌸","Moonpetal Guardian"],[50,"💧","Riverglass Sentinel"],[60,"❄️","Frostfall Protector"],[70,"🌻","Suncrest Champion"],[80,"🌳","Ancient Grove Guardian"],[90,"💎","Keeper of the Five Realms"],[100,"👑","Legend of the Enchanted Grove"]].filter(r=>level>=r[0]).pop()?.[2]||'New Keeper'}
 function renderKeeper(){const level=keeperLevel(),base=keeperXpForLevel(level),needed=keeperXpNeeded(level),within=keeper.xp-base,progress=Math.max(0,Math.min(100,within/needed*100));const label=`Level ${level} · ${levelTitle(level)}`;document.getElementById('levelLabel').textContent=label;const topFill=document.getElementById('topXpFill');if(topFill)topFill.style.width=progress+'%';document.getElementById('acornCount').textContent='🌰 '+keeper.acorns;document.getElementById('bondTokenCount').textContent='🌸 '+keeper.bondTokens;const pl=document.getElementById('profileLevel');if(pl)pl.textContent=label;const xp=document.getElementById('xpLabel');if(xp)xp.textContent=within+' / '+needed+' XP';const fill=document.getElementById('xpFill');if(fill)fill.style.width=progress+'%';const next=document.getElementById('levelNextText');if(next)next.textContent=(needed-within)+' XP to your next level ('+needed+' XP required at this level).';const sat=document.getElementById('satchelSummary');if(sat)sat.textContent=`🌰 ${keeper.acorns} acorns · 🌸 ${keeper.bondTokens} bond tokens`;const ms=document.getElementById('milestoneSummary');if(ms)ms.textContent=`${keeper.xp} total experience earned · ${Math.max(0,level-1)} level milestones reached.`}
 function openProgress(){closePanels();document.getElementById('progressDrawer').classList.add('open');document.getElementById('backdrop').classList.add('open');renderKeeper()}
-function grantQuestRewards(q){egHalveQuestAcorns(q);const old=keeperLevel();keeper.xp+=Number(q.xp)||0;const reward=String(q.rewardName||'');const acorn=reward.match(/(\d+)\s*acorns?/i);if(acorn)keeper.acorns+=Number(acorn[1]);saveKeeper();renderKeeper();const now=keeperLevel();if(now>old){const newly=regions.filter(r=>r.unlockLevel>old&&r.unlockLevel<=now);if(newly.length)setTimeout(()=>showToast(`🗺️ New region unlocked: ${newly.map(r=>r.name).join(', ')}!`),900)}}
+function grantQuestRewards(q){egHalveQuestAcorns(q);const old=keeperLevel();keeper.xp+=Number(q.xp)||0;const reward=String(q.rewardName||'');const acorn=reward.match(/(\d+)\s*acorns?/i);if(acorn)keeper.acorns+=Number(acorn[1]);saveKeeper();renderKeeper();const now=keeperLevel();if(now>old){window.egSound?.('level');const newly=regions.filter(r=>r.unlockLevel>old&&r.unlockLevel<=now);if(newly.length)setTimeout(()=>showToast(`🗺️ New region unlocked: ${newly.map(r=>r.name).join(', ')}!`),900)}}
 
 
 // Hearthstead crafting, decoration placement, and collection (Step 8)
@@ -1891,7 +1891,7 @@ const expeditionKeepsakes=[
  {id:'riverglass',regionId:'crystalbrook',regionName:'Crystalbrook',name:'Riverglass Pendant',icon:'💧',detail:'A smooth blue river-glass drop on a little cord.',story:'Brook found it shining in a quiet pool beneath the falls.'}
 ];
 function renderExpeditionKeepsakes(){const grid=document.getElementById('expeditionKeepsakeGrid'),log=document.getElementById('expeditionDiscoveryLog');if(!grid||!log)return;const found=companionExpedition.keepsakes||[];grid.innerHTML=expeditionKeepsakes.map(k=>{const has=found.some(x=>x.id===k.id);return `<div class="keepsake-card ${has?'':'locked'}"><div class="keepsake-icon">${has?k.icon:'🔒'}</div><div><b>${has?k.name:'Undiscovered keepsake'}</b><small>${has?k.detail:k.regionName+' · Explore this region'}</small></div></div>`}).join('');const entries=(companionExpedition.discoveryLog||[]).slice().reverse();log.innerHTML=entries.length?entries.map(x=>`<div class="discovery-entry"><b>${x.title}</b><br>${x.text}<br><small>${new Date(x.date).toLocaleDateString()}</small></div>`).join(''):'<div class="discovery-entry">Your discovery journal is waiting for its first keepsake.</div>'}
-function showExpeditionCompletionPopup(result){
+function showExpeditionCompletionPopup(result){window.egSound?.('reward');
  let overlay=document.getElementById('egExpeditionCompletion');
  if(!overlay){
   overlay=document.createElement('div');overlay.id='egExpeditionCompletion';
@@ -4942,7 +4942,7 @@ function trailFruit(v){
 
 
  window.egPlantHomeBerry=function(bedId){const bed=beds.find(x=>x.id===bedId),v=varieties.find(x=>x.id===selectedSeed);if(!bed||state.beds[bedId]||!v)return;egWorld.berrySeeds=egWorld.berrySeeds||{};if(seedCount(v.id)<1)return showToast('You do not have that seed in your satchel.');egWorld.berrySeeds[v.id]=seedCount(v.id)-1;delete receipts[bedId];state.beds[bedId]={berry:v.id,questProgress:0,plantedAt:Date.now()};selectedSeed='';save();egSave();render();if(typeof renderKeeper==='function')renderKeeper();showToast(v.emoji+' '+v.name+' planted in '+bed.name+'! Complete '+(v.goal||5)+' quests to harvest.');};
- window.egHarvestHomeBerry=function(bedId){const crop=state.beds[bedId],v=crop&&varieties.find(x=>x.id===crop.berry);if(!crop||!v||(Number(crop.questProgress)||0)<(v.goal||5))return showToast('This plant needs a few more completed household quests.');const [min,max]=berryHarvestRange(v),amount=min+Math.floor(Math.random()*(max-min+1));egWorld.resources=egWorld.resources||{};egWorld.resources[v.resource]=(Number(egWorld.resources[v.resource])||0)+amount;receipts[bedId]=v.emoji+' +'+amount+' '+v.name+' harvested';state.beds[bedId]=null;save();egSave();render();if(typeof renderKeeper==='function')renderKeeper();showToast(v.emoji+' Harvested '+amount+' '+v.name+'! Your companion satchel has been stocked.');};
+ window.egHarvestHomeBerry=function(bedId){const crop=state.beds[bedId],v=crop&&varieties.find(x=>x.id===crop.berry);if(!crop||!v||(Number(crop.questProgress)||0)<(v.goal||5))return showToast('This plant needs a few more completed household quests.');const [min,max]=berryHarvestRange(v),amount=min+Math.floor(Math.random()*(max-min+1));egWorld.resources=egWorld.resources||{};egWorld.resources[v.resource]=(Number(egWorld.resources[v.resource])||0)+amount;window.egSound?.('reward');receipts[bedId]=v.emoji+' +'+amount+' '+v.name+' harvested';state.beds[bedId]=null;save();egSave();render();if(typeof renderKeeper==='function')renderKeeper();showToast(v.emoji+' Harvested '+amount+' '+v.name+'! Your companion satchel has been stocked.');};
  function advanceGrowth(){
   let changed=false;
   beds.forEach(b=>{
@@ -10061,7 +10061,7 @@ function egApplyBerries(c,b,quantity){
 
 <script src="scripts/level-milestones.js?v=2"></script>
 
-<script src="scripts/pip-hearthstead-greetings.js?v=3-tour"></script>
+<script src="scripts/pip-hearthstead-greetings.js?v=4-sound"></script>
 
 <style id="eg-hide-legacy-restoration-ui">#restorationDrawer,.world-map-living-launcher{display:none!important}</style>
 
@@ -10464,7 +10464,7 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
  egWorld.resources=egWorld.resources||{};
  keeper.acorns=(Number(keeper.acorns)||0)+acorns;
  egWorld.resources.Gemstones=(Number(egWorld.resources.Gemstones)||0)+gems;
- claimed()[lv]=true;(keeper.enchantmentPreferences||(keeper.enchantmentPreferences={}))[lv]=true;
+ window.egSound?.('reward');claimed()[lv]=true;(keeper.enchantmentPreferences||(keeper.enchantmentPreferences={}))[lv]=true;
  saveKeeper();egSave();renderKeeper();if(typeof egRender==='function')egRender();render();
  showToast('Pip: Wonderful work, Keeper! '+icon+' '+name+' unlocked · +'+acorns+' Acorns · +'+gems+' Gemstones!');
  }
@@ -10976,7 +10976,7 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
      egWorld.resources.Gemstones=(Number(egWorld.resources.Gemstones)||0)+gems;
      earned.push(rank+' · '+[acorns?acorns+' Acorns':'',gems?gems+' Gemstone'+(gems===1?'':'s'):''].filter(Boolean).join(' + '));
    }
-   if(earned.length){egSave();saveKeeper();try{renderKeeper();if(typeof egRender==='function')egRender()}catch(e){}}
+   if(earned.length){window.egSound?.('reward');egSave();saveKeeper();try{renderKeeper();if(typeof egRender==='function')egRender()}catch(e){}}
    return earned;
  }
  function showFriendMilestones(id,container){
@@ -11198,7 +11198,7 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
  const img=document.createElement('img');img.src=window.egCompanionPortrait('pip');img.alt='';const body=document.createElement('div'),heading=document.createElement('strong'),message=document.createElement('span');heading.textContent='PIP · QUEST COMPLETE';body.append(heading,message);el.append(img,body);document.body.append(el);
  let timer,last='',queue=[];
  function next(){if(!queue.length){el.hidden=true;timer=null;return;}message.textContent=queue.shift();el.hidden=false;timer=setTimeout(next,3500);}
- function celebrate(q){const title=String(q.title||'Your quest');const pool=groups.find(([pattern])=>pattern.test(title))?.[1]||groups.find(([pattern])=>pattern.test(String(q.desc||'')))?.[1]||general;const choices=pool.filter(x=>x!==last);last=choices[Math.floor(Math.random()*choices.length)]||pool[0];queue.push(title+' — '+last);if(!timer)next();}
+ function celebrate(q){window.egSound?.('quest');const title=String(q.title||'Your quest');const pool=groups.find(([pattern])=>pattern.test(title))?.[1]||groups.find(([pattern])=>pattern.test(String(q.desc||'')))?.[1]||general;const choices=pool.filter(x=>x!==last);last=choices[Math.floor(Math.random()*choices.length)]||pool[0];queue.push(title+' — '+last);if(!timer)next();}
  for(const [name,period] of [['completeDailyQuest','daily'],['completeBonusQuest','bonus'],['completeLongQuest',null]]){
   const prior=window[name];if(typeof prior!=='function')continue;
   window[name]=function(id,p){const key=period||p;const before=(questState.completed[key]||[]).length;const result=prior.apply(this,arguments);const completed=questState.completed[key]||[];if(completed.length>before){const q=completed.slice(before).find(x=>x.id===id);if(q)celebrate(q);}return result;};
@@ -11861,3 +11861,5 @@ document.addEventListener('DOMContentLoaded',()=>{
 </script>
 
 <script src="scripts/pip-activity-tips.js?v=1"></script>
+
+<script src="scripts/grove-sounds.js?v=1"></script>

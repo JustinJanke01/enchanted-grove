@@ -146,7 +146,7 @@
    if(key==='Acorns'){keeper.acorns=(Number(keeper.acorns)||0)+amount;saveKeeper();renderKeeper();}
    else{egWorld.resources=egWorld.resources||{};egWorld.resources[key]=(Number(egWorld.resources[key])||0)+amount;egSave();}
    close();btn.disabled=false;
-   if(typeof showToast==='function')showToast('Pip gifted you '+amount+' '+label+'! 🎁');
+   window.egSound?.('reward');if(typeof showToast==='function')showToast('Pip gifted you '+amount+' '+label+'! 🎁');
   };
   return true;
  }
