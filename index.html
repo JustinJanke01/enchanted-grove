@@ -9536,7 +9536,7 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
   {id:'meadow-lavender-reading-chair',name:'Lavenderwing Reading Chair',desc:'A plush lavender chair embroidered with butterflies and finished with a soft cream throw.',asset:'meadow-lavender-reading-chair.png',type:'chair',w:2.8,h:3.3,acorns:255,icon:'🦋'},
   {id:'meadow-moonpetal-rug',name:'Moonpetal Dreamweave Rug',desc:'A round braided rug embroidered with a crescent moon, tiny stars, and pastel meadow flowers.',asset:'meadow-moonpetal-rug.png',type:'rug',w:4.4,h:3.6,acorns:180,icon:'🌙'},
   {id:'meadow-starlight-vanity',name:'Starlight Blossom Vanity',desc:'An heirloom vanity crowned with a radiant flower mirror, delicate drawers, and a glowing keepsake lamp.',asset:'meadow-starlight-vanity.png',type:'vanity',w:3.5,h:3.2,acorns:275,icon:'✨'},
-  {id:'meadow-blossom-fountain',name:'Dewdrop Tiered Fountain',desc:'A tiered fountain shaped like open blossoms spills shimmering water into a flower-ringed basin.',asset:'meadow-blossom-fountain.png',type:'garden',w:3.8,h:3.8,acorns:310,icon:'⛲'},
+  {"id":"meadow-blossom-fountain","name":"Moonblossom Chandelier","desc":"A golden crescent cradles three glowing blossoms among trailing wisteria.","asset":"decorations/moonpetal-meadow/meadow-moonblossom-chandelier.png","type":"ceiling","w":2.8,"h":3.2,"acorns":310,"icon":"💡"},
   {id:'meadow-dreambloom-canopy-bed',name:'Dreambloom Canopy Bed',desc:'A luxurious bed framed by flowering branches, sheer petal curtains, and moonlit botanical linens.',asset:'meadow-dreambloom-canopy-bed.png',type:'bed',w:4.3,h:4.1,acorns:350,icon:'🌷'}
  ];
  const existing=new Set(hearthsteadMarket.map(x=>x.id));
@@ -9600,7 +9600,7 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
   {id:'suncrest-sunflower-reading-chair',name:'Sunflower Conservatory Chair',desc:'A plush cream reading chair with woven arms, leafy cushions, and a golden sunflower accent.',asset:'suncrest-sunflower-reading-chair.png',type:'chair',w:2.8,h:3.0,acorns:270,icon:'🪑'},
   {id:'suncrest-golden-bloom-rug',name:'Golden Bloom Woven Rug',desc:'A braided rug centered on a radiant sun motif and framed with fresh green leaves.',asset:'suncrest-golden-bloom-rug.png',type:'rug',w:3.8,h:3.4,acorns:185,icon:'🌻'},
   {id:'suncrest-potting-bench',name:'Marigold’s Potting Vanity',desc:'A gardener’s workbench with an arched mirror, potted seedlings, and leafy carved legs.',asset:'suncrest-potting-bench.png',type:'vanity',w:3.5,h:3.2,acorns:285,icon:'🪴'},
-  {id:'suncrest-sunwater-cascade-fountain',name:'Sunwater Cascade Fountain',desc:'A tiered golden lotus fountain spills clear water into a flower-ringed stone basin.',asset:'suncrest-sunwater-cascade-fountain.png',type:'garden',w:3.8,h:3.8,acorns:330,icon:'⛲'},
+  {"id":"suncrest-sunwater-cascade-fountain","name":"Sunspire Pendant","desc":"Honey-gold glass petals cast warm light beneath curling green leaves.","asset":"decorations/suncrest-gardens/suncrest-sunspire-pendant.png","type":"ceiling","w":2.4,"h":2.8,"acorns":330,"icon":"💡"},
   {id:'suncrest-greenhouse-daybed',name:'Sunspire Greenhouse Daybed',desc:'An ornate glasshouse canopy bed draped in flowering vines and sunlit botanical linens.',asset:'suncrest-greenhouse-daybed.png',type:'bed',w:4.4,h:4.2,acorns:360,icon:'🌿'}
  ];
  const existing=new Set(hearthsteadMarket.map(x=>x.id));
@@ -9665,7 +9665,7 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
 <script src="scripts/step302-regional-shop-render-routing.js"></script>
 <script src="scripts/step303-hearthstead-tiered-marketplace.js?v=58-hearth-prices"></script>
 <script src="scripts/step304-decorate-rotation.js?v=half-degree-hold2"></script>
-<script src="scripts/step305-regional-shop-artwork-paths.js?v=twilight1"></script>
+<script src="scripts/step305-regional-shop-artwork-paths.js?v=hanging1"></script>
 <script src="scripts/step306-frostfall-artwork-reconciliation.js"></script>
 <script src="scripts/step307-recipe-artwork-reconciliation.js?v=archive1"></script>
 
@@ -11078,7 +11078,6 @@ body:has(#spatialDecor.open) #egGlobalResourceHUD{display:none!important}
    A zero-duration additive effect keeps inline transforms and the picking matrix in sync. */
 @supports (animation-composition:add) {
  img[src*="meadow-blossom-blanket-basket.png"] { --eg-meadow-angle:1.5deg; }
- img[src*="meadow-blossom-fountain.png"] { --eg-meadow-angle:5.5deg; }
  img[src*="meadow-butterfly-perch.png"] { --eg-meadow-angle:2.5deg; }
  img[src*="meadow-dreambloom-canopy-bed.png"] { --eg-meadow-angle:2.5deg; }
  img[src*="meadow-lavender-reading-chair.png"] { --eg-meadow-angle:1.5deg; }
