@@ -6,35 +6,53 @@
  try{prefs=JSON.parse(localStorage.getItem(key))||{}}catch{}
  let enabled=prefs.enabled!==false,volume=Number.isFinite(prefs.volume)?Math.max(0,Math.min(100,prefs.volume)):35;
  let ctx,master,pending='',timer,lastTap=-Infinity;
- // Hearthstead only. Reuse one filtered noise buffer and release voices after fading.
- let ambient=Number.isFinite(prefs.ambient)?Math.max(0,Math.min(100,prefs.ambient)):22;
- let scene,noise,birdTimer,cleanup,away=false;
+ // Hearthstead only. Short, non-looping sounds with quiet spaces between them.
+ let ambient=Number.isFinite(prefs.ambient)?Math.max(0,Math.min(100,prefs.ambient)):14;
+ let scene,waterTimer,birdTimer,cleanup,away=false;
  const screens='worldMapDrawer woodsScene meadowScene crystalbrookScene suncrestScene frostfallScene greatLibraryScreen hearthsteadGardenScreen homeInteriorScreen spatialDecor moonlitCarnivalScreen groveGatheringScreen egWorkshopScene secretArchiveScreen keeperChamberScreen keepsakeGalleryScreen'.split(' ');
  function atHome(){
   return !away&&!document.hidden&&document.getElementById('viewport')&&!screens.some(id=>document.getElementById(id)?.classList.contains('open'));
  }
  function makeScene(){
-  const bus=ctx.createGain(),sources=[];
+  const bus=ctx.createGain();
   bus.gain.value=0;bus.connect(ctx.destination);
-  if(!noise||noise.sampleRate!==ctx.sampleRate){
-   noise=ctx.createBuffer(1,ctx.sampleRate*6,ctx.sampleRate);
-   const samples=noise.getChannelData(0);
-   for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
+  return {bus,sources:new Set()};
+ }
+ function woods(){
+  waterTimer=null;
+  if(!scene||!enabled||!ambient||!atHome()||ctx.state!=='running')return;
+  const {bus,sources}=scene;
+  const rate=ctx.sampleRate;
+  const leaves=Math.random()<.35;
+  const length=leaves?2.4:1.8;
+  const buffer=ctx.createBuffer(1,Math.ceil(rate*length),rate);
+  const data=buffer.getChannelData(0);
+  // Scatter individual rustles or softly rising, damped water bubbles.
+  const count=leaves?48:15;
+  for(let j=0;j<count;j++){
+   const start=Math.random()*(length-.35);
+   const duration=leaves ? .08+Math.random()*.24:.045+Math.random()*.09;
+   const level=(leaves ? .036:.027)*(.3+.7*Math.random())*Math.sin(Math.PI*start/length);
+   const freq=320+Math.random()*790;
+   let phase=0,soft=0;
+   for(let i=0;i<duration*rate;i++){
+    const t=i/(duration*rate);
+    let sample;
+    if(leaves){
+     soft+=.23*(Math.random()*2-1-soft);
+     sample=soft*Math.sin(Math.PI*t)**2;
+    }else{
+     phase+=2*Math.PI*freq*(1+.38*t)/rate;
+     sample=Math.sin(phase)*Math.min(1,t*16)*Math.exp(-5*t);
+    }
+    data[Math.floor(start*rate)+i]+=sample*level;
+   }
   }
-  function layer(hz,q,level,rate,speed){
-   const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),amp=ctx.createGain();
-   src.buffer=noise;src.loop=true;src.playbackRate.value=speed;
-   filter.type='bandpass';filter.frequency.value=hz;filter.Q.value=q;
-   amp.gain.value=level;src.connect(filter);filter.connect(amp);amp.connect(bus);
-   const breeze=ctx.createOscillator(),depth=ctx.createGain();
-   breeze.frequency.value=rate;depth.gain.value=level*.56;
-   breeze.connect(depth);depth.connect(amp.gain);
-   src.start(0,Math.random()*5);breeze.start();sources.push(src,breeze);
-  }
-  layer(440,.8,.29,.13,.72);
-  layer(1280,2,.14,.31,.93);
-  layer(3600,1.3,.065,.087,1.08);
-  return {bus,sources};
+  const src=ctx.createBufferSource();
+  src.buffer=buffer;src.connect(bus);sources.add(src);
+  src.onended=()=>{sources.delete(src);src.disconnect()};
+  src.start();
+  waterTimer=setTimeout(woods,4100+Math.random()*5500);
  }
  function birds(){
   if(!scene||!enabled||!ambient||!atHome())return;
@@ -46,7 +64,7 @@
    voice.frequency.setValueAtTime(f*.83,t);
    voice.frequency.exponentialRampToValueAtTime(f*1.17,t+.045);
    voice.frequency.exponentialRampToValueAtTime(f*.95,t+.13);
-   amp.gain.setValueAtTime(0,t);amp.gain.linearRampToValueAtTime(.055,t+.025);
+   amp.gain.setValueAtTime(0,t);amp.gain.linearRampToValueAtTime(.043,t+.025);
    amp.gain.exponentialRampToValueAtTime(.0001,t+.15);
    voice.connect(amp);amp.connect(scene.bus);voice.start(t);voice.stop(t+.16);
    voice.onended=()=>{voice.disconnect();amp.disconnect()};
@@ -54,7 +72,7 @@
   birdTimer=setTimeout(birds,12000+Math.random()*17000);
  }
  function dispose(){
-  clearTimeout(birdTimer);clearTimeout(cleanup);birdTimer=cleanup=null;
+  clearTimeout(waterTimer);waterTimer=null;clearTimeout(birdTimer);clearTimeout(cleanup);birdTimer=cleanup=null;
   if(scene){scene.sources.forEach(src=>{src.stop();src.disconnect()});scene.bus.disconnect();scene=null;}
  }
  function refreshScene(){
@@ -62,13 +80,14 @@
   if(ctx.state==='closed'){dispose();return;}
   if(!enabled||!ambient||!atHome()||ctx.state!=='running'){
    if(!scene||cleanup!=null)return;
-   clearTimeout(birdTimer);birdTimer=null;
+   clearTimeout(waterTimer);waterTimer=null;clearTimeout(birdTimer);birdTimer=null;
    scene.bus.gain.setTargetAtTime(0,ctx.currentTime,.055);
    cleanup=setTimeout(dispose,350);return;
   }
   clearTimeout(cleanup);cleanup=null;
   if(!scene)scene=makeScene();
-  scene.bus.gain.setTargetAtTime(ambient/100,ctx.currentTime,.22);
+  scene.bus.gain.setTargetAtTime(ambient/160,ctx.currentTime,.22);
+  if(waterTimer==null)waterTimer=setTimeout(woods,900+Math.random()*1300);
   if(birdTimer==null)birdTimer=setTimeout(birds,4000+Math.random()*4000);
  }
  const observe=new MutationObserver(refreshScene);
