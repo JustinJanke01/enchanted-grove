@@ -12,7 +12,7 @@ const EVENTS=[
 ];
 const RANKS=['E','D','C','B','A','S'],TARGETS=[12,27,42,57,72,87];
 let records={};try{records=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
-let eventId='sprint',companionId='pip',running=false,cheered=false;
+let eventId='',companionId='pip',running=false,cheered=false;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(records));return true}catch(e){return false}};
 const byId=id=>document.getElementById(id);
 const known=()=>{const defs=typeof egCreatureDefs!=='undefined'?egCreatureDefs:[];return defs.filter(d=>d.id==='pip'||(typeof egCreatureKnown==='function'&&egCreatureKnown(d.id))||!!egWorld?.creatures?.[d.id]?.welcomed)};
@@ -33,10 +33,6 @@ function init(){
  #egMountainGames .mg-events button{min-height:70px;text-align:left}
  #egMountainGames .mg-events button.selected{background:#527356;color:white;border-color:#527356}
  #egMountainGames .mg-events small{display:block;font-weight:400;margin-top:4px}
- #egMountainGames .mg-ranks{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
- #egMountainGames .mg-ranks span{padding:5px 11px;border-radius:15px;background:#e6e8d8}
- #egMountainGames .mg-ranks .current{background:#d8e6bd;border:1px solid #719069;font-weight:bold}
- #egMountainGames .mg-ranks .locked{opacity:.45}
  #egMountainGames .mg-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
  #egMountainGames .mg-primary{background:#4c7657;color:#fff!important;border-color:#4c7657}
  #egMountainGames .mg-stage{background:#e9f0e6;border-radius:13px;padding:14px;margin-top:12px;min-height:95px}
@@ -47,8 +43,14 @@ function init(){
  #egMountainGames .mg-events button{background:#fffdf6;color:#284660;border-color:#b0c9d4}
  #egMountainGames .mg-events button.selected,#egMountainGames .mg-primary{background:#295378;color:white;border-color:#295378}
  #egMountainGames .mg-stage{background:#fffdf5;border:1px solid #cbdae1}
- #egMountainGames .mg-ranks .current{background:#ffe8b0;border-color:#d4a84a}
- #egMountainGames .mg-events small{font-size:11px}
+ #egMountainGames .mg-events small{font-size:12px;line-height:1.35}
+ #egMountainGames .mg-events button:disabled{background:#e2e5e6;color:#555f66;border-color:#c7cdcf;filter:grayscale(1);opacity:1;cursor:default}
+ #mgRanks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:6px 0}
+ #egMountainGames #mgRanks button{padding:4px 0;min-height:42px;font:bold 16px Georgia}
+ #egMountainGames #mgRanks button[aria-pressed=true]{background:#ffe7a7;border-color:#b58127;color:#513608;box-shadow:inset 0 -2px #c59a46}
+ #mgGuide{margin:8px 0;font-size:14px}
+ #mgRankPicker{margin-top:12px}
+ #mgEnter{margin-top:10px}
  #mgShelf{background:#fffaf0;border:1px solid #cbb98e;border-radius:13px;margin:10px 0;padding:10px 12px}
  #mgSummary{cursor:pointer;font:bold 15px/1.5 Georgia;color:#284865}
  #mgCups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -97,15 +99,15 @@ function init(){
  @media(max-width:540px){#mgCups{grid-template-columns:repeat(2,minmax(0,1fr))}}
  @media(max-width:540px){#egMountainGames .mg-panel{padding:13px}#egMountainGames .mg-events{grid-template-columns:repeat(2,minmax(0,1fr))}}
  `;document.head.appendChild(css);
- const overlay=document.createElement('div');overlay.id='egMountainGames';overlay.innerHTML=`<section class="mg-panel" role="dialog" aria-modal="true" aria-labelledby="mgTitle"><div class="mg-top"><div><small>❄️ FROSTFALL PEAKS</small><h2 id="mgTitle">Mountain Games</h2></div><button id="mgClose">✕ Close</button></div><p>Win a medal in each of the five trials with the same companion to unlock the Grand Mountain Relay.</p><div class="mg-row"><label for="mgCompanion">Companion</label><select id="mgCompanion"></select></div><details id="mgShelf"><summary id="mgSummary"></summary><p>Reach S rank to earn each trophy. Every new medal earns 1 Frostcrystal. Relay medals also earn 1 stick, with 2 bonus gemstones at S rank.</p><div id="mgBanner"></div><div id="mgCups"></div><button type="button" class="mg-primary" id="mgCollect"></button><output id="mgReceipt" aria-live="polite"></output></details><div class="mg-events" id="mgEvents"></div><div id="mgDetail"></div><div class="mg-stage" id="mgStage" hidden><strong id="mgRound"></strong><div id="mgCourse"><div id="mgVista"></div><div id="mgLanes"></div><footer id="mgOrder"></footer></div><p id="mgNarration"></p><button id="mgCheer">📣 Cheer!</button><div class="mg-result" id="mgResult" aria-live="polite"></div></div></section>`;
+ const overlay=document.createElement('div');overlay.id='egMountainGames';overlay.innerHTML=`<section class="mg-panel" role="dialog" aria-modal="true" aria-labelledby="mgTitle"><div class="mg-top"><div><small>❄️ FROSTFALL PEAKS</small><h2 id="mgTitle">Mountain Games</h2></div><button id="mgClose">✕ Close</button></div><p>Win a medal in each of the five trials with the same companion to unlock the Grand Mountain Relay.</p><div class="mg-row"><label for="mgCompanion">Companion</label><select id="mgCompanion"></select></div><details id="mgShelf"><summary id="mgSummary"></summary><p>Reach S rank to earn each trophy. Every new medal earns 1 Frostcrystal. Relay medals also earn 1 stick, with 2 bonus gemstones at S rank.</p><div id="mgBanner"></div><div id="mgCups"></div><button type="button" class="mg-primary" id="mgCollect"></button><output id="mgReceipt" aria-live="polite"></output></details><div id="mgRankPicker"><b>Choose a rank</b><div id="mgRanks" role="group" aria-label="Race rank"></div><p id="mgGuide"></p><b>Choose a race</b><br><small>Two tries per companion, race and rank. Resets at midnight.</small></div><div class="mg-events" id="mgEvents"></div><div id="mgDetail"></div><div class="mg-stage" id="mgStage" hidden><strong id="mgRound"></strong><div id="mgCourse"><div id="mgVista"></div><div id="mgLanes"></div><footer id="mgOrder"></footer></div><p id="mgNarration"></p><button id="mgCheer">📣 Cheer!</button><div class="mg-result" id="mgResult" aria-live="polite"></div></div></section>`;
  document.body.appendChild(overlay);
  byId('mgClose').onclick=close;
  byId('mgCollect').onclick=collect;
  overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
- byId('mgCompanion').onchange=e=>{companionId=e.target.value;render()};
+ byId('mgCompanion').onchange=e=>{companionId=e.target.value;eventId='';render()};
 }
 function open(){if(running)return;init();byId('egMountainGames').classList.add('open');render()}
-function close(){if(running)return;byId('egMountainGames')?.classList.remove('open')}
+function close(){if(running)return;clearTimeout(resetTimer);byId('egMountainGames')?.classList.remove('open')}
 const cups=['Windrunner Cup','Granite Cup','Prism Cup','Everpine Cup','Northern Lights Cup','Summit Crown'];
 function tally(id){
  const claimed=egWorld.mountainClaims?.[id]||{};
@@ -203,7 +205,7 @@ function summary(id,name,ev,target){
  const totals=egExpeditionStats(id);
  const boosted=singles.find(e=>totals[e[3]]>Number(base[e[3]]));
  const strip='<div class="mg-attributes">'+singles.map(e=>{
-  const k=e[3],focus=ev[3]==='all'||ev[3]===k;
+  const k=e[3],focus=ev?.[3]==='all'||ev?.[3]===k;
   return `<span class="${focus?'focus':''}" title="${label(k)}" aria-label="${label(k)} ${totals[k]||0}${focus?', race focus':''}">${k.slice(0,3).toUpperCase()}<b>${totals[k]||0}</b></span>`;
  }).join('')+'</div>'+(boosted?`<small class="mg-equipped">Gear included · +5 ${label(boosted[3])}</small>`:'');
  if(!target)return strip;
@@ -211,29 +213,63 @@ function summary(id,name,ev,target){
  return strip+`<div class="mg-forecast"><span>${name} · Chance of winning</span><strong>${forecast(course,target)}</strong></div>
  <small>${course.length===1?course[0].path[1]+' calls for '+label(ev[3])+'.':'Dash, roll a boulder, read the crystals, cross the drifts and light the aurora. Every attribute gets a turn.'}</small>`;
 }
+const ATTEMPTS='eg_frostfall_daily_races_v1';
+let tier=0,resetTimer;
+function daily(){
+ const day=new Date().toDateString();
+ try{
+  const data=JSON.parse(localStorage.getItem(ATTEMPTS));
+  if(data?.day===day&&data.used)return data;
+ }catch{}
+ return {day,used:{}};
+}
+function entry(id,key,rank,data){
+ const won=progress(id,key),slot=[id,key,rank].join('/');
+ const left=Math.max(0,2-(Number(data.used[slot])||0));
+ let reason='';
+ if(won>rank)reason='✓ Won';
+ else if(key==='relay'&&medals(id)<5)reason='Win all five trials';
+ else if(won<rank)reason='Win rank '+RANKS[rank-1]+' first';
+ else if(!left)reason='Out of tries today';
+ return {reason,left,slot};
+}
+function scheduleReset(){
+ clearTimeout(resetTimer);
+ const midnight=new Date();
+ midnight.setHours(24,0,0,0);
+ resetTimer=setTimeout(()=>{
+  if(byId('egMountainGames').classList.contains('open')&&!running&&byId('mgStage').hidden)render();
+ },Math.max(100,midnight-Date.now()+50));
+}
 function render(){
  if(running)return;
  const friends=known();
  if(!friends.some(f=>f.id===companionId))companionId=friends[0]?.id||'pip';
- const id=companionId,count=medals(id),ev=EVENTS.find(e=>e[0]===eventId);
- const wins=progress(id,eventId),rank=RANKS[wins],locked=eventId==='relay'&&count<5;
- const stage=byId('mgStage');
- stage.hidden=true;
+ const id=companionId,data=daily(),target=TARGETS[tier];
+ byId('mgStage').hidden=true;
  byId('mgShelf').hidden=false;renderShelf();
  byId('mgEvents').hidden=false;byId('mgDetail').hidden=false;
-
+ byId('mgRankPicker').hidden=false;
+ byId('mgRanks').innerHTML=RANKS.map((r,i)=>{
+  const complete=EVENTS.every(e=>progress(id,e[0])>i);
+  return `<button type="button" data-rank="${i}" aria-label="Rank ${r}${complete?', completed':''}" aria-pressed="${tier===i}">${r}${complete?' ✓':''}</button>`;
+ }).join('');
+ byId('mgRanks').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  tier=Number(b.dataset.rank);eventId='';render();
+ });
+ byId('mgGuide').innerHTML=`<b>Rank ${RANKS[tier]} · Aim for ${target+3}</b> in the featured stat, or around ${target+3} in each for the relay. Gear counts.`;
  byId('mgEvents').innerHTML=EVENTS.map(([key,icon,title,stat])=>{
-  const n=progress(id,key),focus=stat==='all'?'All five attributes':label(stat);
-  const status=key==='relay'&&count<5?'🔒 '+count+'/5 events':n?'🏅 '+RANKS[n-1]+' earned':'Rank E';
-  return `<button data-event="${key}" aria-pressed="${key===eventId}" class="${key===eventId?'selected':''}">${icon} ${title}<small>${focus} · ${status}</small></button>`;
+  const {reason,left}=entry(id,key,tier,data);
+  const status=reason||(left===1?'1 try left':'2 tries left');
+  return `<button type="button" data-event="${key}" aria-pressed="${key===eventId}" ${reason?'disabled':''} class="${key===eventId?'selected':''}">${icon} ${title}<small>${stat==='all'?'All five':label(stat)} · ${status}</small></button>`;
  }).join('');
  byId('mgEvents').querySelectorAll('button').forEach(b=>b.onclick=()=>{eventId=b.dataset.event;render()});
- const target=TARGETS[wins];
- const missing=singles.filter(e=>!progress(id,e[0])).map(e=>e[2]);
- const help=locked?'Earn a medal with this companion in '+missing.join(', ')+'.':!rank?'🏆 All six ranks mastered!':'';
- const stats=summary(id,friends.find(f=>f.id===id)?.name||'Companion',ev,locked?null:target);
- byId('mgDetail').innerHTML=`${stats}<div class="mg-ranks">${RANKS.map((r,i)=>`<span class="${i===wins&&!locked?'current':i>=wins?'locked':''}">${r} ${i<wins?'✓':''}</span>`).join('')}</div>${help?`<p>${help}</p>`:""}<button id="mgEnter" class="mg-primary" ${locked||!rank?'disabled':''}>${locked?'Relay locked':rank?'Enter rank '+rank:'All ranks completed'}</button>`;
- byId('mgEnter').onclick=start;
+ const ev=EVENTS.find(e=>e[0]===eventId);
+ const canEnter=ev&&!entry(id,eventId,tier,data).reason;
+ const stats=summary(id,friends.find(f=>f.id===id)?.name||'Companion',ev,canEnter?target:null);
+ byId('mgDetail').innerHTML=stats+(canEnter?`<button type="button" id="mgEnter" class="mg-primary">Race · Rank ${RANKS[tier]}</button>`:'');
+ if(canEnter)byId('mgEnter').onclick=start;
+ scheduleReset();
 }
 function hare(color){
  return `<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#fffaf1" stroke="#53778d" stroke-width="1.6"><circle cx="7" cy="30" r="5"/><ellipse cx="19" cy="31" rx="12" ry="10"/><ellipse cx="17" cy="39" rx="9" ry="4"/><ellipse cx="32" cy="38" rx="7" ry="3"/><path d="M27 19Q6 1 17 3Q25 4 31 15Q26 -3 34 4Q39 9 36 18"/><ellipse cx="33" cy="22" rx="11" ry="10"/></g><circle cx="37" cy="20" r="2" fill="#24405c"/><path d="M21 25Q28 32 37 30L35 35Q27 36 20 30L6 24L18 23Z" fill="${color}"/><circle cx="43" cy="24" r="2" fill="#cf816d"/></svg>`;
@@ -245,8 +281,14 @@ function distance(times,elapsed){
 }
 function start(){
  const id=companionId,key=eventId,ev=EVENTS.find(e=>e[0]===key),friend=known().find(f=>f.id===id);
- const wins=progress(id,key),target=TARGETS[wins];
- if(running||!friend||!target||(key==='relay'&&medals(id)<5))return;
+ const wins=tier,target=TARGETS[wins];
+ if(running||!friend||!ev||!target)return;
+ const data=daily(),attempt=entry(id,key,wins,data);
+ if(attempt.reason){render();return}
+ data.used[attempt.slot]=3-attempt.left;
+ try{localStorage.setItem(ATTEMPTS,JSON.stringify(data))}
+ catch{byId('mgGuide').textContent='Unable to save tries. Check device storage and try again.';return}
+ byId('mgRankPicker').hidden=true;
  const name=friend.name,course=courseFor(id,ev),length=course.length;
  const form=()=>Math.floor(Math.random()*7)*2-6;
  const roll=form(),times=[splits(course,target,roll),splits(course,target,form(),1),splits(course,target,form(),-1)];
@@ -320,7 +362,7 @@ function start(){
   const slow=course.reduce((a,b)=>a.value<=b.value?a:b);
   byId('mgOrder').textContent=name+' · '+['First','Second','Third'][place-1]+' place';
   byId('mgNarration').textContent=won?'The summit bells ring for '+name+'!':'Try training '+label(slow.stat)+' for '+slow.path[0]+' in Crystalbrook.';
-  let message=won?'🏅 '+name+' earned rank '+RANKS[wins]+' in '+ev[2]+'!':'A brave attempt! Try again or train in Crystalbrook.';
+  let message=won?'🏅 '+name+' earned rank '+RANKS[wins]+' in '+ev[2]+'!':'A brave attempt! '+(entry(id,key,wins,daily()).left?'You can race again today.':'No tries left for this race today. Come back tomorrow!');
   if(won){
    records[id]??={};records[id][key]=wins+1;
    if(wins===5)message+=' 🏆 '+cups[EVENTS.indexOf(ev)]+' earned!';

@@ -8,7 +8,7 @@
   woodsBerryGarden:['Wildberry Exploration','Explore a woodland trail with Fern to find seeds. Different trails favor different berries. Take your seeds back to the garden beds in Hearthstead.'],
   egCloverArchiveScreen:['Forgotten Archive','Send Clover exploring once a day. She can bring back a new recipe for your Workshop. Watch for the sparkle on rare gemstone recipes!'],
   brookTrainingScreen:['Training Pools','Choose one available friend to train for free. Complete five household quests, then return here to see which attributes improved. You can track training in the Quest Log.'],
-  egMountainGames:['Mountain Competition','Pick an event and a companion. Check your chances, then cheer once to help your friend pick up speed. In the relay, each stretch calls for a different skill. Watch where your friend loses ground to decide what to practice in Crystalbrook.']
+  egMountainGames:['Mountain Competition','Choose a companion, then a rank and a race. Each friend gets two tries per race at each rank every day. Check your chances, then cheer once to help your friend pick up speed. In the relay, each stretch calls for a different skill. Watch where your friend loses ground to decide what to practice in Crystalbrook.']
  };
  const key='egActivityTipsV1',byId=id=>document.getElementById(id);
  function read(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch{return {}}}
