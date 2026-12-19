@@ -10083,7 +10083,7 @@ function egApplyBerries(c,b,quantity){
 }
 </style>
 
-<script src="competitions/mountain-games.js?v=5" defer></script>
+<script src="competitions/mountain-games.js?v=6" defer></script>
 
 <script src="scripts/level-milestones.js?v=2"></script>
 
@@ -11660,7 +11660,7 @@ for(const id of ['spatialObjects','roomSpatialObjects']){const layer=document.ge
  const shop=document.createElement('dialog');
  shop.id='sunGear';shop.setAttribute('aria-labelledby','sunTitle');
  shop.innerHTML=`<header><h2 id="sunTitle">Suncrest Outfitters</h2><button aria-label="Close outfitters" type="button">Close</button></header>
- <p>Each companion can wear one piece. Bonuses count toward expedition requirements only. Move gear between companions for free.</p>
+ <p>Each companion can wear one piece. Bonuses apply to expedition requirements and Mountain Games races. Move gear between companions for free.</p>
  <label>Companion <select></select></label><output aria-live="polite"></output><div></div>`;
  document.body.append(shop);
  const picker=shop.querySelector('select'),list=shop.lastElementChild,status=shop.querySelector('output');

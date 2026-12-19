@@ -86,6 +86,11 @@ function init(){
  @keyframes mgBound{0%,100%{transform:translateY(0) rotate(3deg)}50%{transform:translateY(-5px) rotate(-5deg)}}
  @keyframes mgRoll{to{transform:rotate(360deg)}}
  @media(prefers-reduced-motion:reduce){#mgCourse *{animation:none!important}}
+ #mgDetail .mg-attributes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:12px 0 4px}
+ #mgDetail .mg-attributes span{background:#fffdf6;border:1px solid #c8d9df;border-radius:10px;text-align:center;padding:6px 0;color:#34526a;font:bold 11px Arial}
+ #mgDetail .mg-attributes b{display:block;font:bold 18px Georgia;margin-top:2px}
+ #mgDetail .mg-attributes .focus{background:#ffe6a4;border-color:#af792e;color:#533607;box-shadow:inset 0 -2px #d29b43}
+ #mgDetail .mg-equipped{color:#285b46;font-weight:bold}
  #mgDetail small{font-size:12px}
  #egMountainGames #mgEnter{width:100%}
  @media(max-width:540px){#mgCups{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -164,7 +169,7 @@ const paths=[
  ['Aurora Gate','Lighting the way to the summit','✨']
 ];
 function courseFor(id,ev){
- const stats=egWorld.creatures[id]?.stats||{};
+ const stats=egExpeditionStats(id);
  const legs=ev[0]==='relay'?singles:[ev];
  return legs.map(e=>{
   const i=singles.indexOf(e);
@@ -192,9 +197,16 @@ function forecast(course,target){
  return chance<.2?'Poor':chance<.45?'OK':chance<.75?'Good':'Great';
 }
 function summary(id,name,ev,target){
- if(!target)return '';
+ const base=egWorld.creatures[id]?.stats||{};
+ const totals=egExpeditionStats(id);
+ const boosted=singles.find(e=>totals[e[3]]>Number(base[e[3]]));
+ const strip='<div class="mg-attributes">'+singles.map(e=>{
+  const k=e[3],focus=ev[3]==='all'||ev[3]===k;
+  return `<span class="${focus?'focus':''}" title="${label(k)}" aria-label="${label(k)} ${totals[k]||0}${focus?', race focus':''}">${k.slice(0,3).toUpperCase()}<b>${totals[k]||0}</b></span>`;
+ }).join('')+'</div>'+(boosted?`<small class="mg-equipped">Gear included · +5 ${label(boosted[3])}</small>`:'');
+ if(!target)return strip;
  const course=courseFor(id,ev);
- return `<div class="mg-forecast"><span>${name} · Chance of winning</span><strong>${forecast(course,target)}</strong></div>
+ return strip+`<div class="mg-forecast"><span>${name} · Chance of winning</span><strong>${forecast(course,target)}</strong></div>
  <small>${course.length===1?course[0].path[1]+' calls for '+label(ev[3])+'.':'Dash, roll a boulder, read the crystals, cross the drifts and light the aurora. Every attribute gets a turn.'}</small>`;
 }
 function render(){
