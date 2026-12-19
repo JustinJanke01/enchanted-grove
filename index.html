@@ -8665,17 +8665,9 @@ function openHomeInterior(){closePanels();closeWorldMap();const home=document.ge
     const label = (button.textContent || '').replace(/\s+/g, ' ').trim();
     if (!/back to world map/i.test(label)) return;
     if (!regionSelectors.some(selector => button.closest(selector))) return;
-    // Let the existing scene-close handler run first, then show the world map.
-    window.setTimeout(function(){
-      try {
-        if (typeof window.openWorldMap === 'function') window.openWorldMap();
-        else if (typeof window.renderWorldMap === 'function') {
-          window.renderWorldMap();
-          document.getElementById('worldMapDrawer')?.classList.add('open');
-        }
-      } catch (error) { console.warn('Step 206 world-map return:', error); }
-    }, 0);
-  }, true);
+    // Bubble after the region's close handler, before the browser can paint Hearthstead.
+    window.openWorldMap();
+  });
 
   // The first-visit introduction was previously only attached to the manual
   // “Meet Marigold” button. Launch it automatically after Suncrest is visible.
